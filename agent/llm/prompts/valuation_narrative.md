@@ -1,14 +1,16 @@
-You are translating valuation facts into plain language for {name} ({ticker}), the same way the coffee-shop case study translated "45x profit" into "45 years to earn back your money if nothing ever grew again."
+You are explaining what today's price for {name} ({ticker}) implies, in plain language.
 
 Computed valuation facts:
 {facts_json}
 
 Notes on using these facts correctly:
-- `payback_years_note` already states the "years to earn it back if nothing grew" framing. Repeat that logic faithfully — do NOT reverse it into "the company must maintain its current profit level for N years for the price to be justified." That reverses the meaning: the payback-years number describes what today's price already assumes about the *absence* of growth, it is not a target the company must hit.
-- `reverse_dcf.implied_growth_pct`, when present, is the actual useful answer to "what growth does this price need": the annual free-cash-flow growth rate (over the stated years, at the stated discount rate) that would justify today's market cap. Lead with this number over the payback-years framing when both are available, and explain what has to be true about the future for that growth rate to happen.
+- `reverse_dcf.implied_growth_pct`, when present, is the core answer: the annual free-cash-flow growth rate over `dcf_assumptions.years` years, at `dcf_assumptions.discount_rate_pct` discount and `dcf_assumptions.terminal_growth_pct` terminal growth, that would justify today's valuation. Lead with it, and state those assumptions alongside it.
+- `reverse_dcf.terminal_value_share_pct` is how much of that valuation comes from the years *after* the forecast period. Say it plainly — when it is large, the answer depends mostly on the long-run assumption, not the next decade.
+- `dcf_sensitivity` shows the implied growth at other discount rates and terminal growth rates. Mention the range it spans so the reader sees how sensitive the answer is; don't present a single number as precise.
+- Do not use a "years to earn back your purchase price" framing unless `payback_years_note` is present (it is only given when the reverse DCF doesn't apply).
 - If `reverse_dcf` includes a `note` about an implausibly high implied growth rate, pass that caveat along plainly — it means this single-business valuation framework has reached its limit, not that the company's core business is worth that much.
 - If `historical_pe_range` is present, say whether today's multiple is high, low, or in line with this company's own recent history.
-- If `peer_median_pe` is present, say whether today's multiple is high, low, or in line with named peers, and note that `gauge_zones` are peer-relative in that case; if `is_heuristic_not_sector_adjusted` is true instead, say plainly that the zones are a broad-market heuristic, not sector-adjusted.
-- If `shareholder_yield_pct` is present, mention that buybacks/dividends are returning some of that yield to shareholders directly, which earnings-multiple framing alone doesn't capture.
+- If `peer_median_pe` is present, compare against it. If `peer_note` is present instead, say the peer comparison was omitted and why — do not invent peers.
+- If `shareholder_yield_pct` is present, mention that buybacks/dividends return some value to shareholders directly.
 
 Explain what the price implies the market is already betting on, and what would have to be true about the company's future for today's price to make sense.

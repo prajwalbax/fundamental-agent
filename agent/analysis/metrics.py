@@ -85,13 +85,15 @@ def current_ratio(y: YearFinancials) -> Optional[float]:
 
 
 def net_debt(y: YearFinancials) -> Optional[float]:
-    """Total debt minus cash and short-term investments. Negative means net cash."""
+    """Total debt minus cash, short-term investments and long-term marketable securities.
+    Negative means net cash. Leaving out long-term securities makes cash-rich companies
+    that hold most of their liquidity in multi-year bonds (Apple) look indebted."""
     if y.total_debt is None:
         return None
     cash_like = y.cash_and_investments if y.cash_and_investments is not None else y.cash
     if cash_like is None:
         return None
-    return round(y.total_debt - cash_like, 1)
+    return round(y.total_debt - cash_like - (y.long_term_marketable_securities or 0), 1)
 
 
 def net_debt_to_ebit(y: YearFinancials) -> Optional[float]:
@@ -214,6 +216,45 @@ def piotroski_f_score(prior: YearFinancials, latest: YearFinancials) -> dict:
     }
 
 
+def fmt_money(v: float) -> str:
+    return f"${v / 1e9:.1f}B" if abs(v) >= 1e9 else f"${v / 1e6:.1f}M"
+
+
+def filing_checks(data: CompanyData) -> tuple[list[str], list[str]]:
+    """Cross-check yfinance against the company's own 10-K. Returns (verified, warnings)."""
+    verified: list[str] = []
+    warnings: list[str] = []
+    filing = data.filing
+    if filing is None:
+        return verified, warnings
+    year = next((y for y in data.years if y.label == filing.fiscal_year_label), None)
+
+    if filing.capex is not None and year is not None and year.capex is not None:
+        yf_capex = abs(year.capex)
+        if abs(yf_capex - filing.capex) <= 0.02 * filing.capex:
+            verified.append(f"{year.label} capex of {fmt_money(filing.capex)} matches the 10-K.")
+        else:
+            warnings.append(
+                f"{year.label} capex differs between Yahoo ({fmt_money(yf_capex)}) and the 10-K "
+                f"({fmt_money(filing.capex)}) — free cash flow uses Yahoo's figure."
+            )
+
+    seg = filing.segments
+    if seg is not None and seg.total_revenue:
+        if seg.reconciles:
+            verified.append(
+                f"Segments sum to {fmt_money(seg.segment_sum)}, matching {seg.fiscal_year_label} "
+                f"reported revenue of {fmt_money(seg.total_revenue)}."
+            )
+        else:
+            warnings.append(
+                f"Segments sum to {fmt_money(seg.segment_sum)} but {seg.fiscal_year_label} reported revenue is "
+                f"{fmt_money(seg.total_revenue)} — the filing's segment members overlap or are incomplete, "
+                "so treat the split as approximate."
+            )
+    return verified, warnings
+
+
 def data_quality_notes(years: list[YearFinancials]) -> list[str]:
     """Deterministic sanity checks on the fetched data, surfaced so a reader knows what to
     double-check against the 10-K rather than taking a possibly-off figure at face value."""
@@ -262,6 +303,7 @@ def build_metrics(data: CompanyData) -> dict:
     revenue_growth_pct = yoy_growth_series(revenue_vals)
     latest_growth = revenue_growth_pct[-1] if revenue_growth_pct else None
     cagr_ex_latest = cagr(revenue_vals[0], revenue_vals[-2], n_periods - 1) if n_periods >= 2 and len(revenue_vals) >= 2 else None
+    verified, filing_warnings = filing_checks(data)
 
     metrics = {
         "labels": labels,
@@ -287,7 +329,8 @@ def build_metrics(data: CompanyData) -> dict:
         "piotroski": piotroski_f_score(prior, latest) if prior else None,
         "ttm": ttm_block,
         "quarterly_operating_margin": quarterly_operating_margin,
-        "data_quality_notes": data_quality_notes(years),
+        "data_quality_notes": data_quality_notes(years) + filing_warnings,
+        "verified_against_filing": verified,
         "growth_concentrated_in_latest_year": (
             latest_growth is not None and cagr_ex_latest is not None
             and latest_growth > 0 and cagr_ex_latest >= 0

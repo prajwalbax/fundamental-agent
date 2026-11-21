@@ -75,6 +75,12 @@ def test_net_debt_and_net_debt_to_ebit():
     assert net_debt_to_ebit(y2) == 2.5
 
 
+def test_net_debt_counts_long_term_marketable_securities():
+    # Apple-shaped: debt exceeds short-term cash, but not cash plus long-term securities.
+    y = YearFinancials(label="FY1", total_debt=80, cash_and_investments=57, long_term_marketable_securities=80)
+    assert net_debt(y) == -57
+
+
 def test_piotroski_scores_only_evaluable_criteria():
     prior = YearFinancials(
         label="FY0", net_income=10, total_assets=100, operating_cash_flow=8,

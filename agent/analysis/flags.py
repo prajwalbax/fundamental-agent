@@ -11,6 +11,7 @@ from typing import Optional
 from agent.data.schemas import CompanyData
 from agent.analysis.metrics import (
     current_ratio,
+    fmt_money,
     net_debt_to_ebit,
     interest_coverage,
 )
@@ -81,7 +82,8 @@ def build_flags(data: CompanyData, metrics: dict) -> list[dict]:
     if nd is not None and nd < 0:
         add(
             "Net cash position", "green", 55, 45,
-            f"Net debt is negative ({-nd} in net cash) in {latest.label} — gross debt alone would overstate leverage risk.",
+            f"Cash and marketable securities exceed total debt by {fmt_money(-nd)} in {latest.label} "
+            "— gross debt alone would overstate leverage risk.",
         )
     elif nd_ebit is not None:
         if nd_ebit > 3:

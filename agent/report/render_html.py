@@ -40,6 +40,7 @@ def render_html(report: dict) -> str:
         narratives=report["narratives"],
         segments=report.get("segments"),
         narration_audit=report.get("narration_audit") or {},
+        data_sources=report["data_sources"],
         generated_at=report["generated_at"],
         model_name=report["model_name"],
         report_json=json.dumps(js_payload, default=str).replace("</", "<\\/"),

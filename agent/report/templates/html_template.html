@@ -75,6 +75,20 @@ svg text{font-family:'JetBrains Mono',monospace;fill:var(--muted)}
       {% for line in segments.lines %}
       <p style="margin:4px 0">{{ line.name }}: <b class="mono">{{ fmt_money(line.revenue.get(segments.fiscal_year_label)) }}</b> ({{ line.pct_of_revenue_latest }}% of revenue)</p>
       {% endfor %}
+      {% if segments.total_revenue %}
+      <p style="margin-top:8px;font-size:12.5px;color:{{ 'var(--muted)' if segments.reconciles else 'var(--bad)' }}">
+        {{ "✓" if segments.reconciles else "⚠" }} Segments sum to {{ fmt_money(segments.segment_sum) }} vs reported revenue of {{ fmt_money(segments.total_revenue) }}{% if not segments.reconciles %} — the filing's members overlap or are incomplete, so treat this split as approximate{% endif %}.
+      </p>
+      {% endif %}
+      {% if segments.gross_split %}
+      <h3 style="margin-top:14px">Gross profit split</h3>
+      <table class="mono" style="width:100%;font-size:13px;border-collapse:collapse">
+        <tr style="color:var(--muted);text-align:left"><th>Line</th><th>Gross margin</th><th>Share of revenue</th><th>Share of gross profit</th></tr>
+        {% for s in segments.gross_split %}
+        <tr><td>{{ s.name }}</td><td>{{ s.gross_margin_pct }}%</td><td>{{ s.pct_of_revenue }}%</td><td>{{ s.pct_of_gross_profit }}%</td></tr>
+        {% endfor %}
+      </table>
+      {% endif %}
       {% else %}
       <p style="color:var(--muted)">Segment revenue split unavailable from this data source — this stage can't see how revenue breaks down across product/service lines.</p>
       {% endif %}
@@ -131,10 +145,17 @@ svg text{font-family:'JetBrains Mono',monospace;fill:var(--muted)}
         {% if metrics.altman_z is none %}({{ metrics.altman_z_note or "insufficient data" }}){% else %}(below 1.81 = distress zone, above 2.99 = safe zone){% endif %}.
         Piotroski F-score: <b class="mono">{{ (metrics.piotroski.score ~ " / " ~ metrics.piotroski.evaluable) if metrics.piotroski else "n/a" }}</b> evaluable criteria met{% if metrics.piotroski %} ({{ metrics.piotroski.not_evaluable }} of the standard 9 criteria not evaluable from this data source){% endif %}.
         Current ratio: <b class="mono">{{ metrics.current_ratio if metrics.current_ratio is not none else "n/a" }}</b>.
-        Net debt: <b class="mono">{{ fmt_money(metrics.net_debt) if metrics.net_debt is not none else "n/a" }}</b>
-        {% if metrics.net_debt is not none and metrics.net_debt < 0 %}(net cash){% endif %} ·
-        Net debt / EBIT: <b class="mono">{{ metrics.net_debt_to_ebit if metrics.net_debt_to_ebit is not none else "n/a" }}</b>.
+        {% if metrics.net_debt is none %}
+        Net debt: <b class="mono">n/a</b>.
+        {% elif metrics.net_debt < 0 %}
+        Net cash: <b class="mono">{{ fmt_money(-metrics.net_debt) }}</b> (cash and marketable securities exceed total debt).
+        {% else %}
+        Net debt: <b class="mono">{{ fmt_money(metrics.net_debt) }}</b> · Net debt / EBIT: <b class="mono">{{ metrics.net_debt_to_ebit if metrics.net_debt_to_ebit is not none else "n/a" }}</b>.
+        {% endif %}
       </p>
+      {% for note in metrics.verified_against_filing %}
+      <p style="color:var(--good);font-size:12.5px;margin-top:8px">✓ {{ note }}</p>
+      {% endfor %}
       {% for note in metrics.data_quality_notes %}
       <p style="color:var(--bad);font-size:12.5px;margin-top:8px">⚠ {{ note }}</p>
       {% endfor %}
@@ -162,12 +183,30 @@ svg text{font-family:'JetBrains Mono',monospace;fill:var(--muted)}
     <div class="card">
       <div style="display:flex;justify-content:center"><svg id="gaugeSvg" class="chart" viewBox="0 0 400 230" style="max-width:420px"></svg></div>
       {% if valuation.peer_median_pe %}
-      <p style="color:var(--muted);font-size:12.5px;text-align:center">Peer median trailing P/E: {{ valuation.peer_median_pe }} ({{ valuation.peer_pes|length }} peers)</p>
+      <p style="color:var(--muted);font-size:12.5px;text-align:center">Peer median trailing P/E: {{ valuation.peer_median_pe }} ({{ valuation.peer_pes|length }} peers: {{ valuation.peer_pes.keys()|join(", ") }})</p>
+      {% elif valuation.peer_note %}
+      <p style="color:var(--muted);font-size:12.5px;text-align:center">{{ valuation.peer_note }} The gauge uses broad-market zones instead.</p>
       {% endif %}
       <p>{{ narratives.valuation }}</p>
       {% if valuation.reverse_dcf and valuation.reverse_dcf.implied_growth_pct is not none %}
-      <p class="mono" style="font-size:13px">Reverse DCF: today's price implies ~<b>{{ valuation.reverse_dcf.implied_growth_pct }}%/yr</b> FCF growth for {{ valuation.dcf_assumptions.years }} years at a {{ valuation.dcf_assumptions.discount_rate_pct }}% discount rate.</p>
+      {% set a = valuation.dcf_assumptions %}
+      <h3 style="margin-top:14px">Reverse DCF</h3>
+      <p class="mono" style="font-size:13px">Today's {{ a.valued_against }} implies ~<b>{{ valuation.reverse_dcf.implied_growth_pct }}%/yr</b> FCF growth for {{ a.years }} years, at a {{ a.discount_rate_pct }}% discount rate and {{ a.terminal_growth_pct }}% terminal growth. The terminal value is <b>{{ valuation.reverse_dcf.terminal_value_share_pct }}%</b> of that valuation.</p>
       {% if valuation.reverse_dcf.note %}<p style="color:var(--muted);font-size:12.5px">{{ valuation.reverse_dcf.note }}</p>{% endif %}
+      {% if valuation.dcf_sensitivity %}
+      {% set grid = valuation.dcf_sensitivity %}
+      <table class="mono" style="width:100%;font-size:13px;border-collapse:collapse;margin-top:8px">
+        <tr style="color:var(--muted);text-align:left"><th>Implied growth</th>{% for t in grid.terminal_growth_pct %}<th>terminal {{ t }}%</th>{% endfor %}</tr>
+        {% for row in grid.implied_growth_pct %}
+        <tr><td style="color:var(--muted)">discount {{ grid.discount_rates_pct[loop.index0] }}%</td>{% for g in row %}<td>{{ (g ~ "%") if g is not none else "—" }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </table>
+      {% endif %}
+      {% elif valuation.reverse_dcf and valuation.reverse_dcf.note %}
+      <p style="color:var(--muted);font-size:12.5px">{{ valuation.reverse_dcf.note }}</p>
+      {% endif %}
+      {% if valuation.payback_years_note %}
+      <p style="color:var(--muted);font-size:12.5px">{{ valuation.payback_years_note }}</p>
       {% endif %}
       {% if valuation.historical_pe_range %}
       <p style="color:var(--muted);font-size:12.5px">Own historical P/E range: {{ valuation.historical_pe_range.min }}–{{ valuation.historical_pe_range.max }} (median {{ valuation.historical_pe_range.median }}).</p>
@@ -183,7 +222,7 @@ svg text{font-family:'JetBrains Mono',monospace;fill:var(--muted)}
     <h2>Verdict</h2>
     <div class="card"><p>{{ narratives.verdict }}</p></div>
     <div class="disclaimer">
-      This report is generated analysis for educational purposes, produced by a locally-run LLM narrating deterministically-computed numbers. It is not investment advice, not a recommendation to buy or sell any security, and may contain data errors or omissions from the underlying data source (Yahoo Finance via yfinance). Verify any figure that matters against the company's own SEC filings before acting on it.
+      This report is generated analysis for educational purposes, produced by a locally-run LLM narrating deterministically-computed numbers. It is not investment advice, not a recommendation to buy or sell any security, and may contain data errors or omissions from the underlying data sources ({{ data_sources }}). Verify any figure that matters against the company's own SEC filings before acting on it.
     </div>
   </section>
 
@@ -194,7 +233,7 @@ svg text{font-family:'JetBrains Mono',monospace;fill:var(--muted)}
     — a corrected or withheld version is shown above.
   </div>
   {% endif %}
-  <div class="footnote">Generated locally by the Fundamentals Agent using {{ model_name }} via Ollama. Data source: Yahoo Finance (yfinance), which may lag or differ from official filings.</div>
+  <div class="footnote">Generated locally by the Fundamentals Agent using {{ model_name }} via Ollama. Data sources: {{ data_sources }}. Yahoo's figures may lag or differ from official filings.</div>
 </div>
 
 <script id="report-data" type="application/json">{{ report_json }}</script>
@@ -239,7 +278,8 @@ function barChart(svg, opts){
 }
 
 function lineChart(svg, opts){
-  var w=640,h=opts.h||220, padL=44,padR=16,padT=18,padB=26;
+  // padL/padR leave room for a centred value label on the first/last point (e.g. "$136.1B")
+  var w=640,h=opts.h||220, padL=48,padR=48,padT=18,padB=26;
   var plotW=w-padL-padR, plotH=h-padT-padB;
   var allVals=[]; opts.series.forEach(function(s){ allVals=allVals.concat(s.values.filter(function(v){return v!==null;})); });
   if(!allVals.length){ allVals=[0,1]; }
@@ -334,18 +374,21 @@ legendFor(document.getElementById('leg4'), [{name:'Free cash flow',color:good}])
 (function(){
   var svg = document.getElementById('gaugeSvg');
   var w=400,h=230, cx=200, cy=190, R=150;
-  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  // Extra horizontal margin so zone labels at the far left/right of the arc aren't clipped.
+  svg.setAttribute('viewBox','-70 0 '+(w+140)+' '+h);
   var v = DATA.valuation;
   var max = v.gauge_max || 60;
+  var zoneColors = [good, accent, bad];
   function ang(x){ return Math.PI - (x/max)*Math.PI; }
-  (v.gauge_zones||[]).forEach(function(z){
+  (v.gauge_zones||[]).forEach(function(z, zi){
     var a0=ang(z.from), a1=ang(z.to);
     var x0=cx+R*Math.cos(a0), y0=cy-R*Math.sin(a0);
     var x1=cx+R*Math.cos(a1), y1=cy-R*Math.sin(a1);
-    svg.appendChild(E('path',{d:'M'+x0+','+y0+' A'+R+','+R+' 0 0 0 '+x1+','+y1,fill:'none',stroke:(z.label.indexOf('Cheap')>=0?good:z.label.indexOf('Fair')>=0?accent:bad),'stroke-width':26}));
+    svg.appendChild(E('path',{d:'M'+x0+','+y0+' A'+R+','+R+' 0 0 0 '+x1+','+y1,fill:'none',stroke:zoneColors[Math.min(zi,2)],'stroke-width':26}));
     var mid=(z.from+z.to)/2, am=ang(mid);
     var lx=cx+(R+30)*Math.cos(am), ly=cy-(R+30)*Math.sin(am);
-    var t=E('text',{x:lx,y:ly,'text-anchor':'middle','font-size':10.5,fill:muted}); t.textContent=z.label; svg.appendChild(t);
+    var anchor = Math.cos(am) > 0.3 ? 'start' : Math.cos(am) < -0.3 ? 'end' : 'middle';
+    var t=E('text',{x:lx,y:ly,'text-anchor':anchor,'font-size':10.5,fill:muted}); t.textContent=z.label; svg.appendChild(t);
   });
   if(v.gauge_value!==null && v.gauge_value!==undefined){
     var av=ang(Math.min(v.gauge_value,max));

@@ -7,7 +7,6 @@ missing line item never kills the whole report.
 from __future__ import annotations
 
 import math
-from statistics import median
 from typing import Optional
 
 import yfinance as yf
@@ -20,7 +19,7 @@ from agent.data.schemas import (
     YearFinancials,
 )
 
-MAX_PEERS = 6
+MAX_PEER_CANDIDATES = 10  # some candidates have no usable P/E, so look at more than we need
 
 # Flow items are summed across the four quarters of a TTM window; the rest are
 # point-in-time balances and come from the most recent quarter.
@@ -30,7 +29,7 @@ _FLOW_FIELDS = (
     "buybacks", "dividends", "eps_diluted",
 )
 _BALANCE_FIELDS = (
-    "total_debt", "cash", "cash_and_investments", "current_assets",
+    "total_debt", "cash", "cash_and_investments", "long_term_marketable_securities", "current_assets",
     "current_liabilities", "total_assets", "total_liabilities", "retained_earnings",
 )
 
@@ -86,6 +85,10 @@ def _extract_rows(income, balance, cashflow) -> dict:
         "total_debt": _row(balance, "Total Debt", "TotalDebt"),
         "cash": _row(balance, "Cash And Cash Equivalents", "CashAndCashEquivalents"),
         "cash_and_investments": _row(balance, "Cash Cash Equivalents And Short Term Investments", "CashCashEquivalentsAndShortTermInvestments"),
+        # Non-current marketable securities (Yahoo files these under "Investments And
+        # Advances"). Deliberately not "Investments And Advances" itself, which can
+        # include illiquid equity-method stakes that aren't cash-like.
+        "long_term_marketable_securities": _row(balance, "Available For Sale Securities", "AvailableForSaleSecurities", "Held To Maturity Securities", "HeldToMaturitySecurities"),
         "current_assets": _row(balance, "Current Assets", "CurrentAssets", "Total Current Assets"),
         "current_liabilities": _row(balance, "Current Liabilities", "CurrentLiabilities", "Total Current Liabilities"),
         "total_assets": _row(balance, "Total Assets", "TotalAssets"),
@@ -163,7 +166,7 @@ def _peer_pes(info: dict, own_ticker: str) -> dict[str, float]:
         return {}
     try:
         top = yf.Industry(key).top_companies
-        symbols = [s for s in list(top.index) if str(s).upper() != own_ticker.upper()][:MAX_PEERS]
+        symbols = [s for s in list(top.index) if str(s).upper() != own_ticker.upper()][:MAX_PEER_CANDIDATES]
     except Exception:
         return {}
     out: dict[str, float] = {}
@@ -177,16 +180,13 @@ def _peer_pes(info: dict, own_ticker: str) -> dict[str, float]:
     return out
 
 
-def fetch_company(ticker: str, include_segments: bool = True) -> CompanyData:
+def fetch_company(ticker: str, include_filing: bool = True) -> CompanyData:
     t = yf.Ticker(ticker)
     info = t.info or {}
     if not info or info.get("regularMarketPrice") is None and not info.get("longName"):
         raise TickerNotFoundError(
             f"yfinance returned no usable data for '{ticker}'. Check the symbol is correct and listed."
         )
-
-    peer_pes = _peer_pes(info, ticker)
-    peer_median = round(median(peer_pes.values()), 1) if peer_pes else None
 
     profile = CompanyProfile(
         ticker=ticker.upper(),
@@ -197,7 +197,6 @@ def fetch_company(ticker: str, include_segments: bool = True) -> CompanyData:
         market_cap=_clean(info.get("marketCap")),
         shares_outstanding=_clean(info.get("sharesOutstanding")),
         current_price=_clean(info.get("currentPrice") or info.get("regularMarketPrice")),
-        sector_pe=peer_median,
     )
 
     income, balance, cashflow = t.income_stmt, t.balance_sheet, t.cashflow
@@ -228,11 +227,11 @@ def fetch_company(ticker: str, include_segments: bool = True) -> CompanyData:
         price_to_book=_clean(info.get("priceToBook")),
     )
 
-    segments = None
-    if include_segments:
-        from agent.data.segments import fetch_segments
+    filing = None
+    if include_filing:
+        from agent.data.segments import fetch_filing_facts
 
-        segments = fetch_segments(ticker)
+        filing = fetch_filing_facts(ticker)
 
     return CompanyData(
         profile=profile,
@@ -241,7 +240,7 @@ def fetch_company(ticker: str, include_segments: bool = True) -> CompanyData:
         valuation=valuation,
         ttm=ttm,
         quarters=quarters,
-        segments=segments,
-        peer_pes=peer_pes,
+        filing=filing,
+        peer_pes=_peer_pes(info, ticker),
         historical_pes=_historical_pes(t, years),
     )

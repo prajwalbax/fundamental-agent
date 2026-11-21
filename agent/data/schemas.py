@@ -14,7 +14,6 @@ class CompanyProfile(BaseModel):
     market_cap: Optional[float] = None
     shares_outstanding: Optional[float] = None
     current_price: Optional[float] = None
-    sector_pe: Optional[float] = None
 
 
 class YearFinancials(BaseModel):
@@ -34,6 +33,7 @@ class YearFinancials(BaseModel):
     total_debt: Optional[float] = None
     cash: Optional[float] = None
     cash_and_investments: Optional[float] = None
+    long_term_marketable_securities: Optional[float] = None
     eps_diluted: Optional[float] = None
     buybacks: Optional[float] = None
     dividends: Optional[float] = None
@@ -59,16 +59,40 @@ class ValuationInfo(BaseModel):
 
 class SegmentLine(BaseModel):
     name: str
-    axis: str  # e.g. "ProductOrService" or "BusinessSegment"
+    axis: str  # e.g. "ProductOrServiceAxis" or "StatementBusinessSegmentsAxis"
     revenue: dict[str, float] = {}  # fiscal-year label -> revenue
     cost_of_revenue: dict[str, float] = {}
     pct_of_revenue_latest: Optional[float] = None
+
+
+class GrossProfitSplit(BaseModel):
+    """Revenue/cost for a member the filing reports cost of sales for (e.g. Apple's Products vs Services)."""
+
+    name: str
+    revenue: float
+    cost_of_revenue: float
+    gross_margin_pct: float
+    pct_of_revenue: Optional[float] = None
+    pct_of_gross_profit: Optional[float] = None
 
 
 class SegmentData(BaseModel):
     source: str
     fiscal_year_label: str
     lines: list[SegmentLine]
+    total_revenue: Optional[float] = None  # the filing's own consolidated revenue for the same year
+    segment_sum: Optional[float] = None
+    reconciles: Optional[bool] = None  # segment_sum within tolerance of total_revenue
+    gross_split: list[GrossProfitSplit] = []
+
+
+class FilingFacts(BaseModel):
+    """Figures read straight from the latest 10-K, used both for segments and to cross-check yfinance."""
+
+    fiscal_year_label: str
+    segments: Optional[SegmentData] = None
+    capex: Optional[float] = None  # PaymentsToAcquirePropertyPlantAndEquipment, positive
+    marketable_securities_noncurrent: Optional[float] = None
 
 
 class CompanyData(BaseModel):
@@ -80,6 +104,10 @@ class CompanyData(BaseModel):
     valuation: ValuationInfo
     ttm: Optional[YearFinancials] = None  # trailing four quarters; None if <4 quarters available
     quarters: list[YearFinancials] = []  # oldest first
-    segments: Optional[SegmentData] = None
+    filing: Optional[FilingFacts] = None
     peer_pes: dict[str, float] = {}  # peer ticker -> trailing P/E
     historical_pes: dict[str, float] = {}  # fiscal-year label -> P/E at fiscal year end
+
+    @property
+    def segments(self) -> Optional[SegmentData]:
+        return self.filing.segments if self.filing else None

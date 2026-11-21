@@ -37,6 +37,8 @@ def main() -> int:
     parser.add_argument("--pdf", action="store_true", help="Also export the HTML report to PDF.")
     parser.add_argument("--no-llm", action="store_true", help="Skip Ollama narration; print raw computed facts only.")
     parser.add_argument("--model", default=None, help="Override the Ollama model for this run.")
+    parser.add_argument("--interpretive-model", default=None,
+                        help="Override the larger Ollama model used for the business, moat and verdict stages.")
     args = parser.parse_args()
 
     use_llm = not args.no_llm
@@ -49,7 +51,8 @@ def main() -> int:
 
     console.print(f"[bold]Fetching and analyzing {args.ticker.upper()}...[/bold]")
     try:
-        report = build_report(args.ticker, model=args.model, use_llm=use_llm)
+        report = build_report(args.ticker, model=args.model, use_llm=use_llm,
+                              interpretive_model=args.interpretive_model)
     except TickerNotFoundError as e:
         console.print(f"[red]Error:[/red] {e}")
         return 1

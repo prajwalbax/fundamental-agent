@@ -16,9 +16,9 @@ already-computed facts and asked to interpret them.
    ```bash
    ollama pull qwen3.5:4b
    ```
-   (`qwen3.5:9b` or `llama3.1:8b-instruct-q4_K_M` reason a bit better if your machine
-   can run them quickly enough — each report makes 5 separate local calls, so a
-   slower model adds up fast.)
+   The business, moat and verdict stages use a larger model, `llama3.1:8b-instruct-q4_K_M` by
+   default (`ollama pull llama3.1:8b-instruct-q4_K_M`); if it isn't pulled they fall
+   back to the base model. Override per run with `--interpretive-model`.
 
 2. Make sure Ollama is running (`ollama serve`, or it's already running as a service).
 
@@ -40,6 +40,7 @@ python -m agent AAPL
 python -m agent AAPL --model llama3.1:8b-instruct-q4_K_M
 python -m agent AAPL --no-browser
 python -m agent AAPL --no-llm          # raw computed facts only, no Ollama needed
+python -m agent AAPL --pdf             # also export reports/<TICKER>_<date>.pdf
 ```
 
 Each run prints a Markdown report to the terminal and writes an interactive HTML
@@ -82,19 +83,24 @@ is addressed now:
 - **Data source**: Yahoo Finance via `yfinance`. Free and broad, but not the
   official source — always check a number that matters against the company's
   own 10-K/10-Q on SEC EDGAR before acting on it.
-- **Valuation gauge**: falls back to fixed, broad-market P/E zones when no peer
-  P/E data is available; the reverse DCF and historical P/E range are the more
-  rigorous lenses when Yahoo's peer data comes through.
-- **Segment data**: depends on how a company tags its 10-K XBRL — some filers
-  mix overlapping granularities (e.g. a "Product" rollup alongside its own
-  components) that the parser tries to de-duplicate heuristically, and some
-  filers don't tag a usable segment axis at all, in which case it's just absent.
+- **Peer comparison**: only shown when Yahoo's industry list yields at least 4
+  companies with a usable P/E. For mega-caps it often doesn't (Apple's list is
+  mostly small consumer-electronics makers), so the gauge falls back to fixed
+  broad-market zones and the report says so.
+- **Reverse DCF**: a simple 10-year model whose answer depends heavily on the
+  discount rate and terminal growth (the terminal value is usually ~2/3 of the
+  result) — read the sensitivity grid, not just the headline number.
+- **Segment data**: read from the 10-K's XBRL and checked against the filing's
+  reported revenue. If a filer's segment members don't add up, the report
+  flags the split as approximate; some filers don't tag a usable segment axis
+  at all, in which case it's absent.
 - **Piotroski F-score**: computed out of 8 of the standard 9 criteria — the
   "no new shares issued" check needs multi-year shares-outstanding history
   that this data source doesn't provide, so it's left out rather than faked.
 - **Narration fact-check**: catches mislabeled periods, overstated scores,
-  investment-advice language, and numbers absent from the given facts — it
-  can't catch every kind of misinterpretation, only checkable factual claims.
+  advice language, contradicted directions, mislabeled CAGRs and numbers absent
+  from the given facts. It can't catch a real number attached to the wrong
+  label (e.g. a revenue share described as a share of gross profit).
 - **Not investment advice.** This is an educational tool that automates a
   teaching framework. It does not issue buy/sell recommendations or price
   targets, on purpose.

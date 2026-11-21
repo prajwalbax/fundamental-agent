@@ -1,4 +1,4 @@
-You are assessing whether {name} ({ticker}) has a durable competitive advantage (a "moat"), using only the facts below — the same kind of reasoning used to score the coffee-shop case study's moat radar (habit/switching costs, economies of scale, brand/regulatory shield, ease of a new competitor entering).
+You are assessing whether {name} ({ticker}) has a durable competitive advantage (a "moat"), using only the facts below. Consider four sources of advantage: habit/switching costs, economies of scale, brand or regulatory protection, and how easily a new competitor could enter.
 
 Sector: {sector}
 Industry: {industry}
@@ -13,4 +13,8 @@ Keep gross margin and operating margin as two separate numbers throughout — ne
 
 If `revenue_cagr_ex_latest_year_pct` is much lower than `revenue_cagr_pct`, or `growth_concentrated_in_latest_year` is true, say explicitly that the multi-year growth rate is being pulled up by one strong year rather than treating the headline CAGR as evidence of a steady durable trend.
 
-If `segments` is not "unavailable", use the segment revenue mix to discuss which part of the business is actually driving the margin/moat story (e.g. a smaller high-margin segment can matter more to the moat than its revenue share implies). If `segments` is "unavailable", say plainly that the moat assessment can't see the business's segment mix and is therefore incomplete, rather than guessing at a split.
+If a segment revenue mix is given, use it to discuss which part of the business is driving the margin/moat story. If a `gross_profit_split` is given, use each line's gross margin and share of gross profit to say which part of the business the margin trend actually depends on — a smaller high-margin line can matter more to the moat than its revenue share implies. If `segments` is "unavailable", say plainly that the moat assessment can't see the business's segment mix and is therefore incomplete, rather than guessing at a split.
+
+Compare the first and last values of `sbc_pct_of_operating_income_by_year` before describing it: only if the last is clearly higher than the first, say stock-based compensation is taking a growing share of operating profit; if it is flat or lower, say so instead.
+
+"CAGR" means only `revenue_cagr_pct` or `revenue_cagr_ex_latest_year_pct`. A single year's growth from `revenue_growth_pct_by_year` is a year-over-year growth rate — never call it a CAGR.

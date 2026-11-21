@@ -48,6 +48,20 @@ def is_available() -> bool:
         return False
 
 
+def pulled_models() -> set[str]:
+    try:
+        response = _client().list()
+    except Exception:
+        return set()
+    models = response.get("models", []) if isinstance(response, dict) else getattr(response, "models", [])
+    names = set()
+    for m in models:
+        name = (m.get("model") or m.get("name")) if isinstance(m, dict) else getattr(m, "model", None)
+        if name:
+            names.add(name)
+    return names
+
+
 def generate(prompt: str, model: str | None = None) -> str:
     full_prompt = f"{prompt}\n\n{FACT_DISCIPLINE}"
     use_model = model or settings.ollama_model

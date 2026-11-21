@@ -55,6 +55,41 @@ def test_catches_refusal_on_qualitative_prompt():
     assert any("refuses to answer" in v for v in violations)
 
 
+def test_catches_payback_framing_when_reverse_dcf_is_available():
+    text = "Today's price assumes it takes decades to earn back your purchase price."
+    assert any("payback" in v for v in guard.check(text, {"reverse_dcf": {"implied_growth_pct": 15.3}}))
+
+
+def test_allows_payback_framing_when_it_is_the_given_fact():
+    text = "Today's price assumes it takes decades to earn back your purchase price."
+    facts = {"payback_years_note": "At a trailing P/E of 38.1, ..."}
+    assert not any("payback" in v for v in guard.check(text, facts))
+
+
+def test_catches_direction_word_contradicting_its_numbers():
+    text = "Stock-based compensation is rising as a share of operating income, from 9.5% in FY2023 to 8.7% in FY2026."
+    assert any("contradicts" in v for v in guard.check(text, {"sbc": [9.5, 8.7]}))
+    text_ok = "Stock-based compensation fell as a share of operating income, from 9.5% in FY2023 to 8.7% in FY2026."
+    assert not any("contradicts" in v for v in guard.check(text_ok, {"sbc": [9.5, 8.7]}))
+
+
+def test_catches_single_year_growth_called_a_cagr():
+    facts = {"revenue_cagr_pct": 7.7, "revenue_cagr_ex_latest_year_pct": 4.2, "growth": [2.0, 6.4, 15.1]}
+    assert any("CAGR" in v for v in guard.check("Revenue grew at a CAGR of 15.1% in FY2026.", facts))
+    assert not any("CAGR" in v for v in guard.check("Revenue grew at a CAGR of 7.7% over the period.", facts))
+
+
+def test_catches_leaked_field_names():
+    text = "The multi-year growth rate is 4.2% (revenue_cagr_ex_latest_year_pct)."
+    assert any("field names" in v for v in guard.check(text, {"revenue_cagr_ex_latest_year_pct": 4.2}))
+
+
+def test_catches_segments_claimed_missing_when_given():
+    facts = {"segment_revenue_share_pct": {"iPhone": 53.1}}
+    assert any("segment mix" in v for v in guard.check("The segment revenue mix is not available.", facts))
+    assert not any("segment mix" in v for v in guard.check("The segment revenue mix is not available.", {"segments": "unavailable"}))
+
+
 def test_allows_qualitative_description_with_no_numbers():
     text = "Apple sells hardware like the iPhone and Mac, plus recurring services such as the App Store and Apple Music."
     violations = guard.check(text, {"sector": "Technology"})
