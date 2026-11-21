@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ profile.name }} ({{ profile.ticker }}) — Fundamentals Report</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+:root{
+  --bg:#15130f; --surface:#1f1c17; --ink:#efe9dc; --muted:#a79e8c;
+  --accent:#e2884f; --accent2:#5fb98a; --good:#5fb98a; --bad:#e17060; --line:#3a352b;
+  --mono-bg:#272219; --grid:#423c30;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif}
+h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif}
+.mono,.num{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
+svg text{font-family:'JetBrains Mono',monospace;fill:var(--muted)}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px 64px}
+.masthead{padding:36px 0 18px;border-bottom:2px solid var(--ink)}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.masthead h1{font-size:clamp(26px,6vw,40px);margin:8px 0 6px;line-height:1.05}
+.masthead .sub{color:var(--muted);font-size:14px}
+.statrow{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px}
+.stat{min-width:110px}
+.stat .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.stat .v{font-size:17px;font-weight:700;font-family:'JetBrains Mono',monospace}
+.stage{padding:28px 0;border-bottom:1px solid var(--line)}
+.stage:last-of-type{border-bottom:none}
+.stage-num{font-family:'JetBrains Mono',monospace;color:var(--muted);font-size:12.5px;margin-bottom:4px}
+.stage h2{font-size:clamp(20px,4vw,26px);margin:0 0 10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:15px}
+.card p{line-height:1.6;font-size:14px;margin:0}
+.chart{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.movegrid{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.radarwrap,.scatter-svg{flex:1 1 280px;min-width:240px}
+.sidepanel{flex:1 1 220px;min-width:220px;background:var(--mono-bg);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5}
+.flagline{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.flagline:last-child{border-bottom:none}
+.tag{flex:0 0 auto;font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.03em;margin-top:2px}
+.tag.green{background:color-mix(in srgb, var(--good) 20%, transparent);color:var(--good)}
+.tag.red{background:color-mix(in srgb, var(--bad) 20%, transparent);color:var(--bad)}
+.footnote{font-size:12px;color:var(--muted);line-height:1.6;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.disclaimer{background:var(--mono-bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="kicker">Fundamental Analysis · Generated Report</div>
+    <h1>{{ profile.name }} <span class="mono" style="color:var(--muted);font-size:0.6em">{{ profile.ticker }}</span></h1>
+    <div class="sub">{{ profile.sector or "Sector unknown" }} · {{ profile.industry or "Industry unknown" }}</div>
+    <div class="statrow">
+      <div class="stat"><div class="k">Price</div><div class="v">{{ "%.2f"|format(profile.current_price) if profile.current_price else "—" }}</div></div>
+      <div class="stat"><div class="k">Market cap</div><div class="v">{{ fmt_money(profile.market_cap) }}</div></div>
+      <div class="stat"><div class="k">Revenue CAGR</div><div class="v">{{ metrics.revenue_cagr_pct ~ "%" if metrics.revenue_cagr_pct is not none else "—" }}</div></div>
+      <div class="stat"><div class="k">Generated</div><div class="v" style="font-size:13px">{{ generated_at }}</div></div>
+    </div>
+  </header>
+
+  <section class="stage">
+    <div class="stage-num">STAGE 1</div>
+    <h2>The business</h2>
+    <div class="card"><p>{{ narratives.business }}</p></div>
+    <div class="card">
+      <h3>Segments</h3>
+      {% if segments and segments.lines %}
+      <p style="color:var(--muted);font-size:12.5px;margin:0 0 8px">Source: {{ segments.source }}, {{ segments.fiscal_year_label }}</p>
+      {% for line in segments.lines %}
+      <p style="margin:4px 0">{{ line.name }}: <b class="mono">{{ fmt_money(line.revenue.get(segments.fiscal_year_label)) }}</b> ({{ line.pct_of_revenue_latest }}% of revenue)</p>
+      {% endfor %}
+      {% else %}
+      <p style="color:var(--muted)">Segment revenue split unavailable from this data source — this stage can't see how revenue breaks down across product/service lines.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="stage">
+    <div class="stage-num">STAGE 2</div>
+    <h2>The moat</h2>
+    <div class="card"><p>{{ narratives.moat }}</p></div>
+  </section>
+
+  <section class="stage">
+    <div class="stage-num">STAGE 3</div>
+    <h2>The numbers</h2>
+
+    <div class="card">
+      <h3>Revenue → gross profit → operating income</h3>
+      <svg id="barSvg1" class="chart" viewBox="0 0 640 260"></svg>
+      <div class="legend" id="leg1"></div>
+    </div>
+    <div class="card">
+      <h3>Margins, as a percent of revenue</h3>
+      <svg id="lineSvg1" class="chart" viewBox="0 0 640 220"></svg>
+      <div class="legend" id="leg2"></div>
+    </div>
+    <div class="card">
+      <h3>Reported operating income vs. before stock-based comp</h3>
+      <svg id="barSvg2" class="chart" viewBox="0 0 640 230"></svg>
+      <div class="legend" id="leg3"></div>
+    </div>
+    <div class="card">
+      <h3>Free cash flow</h3>
+      <svg id="lineSvg2" class="chart" viewBox="0 0 640 220"></svg>
+      <div class="legend" id="leg4"></div>
+    </div>
+    {% if metrics.ttm %}
+    <div class="card">
+      <h3>Trailing twelve months ({{ metrics.ttm.label }})</h3>
+      <p>
+        Revenue <b class="mono">{{ fmt_money(metrics.ttm.revenue) }}</b> ·
+        Gross margin <b class="mono">{{ metrics.ttm.gross_margin_pct }}%</b> ·
+        Operating margin <b class="mono">{{ metrics.ttm.operating_margin_pct }}%</b> ·
+        FCF <b class="mono">{{ fmt_money(metrics.ttm.free_cash_flow) }}</b>
+      </p>
+    </div>
+    {% else %}
+    <div class="card"><p style="color:var(--muted)">TTM figures unavailable (fewer than 4 reported quarters) — the fiscal-year figures above may lag the current period; check the valuation stage's P/E against this gap.</p></div>
+    {% endif %}
+    <div class="card">
+      <h3>Quality checks</h3>
+      <p>
+        Altman Z-score: <b class="mono">{{ metrics.altman_z if metrics.altman_z is not none else "n/a" }}</b>
+        {% if metrics.altman_z is none %}({{ metrics.altman_z_note or "insufficient data" }}){% else %}(below 1.81 = distress zone, above 2.99 = safe zone){% endif %}.
+        Piotroski F-score: <b class="mono">{{ (metrics.piotroski.score ~ " / " ~ metrics.piotroski.evaluable) if metrics.piotroski else "n/a" }}</b> evaluable criteria met{% if metrics.piotroski %} ({{ metrics.piotroski.not_evaluable }} of the standard 9 criteria not evaluable from this data source){% endif %}.
+        Current ratio: <b class="mono">{{ metrics.current_ratio if metrics.current_ratio is not none else "n/a" }}</b>.
+        Net debt: <b class="mono">{{ fmt_money(metrics.net_debt) if metrics.net_debt is not none else "n/a" }}</b>
+        {% if metrics.net_debt is not none and metrics.net_debt < 0 %}(net cash){% endif %} ·
+        Net debt / EBIT: <b class="mono">{{ metrics.net_debt_to_ebit if metrics.net_debt_to_ebit is not none else "n/a" }}</b>.
+      </p>
+      {% for note in metrics.data_quality_notes %}
+      <p style="color:var(--bad);font-size:12.5px;margin-top:8px">⚠ {{ note }}</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="stage">
+    <div class="stage-num">STAGE 4</div>
+    <h2>The flags</h2>
+    <p style="color:var(--muted);font-size:13.5px;margin:-4px 0 14px">X-axis: durability of the trend. Y-axis: how much it should move the decision. Click a dot.</p>
+    <div class="card">
+      <div class="movegrid">
+        <svg id="scatterSvg" class="chart scatter-svg" viewBox="0 0 400 320"></svg>
+        <div class="sidepanel" id="flagDetail"><b>Tap a dot</b><br>Top-right dots matter most and are built to last.</div>
+      </div>
+      <div class="card" style="margin-top:14px;background:transparent;border:none;padding:0">
+        <p>{{ narratives.flags }}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage">
+    <div class="stage-num">STAGE 5</div>
+    <h2>The price</h2>
+    <div class="card">
+      <div style="display:flex;justify-content:center"><svg id="gaugeSvg" class="chart" viewBox="0 0 400 230" style="max-width:420px"></svg></div>
+      {% if valuation.peer_median_pe %}
+      <p style="color:var(--muted);font-size:12.5px;text-align:center">Peer median trailing P/E: {{ valuation.peer_median_pe }} ({{ valuation.peer_pes|length }} peers)</p>
+      {% endif %}
+      <p>{{ narratives.valuation }}</p>
+      {% if valuation.reverse_dcf and valuation.reverse_dcf.implied_growth_pct is not none %}
+      <p class="mono" style="font-size:13px">Reverse DCF: today's price implies ~<b>{{ valuation.reverse_dcf.implied_growth_pct }}%/yr</b> FCF growth for {{ valuation.dcf_assumptions.years }} years at a {{ valuation.dcf_assumptions.discount_rate_pct }}% discount rate.</p>
+      {% if valuation.reverse_dcf.note %}<p style="color:var(--muted);font-size:12.5px">{{ valuation.reverse_dcf.note }}</p>{% endif %}
+      {% endif %}
+      {% if valuation.historical_pe_range %}
+      <p style="color:var(--muted);font-size:12.5px">Own historical P/E range: {{ valuation.historical_pe_range.min }}–{{ valuation.historical_pe_range.max }} (median {{ valuation.historical_pe_range.median }}).</p>
+      {% endif %}
+      {% if valuation.shareholder_yield_pct %}
+      <p style="color:var(--muted);font-size:12.5px">Shareholder yield (buybacks + dividends / market cap): {{ valuation.shareholder_yield_pct }}%.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="stage">
+    <div class="stage-num">STAGE 6</div>
+    <h2>Verdict</h2>
+    <div class="card"><p>{{ narratives.verdict }}</p></div>
+    <div class="disclaimer">
+      This report is generated analysis for educational purposes, produced by a locally-run LLM narrating deterministically-computed numbers. It is not investment advice, not a recommendation to buy or sell any security, and may contain data errors or omissions from the underlying data source (Yahoo Finance via yfinance). Verify any figure that matters against the company's own SEC filings before acting on it.
+    </div>
+  </section>
+
+  {% if narration_audit %}
+  <div class="footnote">
+    <b>Narration audit:</b> an automated fact-check flagged the first draft of
+    {% for section in narration_audit %}{{ section }}{% if not loop.last %}, {% endif %}{% endfor %}
+    — a corrected or withheld version is shown above.
+  </div>
+  {% endif %}
+  <div class="footnote">Generated locally by the Fundamentals Agent using {{ model_name }} via Ollama. Data source: Yahoo Finance (yfinance), which may lag or differ from official filings.</div>
+</div>
+
+<script id="report-data" type="application/json">{{ report_json }}</script>
+<script>
+(function(){
+try{
+var DATA = JSON.parse(document.getElementById('report-data').textContent);
+var NS='http://www.w3.org/2000/svg';
+function E(tag,attrs){ var e=document.createElementNS(NS,tag); for(var k in attrs){ e.setAttribute(k, attrs[k]); } return e; }
+var cssVar = function(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); };
+var good=cssVar('--good'), bad=cssVar('--bad'), accent=cssVar('--accent'), accent2=cssVar('--accent2'), muted=cssVar('--muted'), ink=cssVar('--ink'), grid=cssVar('--grid');
+
+function barChart(svg, opts){
+  var w=640,h=opts.h||260, padL=52,padR=10,padT=18,padB=28;
+  var plotW=w-padL-padR, plotH=h-padT-padB;
+  var allVals=[]; opts.series.forEach(function(s){ allVals=allVals.concat(s.values.filter(function(v){return v!==null;})); });
+  if(!allVals.length){ allVals=[0]; }
+  var yMax=Math.max.apply(null,allVals.concat([0])), yMin=Math.min.apply(null,allVals.concat([0]));
+  yMax=yMax*1.15 || 1; if(yMin<0) yMin*=1.15;
+  var yScale=function(v){ return padT + plotH*(1-(v-yMin)/((yMax-yMin)||1)); };
+  var zeroY = yScale(0);
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  [0,0.5,1].forEach(function(f){ var val=yMin+(yMax-yMin)*f; var y=yScale(val); svg.appendChild(E('line',{x1:padL,x2:w-padR,y1:y,y2:y,stroke:grid,'stroke-width':1})); });
+  svg.appendChild(E('line',{x1:padL,x2:w-padR,y1:zeroY,y2:zeroY,stroke:muted,'stroke-width':1}));
+  var n=opts.labels.length, groupW=plotW/n, barW=groupW/(opts.series.length+1);
+  opts.labels.forEach(function(lab,i){
+    var gx = padL + i*groupW;
+    opts.series.forEach(function(s,si){
+      var v=s.values[i];
+      if(v===null || v===undefined) return;
+      var bx = gx + groupW/2 - (opts.series.length*barW)/2 + si*barW + 3;
+      var y0 = yScale(0), y1 = yScale(v);
+      var top = Math.min(y0,y1), hgt=Math.abs(y1-y0);
+      svg.appendChild(E('rect',{x:bx,y:top,width:barW-6,height:Math.max(hgt,1.5),rx:3,fill:s.color}));
+      var vt = E('text',{x:bx+(barW-6)/2,y: v>=0? top-5 : top+hgt+13,'text-anchor':'middle','font-size':10.5,fill:ink,'font-weight':600});
+      vt.textContent = opts.yFormat(v);
+      svg.appendChild(vt);
+    });
+    var lt = E('text',{x:gx+groupW/2,y:h-8,'text-anchor':'middle','font-size':11,fill:muted});
+    lt.textContent = lab; svg.appendChild(lt);
+  });
+}
+
+function lineChart(svg, opts){
+  var w=640,h=opts.h||220, padL=44,padR=16,padT=18,padB=26;
+  var plotW=w-padL-padR, plotH=h-padT-padB;
+  var allVals=[]; opts.series.forEach(function(s){ allVals=allVals.concat(s.values.filter(function(v){return v!==null;})); });
+  if(!allVals.length){ allVals=[0,1]; }
+  var yMax=Math.max.apply(null,allVals), yMin=Math.min.apply(null,allVals);
+  var pad=(yMax-yMin)*0.2||5; yMax+=pad; yMin-=pad;
+  var n=opts.labels.length;
+  var xScale=function(i){ return padL + plotW*(i/Math.max(n-1,1)); };
+  var yScale=function(v){ return padT + plotH*(1-(v-yMin)/((yMax-yMin)||1)); };
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  [0,0.5,1].forEach(function(f){ var y=padT+plotH*f; svg.appendChild(E('line',{x1:padL,x2:w-padR,y1:y,y2:y,stroke:grid,'stroke-width':1})); });
+  opts.labels.forEach(function(lab,i){ var lt=E('text',{x:xScale(i),y:h-6,'text-anchor':'middle','font-size':11,fill:muted}); lt.textContent=lab; svg.appendChild(lt); });
+  opts.series.forEach(function(s){
+    var pts = s.values.map(function(v,i){ return v===null ? null : [xScale(i), yScale(v)]; }).filter(Boolean);
+    var d=''; pts.forEach(function(p,i){ d += (i===0?'M':'L')+p[0]+','+p[1]+' '; });
+    svg.appendChild(E('path',{d:d,fill:'none',stroke:s.color,'stroke-width':2.5,'stroke-linejoin':'round','stroke-linecap':'round'}));
+    s.values.forEach(function(v,i){
+      if(v===null) return;
+      svg.appendChild(E('circle',{cx:xScale(i),cy:yScale(v),r:4,fill:s.color}));
+      var vt=E('text',{x:xScale(i),y:yScale(v)-10,'text-anchor':'middle','font-size':10.5,'font-weight':600,fill:ink});
+      vt.textContent=opts.yFormat(v); svg.appendChild(vt);
+    });
+  });
+}
+
+function legendFor(el, series){ el.innerHTML=''; series.forEach(function(s){ var span=document.createElement('span'); span.innerHTML='<i style="background:'+s.color+'"></i>'+s.name; el.appendChild(span); }); }
+
+var labels = DATA.metrics.labels;
+function money(v){ if(v===null||v===undefined) return '—'; var abs=Math.abs(v); var s = abs>=1e12? '$'+(v/1e12).toFixed(2)+'T' : abs>=1e9? '$'+(v/1e9).toFixed(1)+'B' : abs>=1e6? '$'+(v/1e6).toFixed(1)+'M' : '$'+v.toFixed(0); return s; }
+function pctFmt(v){ return v===null||v===undefined ? '—' : v+'%'; }
+
+barChart(document.getElementById('barSvg1'), {
+  labels: labels,
+  series: [
+    {name:'Revenue', color:accent, values:DATA.metrics.revenue},
+    {name:'Gross profit', color:accent2, values:DATA.metrics.gross_profit},
+    {name:'Operating income', color:bad, values:DATA.metrics.operating_income}
+  ],
+  yFormat: money
+});
+legendFor(document.getElementById('leg1'), [{name:'Revenue',color:accent},{name:'Gross profit',color:accent2},{name:'Operating income',color:bad}]);
+
+lineChart(document.getElementById('lineSvg1'), {
+  labels: labels,
+  series: [
+    {name:'Gross margin %', color:accent2, values:DATA.metrics.gross_margin_pct},
+    {name:'Operating margin %', color:accent, values:DATA.metrics.operating_margin_pct}
+  ],
+  yFormat: pctFmt
+});
+legendFor(document.getElementById('leg2'), [{name:'Gross margin %',color:accent2},{name:'Operating margin %',color:accent}]);
+
+barChart(document.getElementById('barSvg2'), {
+  labels: labels, h:230,
+  series: [
+    {name:'Before SBC', color:muted, values:DATA.metrics.operating_income_before_sbc},
+    {name:'Reported (after SBC)', color:accent, values:DATA.metrics.operating_income}
+  ],
+  yFormat: money
+});
+legendFor(document.getElementById('leg3'), [{name:'Operating income before SBC',color:muted},{name:'Reported operating income',color:accent}]);
+
+lineChart(document.getElementById('lineSvg2'), {
+  labels: labels,
+  series: [ {name:'Free cash flow', color:good, values:DATA.metrics.free_cash_flow} ],
+  yFormat: money
+});
+legendFor(document.getElementById('leg4'), [{name:'Free cash flow',color:good}]);
+
+/* flags scatter */
+(function(){
+  var svg = document.getElementById('scatterSvg');
+  var w=400,h=320, pad=36;
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  svg.appendChild(E('line',{x1:pad,x2:w-14,y1:h-pad,y2:h-pad,stroke:muted,'stroke-width':1}));
+  svg.appendChild(E('line',{x1:pad,x2:pad,y1:14,y2:h-pad,stroke:muted,'stroke-width':1}));
+  var xt=E('text',{x:w/2+10,y:h-8,'text-anchor':'middle','font-size':10.5,fill:muted}); xt.textContent='durability →'; svg.appendChild(xt);
+  var yt=E('text',{x:14,y:14,'text-anchor':'start','font-size':10.5,fill:muted}); yt.textContent='impact ↑'; svg.appendChild(yt);
+  function sx(v){ return pad + (w-pad-14)*(v/100); }
+  function sy(v){ return (h-pad) - (h-pad-14)*(v/100); }
+  var panel = document.getElementById('flagDetail');
+  (DATA.flags||[]).forEach(function(p){
+    var color = p.tag==='green' ? good : bad;
+    var dot=E('circle',{cx:sx(p.durability),cy:sy(p.impact),r:8,fill:color,'fill-opacity':0.85,stroke:ink,'stroke-width':1.2,style:'cursor:pointer'});
+    dot.addEventListener('click', function(){
+      panel.innerHTML = '<span class="tag '+p.tag+'">'+(p.tag==='green'?'Green flag':'Red flag')+'</span><br><b>'+p.title+'</b><br>'+p.basis;
+    });
+    svg.appendChild(dot);
+  });
+})();
+
+/* gauge */
+(function(){
+  var svg = document.getElementById('gaugeSvg');
+  var w=400,h=230, cx=200, cy=190, R=150;
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  var v = DATA.valuation;
+  var max = v.gauge_max || 60;
+  function ang(x){ return Math.PI - (x/max)*Math.PI; }
+  (v.gauge_zones||[]).forEach(function(z){
+    var a0=ang(z.from), a1=ang(z.to);
+    var x0=cx+R*Math.cos(a0), y0=cy-R*Math.sin(a0);
+    var x1=cx+R*Math.cos(a1), y1=cy-R*Math.sin(a1);
+    svg.appendChild(E('path',{d:'M'+x0+','+y0+' A'+R+','+R+' 0 0 0 '+x1+','+y1,fill:'none',stroke:(z.label.indexOf('Cheap')>=0?good:z.label.indexOf('Fair')>=0?accent:bad),'stroke-width':26}));
+    var mid=(z.from+z.to)/2, am=ang(mid);
+    var lx=cx+(R+30)*Math.cos(am), ly=cy-(R+30)*Math.sin(am);
+    var t=E('text',{x:lx,y:ly,'text-anchor':'middle','font-size':10.5,fill:muted}); t.textContent=z.label; svg.appendChild(t);
+  });
+  if(v.gauge_value!==null && v.gauge_value!==undefined){
+    var av=ang(Math.min(v.gauge_value,max));
+    var nx=cx+(R-34)*Math.cos(av), ny=cy-(R-34)*Math.sin(av);
+    svg.appendChild(E('line',{x1:cx,y1:cy,x2:nx,y2:ny,stroke:ink,'stroke-width':4,'stroke-linecap':'round'}));
+    svg.appendChild(E('circle',{cx:cx,cy:cy,r:8,fill:ink}));
+    var vt=E('text',{x:cx,y:cy+28,'text-anchor':'middle','font-size':20,'font-weight':700,fill:ink}); vt.textContent=v.gauge_value+'× P/E'; svg.appendChild(vt);
+  } else {
+    var nt=E('text',{x:cx,y:cy,'text-anchor':'middle','font-size':14,fill:muted}); nt.textContent='Gauge not applicable — see note below'; svg.appendChild(nt);
+  }
+})();
+
+}catch(e){ console.error(e); document.body.insertAdjacentHTML('beforeend','<p style="color:red">Chart rendering error: '+e.message+'</p>'); }
+})();
+</script>
+</body>
+</html>
