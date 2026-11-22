@@ -1,0 +1,5 @@
+  openai/gpt-oss-20b AAPL: 5/5 passed in 8.7s (+24s rate-limit wait, 0 errors)
+  openai/gpt-oss-20b JPM: 4/5 passed in 15.4s (+69s rate-limit wait, 0 errors)
+  openai/gpt-oss-20b MSFT: 5/5 passed in 14.6s (+60s rate-limit wait, 0 errors)
+  openai/gpt-oss-20b TSLA: 5/5 passed in 14.3s (+72s rate-limit wait, 0 errors)
+GROQ DONE

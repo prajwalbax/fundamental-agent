@@ -100,6 +100,11 @@ def test_humanize_fixes_known_filer_quirks_without_breaking_place_names():
     assert _humanize("IrelandSegmentMember") == "Ireland Segment"
 
 
+def test_humanize_restores_digits_a_filer_spelled_out():
+    assert (_humanize("MicrosoftThreeSixFiveCommercialProductsAndCloudServicesMember")
+            == "Microsoft 365 Commercial Products and Cloud Services")
+
+
 def test_parse_filing_none_when_nothing_tagged():
     html = b"<html><body><p>No XBRL here.</p></body></html>"
     assert _parse_filing(html, FY_END, "FY2026") is None

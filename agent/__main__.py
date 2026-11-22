@@ -18,65 +18,245 @@ if sys.platform == "win32":
 
 from rich.console import Console
 from rich.markdown import Markdown
+from rich.table import Table
 
 from agent.config import settings
-from agent.data.fetch import TickerNotFoundError
-from agent.llm.client import is_available
-from agent.report.builder import build_report
-from agent.report.render_html import render_html
-from agent.report.render_markdown import render_markdown
-from agent.report.render_pdf import render_pdf
 
 console = Console()
 
+COMMANDS = ("batch", "regenerate", "golden", "runs", "prune", "models", "schemas")
 
-def main() -> int:
-    parser = argparse.ArgumentParser(prog="python -m agent", description="Local fundamental-analysis agent.")
+
+def _add_run_flags(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--no-pdf", action="store_true", help="Skip the PDF export (MD and HTML are always written).")
+    p.add_argument("--pdf", action="store_true", help=argparse.SUPPRESS)  # PDF is now the default; kept for old scripts
+    p.add_argument("--no-llm", action="store_true", help="Skip Ollama narration; computed facts only.")
+    p.add_argument("--model", default=None, help="Override the base Ollama model for this run.")
+    p.add_argument("--interpretive-model", default=None,
+                   help="Override the larger model used for the business, moat and verdict stages.")
+    p.add_argument("--refresh", action="store_true", help="Ignore a cached snapshot younger than SNAPSHOT_TTL_HOURS.")
+    p.add_argument("--allow-model-fallback", action="store_true",
+                   help="If the interpretive model isn't pulled, use the base model (recorded in the manifest).")
+    p.add_argument("--allow-unpinned", action="store_true",
+                   help="Run models with no pinned digest in .env (development only; recorded in the manifest).")
+
+
+def _options(args, ticker: str):
+    from agent.orchestrator import RunOptions
+
+    return RunOptions(
+        ticker=ticker, use_llm=not args.no_llm, model=args.model, interpretive_model=args.interpretive_model,
+        pdf=not args.no_pdf, refresh=args.refresh, allow_model_fallback=args.allow_model_fallback,
+        allow_unpinned=args.allow_unpinned,
+    )
+
+
+def _print_outcome(result) -> None:
+    m = result.manifest
+    colour = {"ok": "green", "held": "yellow", "failed": "red"}[m.status]
+    console.print(f"\n[bold {colour}]{m.status.upper()}[/bold {colour}] run {m.run_id}")
+    if m.status_reason:
+        console.print(f"  {m.status_reason}")
+    if m.validator and m.validator.sections:
+        console.print(f"  Grounding: {m.validator.figures_checked} figures checked, {m.validator.figures_failed} unmatched")
+    for label, path in result.outputs.items():
+        console.print(f"  {label}: {path}")
+    if result.run_dir:
+        console.print(f"  manifest: {result.run_dir / 'manifest.json'}")
+
+
+def cmd_run(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="python -m agent", description="Local fundamental-analysis agent.",
+                                     epilog="Other commands: " + ", ".join(COMMANDS) + " (run `python -m agent <command> -h`).")
     parser.add_argument("ticker", help="Stock ticker, e.g. AAPL")
     parser.add_argument("--no-browser", action="store_true", help="Don't auto-open the HTML report.")
-    parser.add_argument("--pdf", action="store_true", help="Also export the HTML report to PDF.")
-    parser.add_argument("--no-llm", action="store_true", help="Skip Ollama narration; print raw computed facts only.")
-    parser.add_argument("--model", default=None, help="Override the Ollama model for this run.")
-    parser.add_argument("--interpretive-model", default=None,
-                        help="Override the larger Ollama model used for the business, moat and verdict stages.")
-    args = parser.parse_args()
+    _add_run_flags(parser)
+    args = parser.parse_args(argv)
 
-    use_llm = not args.no_llm
-    if use_llm and not is_available():
-        console.print(
-            "[yellow]Warning:[/yellow] couldn't reach Ollama at "
-            f"[bold]{settings.ollama_host}[/bold]. Is `ollama serve` running, and is the model pulled? "
-            "Continuing with raw facts only (narrative sections will say so).\n"
-        )
+    from agent.orchestrator import run
+    from agent.report.render_markdown import render_markdown
 
     console.print(f"[bold]Fetching and analyzing {args.ticker.upper()}...[/bold]")
-    try:
-        report = build_report(args.ticker, model=args.model, use_llm=use_llm,
-                              interpretive_model=args.interpretive_model)
-    except TickerNotFoundError as e:
-        console.print(f"[red]Error:[/red] {e}")
+    result = run(_options(args, args.ticker))
+    if result.report is not None and result.status == "ok":
+        console.print(Markdown(render_markdown(result.report)))
+    _print_outcome(result)
+    if result.status == "ok" and not args.no_browser and "html" in result.outputs:
+        webbrowser.open(result.outputs["html"].resolve().as_uri())
+    return {"ok": 0, "held": 2, "failed": 1}[result.status]
+
+
+def cmd_batch(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="python -m agent batch", description="Run several tickers in parallel.")
+    parser.add_argument("tickers", nargs="+")
+    parser.add_argument("--workers", type=int, default=4, help="Parallel reports (design target: 4).")
+    _add_run_flags(parser)
+    args = parser.parse_args(argv)
+
+    from concurrent.futures import ThreadPoolExecutor
+
+    from agent.orchestrator import run
+
+    console.print(f"[bold]Running {len(args.tickers)} tickers with {args.workers} workers...[/bold]")
+    with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+        results = list(pool.map(lambda t: run(_options(args, t)), args.tickers))
+    table = Table("Ticker", "Status", "Seconds", "Figures", "Unmatched", "Reason")
+    for r in results:
+        m = r.manifest
+        v = m.validator
+        table.add_row(m.ticker, m.status, f"{sum(s.seconds for s in m.stages):.1f}",
+                      str(v.figures_checked if v else 0), str(v.figures_failed if v else 0), m.status_reason or "")
+    console.print(table)
+    return 0 if all(r.status == "ok" for r in results) else 2
+
+
+def cmd_regenerate(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="python -m agent regenerate",
+                                     description="Rebuild a past run from its stored snapshot and check the numbers match.")
+    parser.add_argument("run_id")
+    parser.add_argument("--narrate", action="store_true", help="Also re-run narration with the same model digests and prompts.")
+    parser.add_argument("--pdf", action="store_true", help="Export a PDF for the re-narrated run.")
+    args = parser.parse_args(argv)
+
+    from agent.regenerate import regenerate
+
+    r = regenerate(args.run_id, renarrate=args.narrate, pdf=args.pdf)
+    if r.record_match:
+        console.print(f"[green]MATCH[/green] analysis record {r.rebuilt_sha256[:12]} is identical to run {r.run_id}.")
+    else:
+        console.print(f"[red]MISMATCH[/red] original {(r.original_sha256 or '')[:12]} vs rebuilt {r.rebuilt_sha256[:12]}.")
+        for line in r.changed_figures[:40]:
+            console.print(f"  {line}")
+    for p in r.version_problems:
+        console.print(f"[yellow]Can't re-narrate:[/yellow] {p}")
+    if r.new_run is not None:
+        _print_outcome(r.new_run)
+    return 0 if r.record_match and not r.version_problems else 1
+
+
+def cmd_golden(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="python -m agent golden", description="Golden-set regression.")
+    sub = parser.add_subparsers(dest="action", required=True)
+    cap = sub.add_parser("capture", help="Fetch and freeze snapshots and approved records (network).")
+    cap.add_argument("tickers", nargs="+")
+    for name, help_ in (("approve", "Accept the current record for a golden ticker."),
+                        ("diff", "Show figure changes against the approved record.")):
+        p = sub.add_parser(name, help=help_)
+        p.add_argument("tickers", nargs="*", help="Default: all golden tickers.")
+    rev = sub.add_parser("review", help="Re-narrate and write review.md for a human to compare.")
+    rev.add_argument("tickers", nargs="*")
+    rev.add_argument("--model", default=None)
+    rev.add_argument("--interpretive-model", default=None)
+    rev.add_argument("--allow-unpinned", action="store_true")
+    args = parser.parse_args(argv)
+
+    from agent import golden
+
+    targets = [t.upper() for t in args.tickers] or golden.tickers()
+    if not targets:
+        console.print("No golden tickers yet. Run `python -m agent golden capture AAPL MSFT ...`.")
         return 1
-
-    console.print(Markdown(render_markdown(report)))
-
-    reports_dir = Path(settings.reports_dir)
-    reports_dir.mkdir(parents=True, exist_ok=True)
-    out_path = reports_dir / f"{report['profile'].ticker}_{report['generated_at'].split(' ')[0]}.html"
-    out_path.write_text(render_html(report), encoding="utf-8")
-    console.print(f"\n[bold green]HTML report written to[/bold green] {out_path}")
-
-    if args.pdf:
-        pdf_path = out_path.with_suffix(".pdf")
+    code = 0
+    for t in targets:
         try:
-            render_pdf(out_path, pdf_path)
-            console.print(f"[bold green]PDF report written to[/bold green] {pdf_path}")
+            if args.action == "capture":
+                console.print(f"captured {t} -> {golden.capture(t)}")
+            elif args.action == "approve":
+                console.print(f"approved {t}: record {golden.approve(t).sha256[:12]}")
+            elif args.action == "diff":
+                changes = golden.diff(t)
+                console.print(f"{t}: {'no change' if not changes else f'{len(changes)} change(s)'}")
+                for c in changes[:40]:
+                    console.print(f"  {c}")
+                code |= bool(changes)
+            else:
+                console.print(f"{t}: wrote {golden.review(t, args.model, args.interpretive_model, args.allow_unpinned)}")
         except Exception as e:
-            console.print(f"[red]PDF export failed:[/red] {e}")
+            console.print(f"[red]{t}: {type(e).__name__}: {e}[/red]")
+            code = 1
+    return int(code)
 
-    if not args.no_browser:
-        webbrowser.open(out_path.resolve().as_uri())
 
+def cmd_runs(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="python -m agent runs", description="Run statistics and alert checks.")
+    sub = parser.add_subparsers(dest="action", required=True)
+    st = sub.add_parser("stats")
+    st.add_argument("--since", default="1d", help="Window, e.g. 12h, 1d, 7d.")
+    args = parser.parse_args(argv)
+
+    from agent import ops
+
+    unit = args.since[-1].lower()
+    hours = float(args.since[:-1]) * (24 if unit == "d" else 1) if unit in "dh" else float(args.since)
+    s = ops.stats(since_hours=hours)
+    table = Table("Metric", "Value")
+    for label, value in (
+        ("Window (hours)", s.window_hours), ("Runs", s.runs), ("OK / held / failed", f"{s.ok} / {s.held} / {s.failed}"),
+        ("Stale-data runs", s.stale), ("Ingestion failure rate", f"{s.ingestion_failure_rate:.0%}"),
+        ("Validator failure rate", f"{s.validator_failure_rate:.0%}"),
+        ("Figures checked / failed", f"{s.figures_checked} / {s.figures_failed}"),
+        ("Median end-to-end (s)", s.median_total_seconds), ("Median narration (s)", s.median_narrate_seconds),
+        ("Baseline narration (s)", s.baseline_narrate_seconds),
+    ):
+        table.add_row(label, str(value if value is not None else "—"))
+    console.print(table)
+    for a in s.alerts:
+        console.print(f"[bold red]ALERT[/bold red] {a}")
+    return 2 if s.alerts else 0
+
+
+def cmd_prune(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="python -m agent prune", description="Delete snapshots past retention.")
+    parser.add_argument("--older-than", type=int, default=None, help=f"Days (default SNAPSHOT_RETENTION_DAYS={settings.snapshot_retention_days}).")
+    parser.add_argument("--include-referenced", action="store_true",
+                        help="Also delete snapshots that a kept run manifest points to (those runs become unreproducible).")
+    parser.add_argument("--dry-run", action="store_true")
+    args = parser.parse_args(argv)
+
+    from agent import ops
+
+    removed = ops.prune(args.older_than, include_referenced=args.include_referenced, dry_run=args.dry_run)
+    verb = "would delete" if args.dry_run else "deleted"
+    console.print(f"{verb} {len(removed)} snapshot(s)")
+    for p in removed:
+        console.print(f"  {p}")
     return 0
+
+
+def cmd_models(argv: list[str]) -> int:
+    argparse.ArgumentParser(prog="python -m agent models",
+                            description="Show pulled Ollama models and the .env lines that pin them.").parse_args(argv)
+    from agent.llm.client import installed_models
+
+    models = installed_models()
+    if not models:
+        console.print(f"[red]Ollama at {settings.ollama_host} is unreachable or has no models.[/red]")
+        return 1
+    table = Table("Model", "Digest")
+    for tag, digest in sorted(models.items()):
+        table.add_row(tag, digest)
+    console.print(table)
+    console.print("\nAdd to .env to pin the configured models:")
+    for env, tag in (("OLLAMA_MODEL_DIGEST", settings.ollama_model),
+                     ("OLLAMA_INTERPRETIVE_MODEL_DIGEST", settings.ollama_interpretive_model)):
+        console.print(f"{env}={models[tag]}" if tag in models else f"# {env}: '{tag}' is not pulled")
+    return 0
+
+
+def cmd_schemas(argv: list[str]) -> int:
+    argparse.ArgumentParser(prog="python -m agent schemas", description="Export JSON Schemas to schemas/.").parse_args(argv)
+    from agent.contracts import export_schemas
+
+    for p in export_schemas():
+        console.print(f"wrote {p}")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = list(sys.argv[1:] if argv is None else argv)
+    if argv and argv[0] in COMMANDS:
+        return globals()[f"cmd_{argv[0]}"](argv[1:])
+    return cmd_run(argv)
 
 
 if __name__ == "__main__":

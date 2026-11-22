@@ -180,6 +180,36 @@ def _peer_pes(info: dict, own_ticker: str) -> dict[str, float]:
     return out
 
 
+def _corporate_actions(t, years: list[YearFinancials]) -> tuple[dict[str, float], dict[str, float]]:
+    """Splits and per-share dividends from about a year before the first fiscal year to now.
+    Best effort; empty on any failure."""
+    starts = [y.period_end for y in years if y.period_end]
+    if not starts:
+        return {}, {}
+    try:
+        import pandas as pd
+
+        window_start = pd.Timestamp(min(starts)) - pd.Timedelta(days=366)
+        splits: dict[str, float] = {}
+        s = t.splits
+        if s is not None and not s.empty:
+            idx = s.index.tz_localize(None) if s.index.tz is not None else s.index
+            for when, ratio in zip(idx, s.values):
+                if when >= window_start and ratio and float(ratio) != 1.0:
+                    splits[when.strftime("%Y-%m-%d")] = round(float(ratio), 4)
+        dps: dict[str, float] = {}
+        d = t.dividends
+        if d is not None and not d.empty:
+            idx = d.index.tz_localize(None) if d.index.tz is not None else d.index
+            for when, amount in zip(idx, d.values):
+                if when >= window_start:
+                    year = str(when.year)
+                    dps[year] = round(dps.get(year, 0.0) + float(amount), 4)
+        return splits, dps
+    except Exception:
+        return {}, {}
+
+
 def fetch_company(ticker: str, include_filing: bool = True) -> CompanyData:
     t = yf.Ticker(ticker)
     info = t.info or {}
@@ -233,6 +263,8 @@ def fetch_company(ticker: str, include_filing: bool = True) -> CompanyData:
 
         filing = fetch_filing_facts(ticker)
 
+    splits, dividends_per_share = _corporate_actions(t, years)
+
     return CompanyData(
         profile=profile,
         years=years,
@@ -243,4 +275,6 @@ def fetch_company(ticker: str, include_filing: bool = True) -> CompanyData:
         filing=filing,
         peer_pes=_peer_pes(info, ticker),
         historical_pes=_historical_pes(t, years),
+        splits=splits,
+        dividends_per_share=dividends_per_share,
     )

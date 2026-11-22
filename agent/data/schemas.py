@@ -107,6 +107,9 @@ class CompanyData(BaseModel):
     filing: Optional[FilingFacts] = None
     peer_pes: dict[str, float] = {}  # peer ticker -> trailing P/E
     historical_pes: dict[str, float] = {}  # fiscal-year label -> P/E at fiscal year end
+    # Corporate actions over the analysis window, so the record can flag them.
+    splits: dict[str, float] = {}  # ISO date -> split ratio (e.g. 4.0 for 4-for-1)
+    dividends_per_share: dict[str, float] = {}  # calendar year -> total cash dividends per share
 
     @property
     def segments(self) -> Optional[SegmentData]:

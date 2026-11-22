@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import re
+import threading
 import time
 from dataclasses import dataclass, field
 from datetime import date
@@ -53,6 +54,9 @@ _DISPLAY_OVERRIDES = {"Service": "Services", "Product": "Products"}
 # Filer typos in member names. Deliberately a list, not a "split on 'and'" rule,
 # which would also break geographic members like "Ireland" or "Thailand".
 _CONCATENATION_FIXES = {"Homeand": "HomeAnd"}
+# Product names a filer spells out because it chose not to put digits in a member name
+# (Microsoft's "MicrosoftThreeSixFive..."). Narration writes the real name, "Microsoft 365".
+_SPELLED_NAME_FIXES = {"Three Six Five": "365"}
 _REQUEST_DELAY_S = 0.15  # stay well under SEC's rate-limit guidance
 
 
@@ -66,14 +70,22 @@ def _cache_path(name: str) -> Path:
     return d / name
 
 
+# One request at a time across threads (batch runs), each followed by the delay above,
+# keeps the whole process under SEC's 10 requests/second guidance.
+_SEC_LOCK = threading.Lock()
+
+
 def _cached_get(url: str, cache_name: str, max_age_s: int, timeout: int = 15) -> Optional[bytes]:
     path = _cache_path(cache_name)
     if path.exists() and (time.time() - path.stat().st_mtime) < max_age_s:
         return path.read_bytes()
-    resp = requests.get(url, headers=_headers(), timeout=timeout)
-    resp.raise_for_status()
-    time.sleep(_REQUEST_DELAY_S)
-    path.write_bytes(resp.content)
+    with _SEC_LOCK:
+        if path.exists() and (time.time() - path.stat().st_mtime) < max_age_s:
+            return path.read_bytes()  # another thread fetched it while we waited
+        resp = requests.get(url, headers=_headers(), timeout=timeout)
+        resp.raise_for_status()
+        time.sleep(_REQUEST_DELAY_S)
+        path.write_bytes(resp.content)
     return resp.content
 
 
@@ -201,7 +213,14 @@ def _humanize(member: str) -> str:
         return name[0].lower() + name[1:]  # e.g. "IPhone" -> "iPhone"; leave as one word
     for wrong, right in _CONCATENATION_FIXES.items():
         name = name.replace(wrong, right)
-    return re.sub(r"(?<!^)(?=[A-Z])", " ", name).replace(" And ", " and ").strip()
+    return normalize_label(re.sub(r"(?<!^)(?=[A-Z])", " ", name).replace(" And ", " and ").strip())
+
+
+def normalize_label(name: str) -> str:
+    """Display fixes that also apply to names already stored in older snapshots."""
+    for spelled, real in _SPELLED_NAME_FIXES.items():
+        name = name.replace(spelled, real)
+    return name
 
 
 def _reconciling_subset(values: dict[str, float], total: Optional[float]) -> Optional[list[str]]:

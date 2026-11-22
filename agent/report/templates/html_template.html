@@ -47,9 +47,21 @@ svg text{font-family:'JetBrains Mono',monospace;fill:var(--muted)}
 .tag.red{background:color-mix(in srgb, var(--bad) 20%, transparent);color:var(--bad)}
 .footnote{font-size:12px;color:var(--muted);line-height:1.6;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
 .disclaimer{background:var(--mono-bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:16px}
+.banner{border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.5;margin-top:14px;border:1px solid var(--line);background:var(--mono-bg)}
+.banner.warn{border-color:var(--accent);color:var(--accent)}
+.banner.held{border-color:var(--bad);color:var(--bad);font-weight:600}
+.watermark{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:0;
+  font-family:'Space Grotesk',system-ui,sans-serif;font-size:clamp(22px,5vw,46px);font-weight:700;color:var(--ink);opacity:.045;transform:rotate(-24deg);text-align:center;padding:0 16px}
+.wrap{position:relative;z-index:1}
+table.method{width:100%;border-collapse:collapse;font-size:12.5px}
+table.method td,table.method th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+table.method th{color:var(--muted);font-weight:600}
+table.method td.mono{white-space:nowrap}
+.tablewrap{overflow-x:auto}
 </style>
 </head>
 <body>
+<div class="watermark" aria-hidden="true">{{ watermark }}</div>
 <div class="wrap">
 
   <header class="masthead">
@@ -61,7 +73,11 @@ svg text{font-family:'JetBrains Mono',monospace;fill:var(--muted)}
       <div class="stat"><div class="k">Market cap</div><div class="v">{{ fmt_money(profile.market_cap) }}</div></div>
       <div class="stat"><div class="k">Revenue CAGR</div><div class="v">{{ metrics.revenue_cagr_pct ~ "%" if metrics.revenue_cagr_pct is not none else "—" }}</div></div>
       <div class="stat"><div class="k">Generated</div><div class="v" style="font-size:13px">{{ generated_at }}</div></div>
+      <div class="stat"><div class="k">Data as of</div><div class="v" style="font-size:13px">{{ as_of or "—" }}</div></div>
     </div>
+    <div class="banner"><b>{{ watermark }}</b>{% if run_id %} Run <span class="mono">{{ run_id }}</span>.{% endif %}</div>
+    {% if stale %}<div class="banner warn">⚠ Stale data: the live fetch failed, so this report uses the newest cached snapshot (as of {{ as_of }}).</div>{% endif %}
+    {% if status == "held" %}<div class="banner held">⛔ HELD FOR REVIEW: at least one narrative section failed the grounding check. This draft is not a released report.</div>{% endif %}
   </header>
 
   <section class="stage">
@@ -226,11 +242,24 @@ svg text{font-family:'JetBrains Mono',monospace;fill:var(--muted)}
     </div>
   </section>
 
+  {% if methodology %}
+  <section class="stage">
+    <div class="stage-num">APPENDIX</div>
+    <h2>Methodology</h2>
+    <p style="font-size:13.5px;line-height:1.6;color:var(--muted)">Every figure in this report is computed in Python from the data snapshot. The model only narrates those figures, and every number in the narrative was traced to one of them before release.</p>
+    <div class="tablewrap"><table class="method">
+      <tr><th>Formula</th><th>Unit</th><th>How it is computed</th></tr>
+      {% for row in methodology %}<tr><td class="mono">{{ row.formula_id }}</td><td>{{ row.unit }}</td><td>{{ row.description }}</td></tr>{% endfor %}
+    </table></div>
+    {% if snapshot_sha256 %}<div class="footnote">Snapshot <span class="mono">{{ snapshot_sha256[:12] }}</span> · analysis record <span class="mono">{{ analysis_sha256[:12] }}</span></div>{% endif %}
+  </section>
+  {% endif %}
+
   {% if narration_audit %}
   <div class="footnote">
     <b>Narration audit:</b> an automated fact-check flagged the first draft of
     {% for section in narration_audit %}{{ section }}{% if not loop.last %}, {% endif %}{% endfor %}
-    — a corrected or withheld version is shown above.
+    — the corrected version shown above passed on the retry.
   </div>
   {% endif %}
   <div class="footnote">Generated locally by the Fundamentals Agent using {{ model_name }} via Ollama. Data sources: {{ data_sources }}. Yahoo's figures may lag or differ from official filings.</div>

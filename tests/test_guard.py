@@ -94,3 +94,29 @@ def test_allows_qualitative_description_with_no_numbers():
     text = "Apple sells hardware like the iPhone and Mac, plus recurring services such as the App Store and Apple Music."
     violations = guard.check(text, {"sector": "Technology"})
     assert violations == []
+
+
+def test_growth_as_a_noun_is_not_a_direction_claim():
+    text = "Free cash flow growth stalled, which fell from $74.1B in FY2024 to $67.0B in FY2025."
+    assert not any("direction word" in v for v in guard.check(text, {"x": [74.1, 67.0]}))
+
+
+def test_nearest_direction_word_governs_the_range():
+    text = ("Revenue growth in FY2025 slowed, and a sharp contraction in operating margins "
+            "from 17.0% to 5.1% followed.")
+    assert not any("direction word" in v for v in guard.check(text, {"x": [17.0, 5.1]}))
+
+
+def test_verb_grew_still_catches_a_contradiction():
+    text = "Operating margin grew from 17.0% to 5.1% over the period."
+    assert any("direction word" in v for v in guard.check(text, {"x": [17.0, 5.1]}))
+
+
+def test_year_range_hyphen_is_not_a_negative_number():
+    violations = guard.check("Margins held steady across FY2024-2025.", {"x": 1})
+    assert not any("-2025" in v for v in violations)
+
+
+def test_real_negative_number_keeps_its_sign():
+    assert guard.check("FY2025 growth was -2.9%.", {"g": -2.9}) == []
+    assert any("2.9" in v for v in guard.check("FY2025 growth was -2.9%.", {"g": 2.9}) if "-2.9" in v)

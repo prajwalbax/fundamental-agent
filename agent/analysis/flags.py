@@ -160,6 +160,16 @@ def build_flags(data: CompanyData, metrics: dict) -> list[dict]:
             "is being pulled up by one strong year, not a steady trend.",
         )
 
+    splits = getattr(data, "splits", None) or {}
+    if splits:
+        listed = ", ".join(f"{ratio:g}-for-1 on {when}" for when, ratio in sorted(splits.items()))
+        add(
+            "A stock split falls inside the analysis window",
+            "red", 30, 20,
+            f"Split(s): {listed}. Per-share history (EPS, historical P/E, dividends per share) must be "
+            "split-adjusted to compare across years; Yahoo's per-share figures usually are, but verify.",
+        )
+
     sbc_series = metrics.get("sbc_pct_of_operating_income_series") or []
     sbc_clean = _non_none(sbc_series)
     if len(sbc_clean) >= 2 and _trend(sbc_series) == "up" and sbc_clean[-1] > sbc_clean[0] * 1.3:

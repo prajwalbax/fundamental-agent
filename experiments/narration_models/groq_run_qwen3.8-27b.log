@@ -1,0 +1,5 @@
+  qwen/qwen3.8-27b AAPL: 5/5 passed in 7.9s (+16s rate-limit wait, 0 errors)
+  qwen/qwen3.8-27b JPM: 5/5 passed in 10.5s (+52s rate-limit wait, 0 errors)
+  qwen/qwen3.8-27b MSFT: 5/5 passed in 14.4s (+70s rate-limit wait, 0 errors)
+  qwen/qwen3.8-27b TSLA: 5/5 passed in 13.8s (+74s rate-limit wait, 0 errors)
+GROQ DONE

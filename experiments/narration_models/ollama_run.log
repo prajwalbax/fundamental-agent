@@ -1,0 +1,29 @@
+llama3.2:3b: placement {'llama3.2:3b': {'load_seconds': 5.6, 'warm_error': None, 'loaded_gb': 3.12, 'vram_gb': 3.12, 'gpu_pct': 100}}
+  AAPL: 5/5 passed in 29.0s
+  JPM: 5/5 passed in 27.3s
+  MSFT: 4/5 passed in 30.0s
+  TSLA: 5/5 passed in 30.8s
+phi4-mini: placement {'phi4-mini': {'load_seconds': 6.36, 'warm_error': None}}
+  AAPL: 5/5 passed in 34.2s
+  JPM: 5/5 passed in 32.7s
+  MSFT: 5/5 passed in 35.5s
+  TSLA: 4/5 passed in 44.2s
+gemma3:4b: placement {'gemma3:4b': {'load_seconds': 7.03, 'warm_error': None, 'loaded_gb': 2.89, 'vram_gb': 2.89, 'gpu_pct': 100}}
+  AAPL: 5/5 passed in 47.5s
+  JPM: 5/5 passed in 37.1s
+  MSFT: 5/5 passed in 39.8s
+  TSLA: 5/5 passed in 39.8s
+qwen3.5:4b: placement {'qwen3.5:4b': {'load_seconds': 8.33, 'warm_error': None, 'loaded_gb': 3.36, 'vram_gb': 3.36, 'gpu_pct': 100}}
+  AAPL: 5/5 passed in 42.5s
+  JPM: 5/5 passed in 39.9s
+  MSFT: 5/5 passed in 46.0s
+  TSLA: 5/5 passed in 45.5s
+llama3.1:8b-instruct-q4_K_M: placement {'llama3.1:8b-instruct-q4_K_M': {'load_seconds': 11.2, 'warm_error': None, 'loaded_gb': 6.19, 'vram_gb': 4.21, 'gpu_pct': 68}}
+  AAPL: 5/5 passed in 117.3s
+  JPM: 5/5 passed in 160.4s
+  MSFT: 5/5 passed in 160.5s
+  TSLA: 5/5 passed in 129.3s
+qwen3.5:4b + llama3.1:8b-instruct-q4_K_M: placement {'llama3.1:8b-instruct-q4_K_M': {'load_seconds': 11.36, 'warm_error': None, 'loaded_gb': 6.19, 'vram_gb': 4.21, 'gpu_pct': 68}, 'qwen3.5:4b': {'load_seconds': 10.82, 'warm_error': None, 'loaded_gb': 3.36, 'vram_gb': 3.36, 'gpu_pct': 100}}
+  AAPL: 5/5 passed in 174.5s
+  JPM: 5/5 passed in 131.9s
+OLLAMA DONE

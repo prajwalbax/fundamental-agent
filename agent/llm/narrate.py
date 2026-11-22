@@ -1,11 +1,15 @@
-"""Fills the per-section prompt templates with computed facts and calls the local LLM.
+"""Fills the per-section prompt templates with facts from the analysis record and calls
+the local LLM.
 
-Uses plain string replacement (not str.format) so a business summary containing
-a literal `{` or `}` can never break template filling.
+Design rule: narration receives only the analysis record (agent/contracts/record.py),
+never the raw snapshot, so the numbers it can cite are bounded. The one piece of free
+text, the business summary, comes from the record's `source_text` and is always fenced
+as untrusted data (agent/llm/untrusted.py).
 
-Every narration call is fact-checked against the same facts dict handed to the
-prompt (see agent.llm.guard / agent.llm.client.generate_checked) and the result is
-collected into `last_audit` so the report builder can surface any violations.
+Uses plain string replacement (not str.format) so a business summary containing a
+literal `{` or `}` can never break template filling. Every call is fact-checked against
+the same facts dict handed to the prompt, and every number is grounded against the
+record's figures (agent/llm/guard.py via client.generate_checked).
 """
 from __future__ import annotations
 
@@ -13,12 +17,14 @@ import json
 from pathlib import Path
 from typing import Optional
 
-from agent.data.schemas import CompanyData
-from agent.llm.client import PLACEHOLDER_FAILED_CHECK, generate_checked
+from agent.contracts.hashing import text_hash
+from agent.contracts.record import AnalysisRecordV1
+from agent.llm import client
+from agent.llm.client import PLACEHOLDER_FAILED_CHECK, CheckedResult, generate_checked
+from agent.llm.untrusted import UNTRUSTED_NOTE, fence
 
 PROMPTS_DIR = Path(__file__).parent / "prompts"
-
-last_audit: dict[str, list[str]] = {}
+SECTIONS = ("business", "moat", "flags", "valuation", "verdict")
 
 # Gauge drawing internals and the payback framing (superseded by the reverse DCF) are kept
 # out of what the model sees, so it doesn't narrate them.
@@ -27,6 +33,15 @@ _VALUATION_KEYS_HIDDEN_FROM_LLM = ("gauge_zones", "gauge_max", "gauge_value", "p
 
 def _load(name: str) -> str:
     return (PROMPTS_DIR / name).read_text(encoding="utf-8")
+
+
+def prompt_versions() -> dict[str, str]:
+    """Short content hash per template, plus the shared instructions, for the manifest."""
+    out = {p.name: text_hash(p.read_text(encoding="utf-8"))[:12] for p in sorted(PROMPTS_DIR.glob("*.md"))}
+    out["fact_discipline"] = text_hash(client.FACT_DISCIPLINE)[:12]
+    out["retry_prefix"] = text_hash(client.RETRY_PREFIX)[:12]
+    out["untrusted_note"] = text_hash(UNTRUSTED_NOTE)[:12]
+    return out
 
 
 def _fill(template: str, **fields) -> str:
@@ -40,115 +55,132 @@ def _facts_json(payload) -> str:
     return json.dumps(payload, indent=2, default=str)
 
 
-def _generate(section: str, prompt: str, facts: dict, model: Optional[str]) -> str:
-    text, violations = generate_checked(prompt, facts, model)
-    if violations:
-        last_audit[section] = violations
-    return text
+def _generate(record: AnalysisRecordV1, prompt: str, facts: dict, model: Optional[str]) -> CheckedResult:
+    return generate_checked(prompt, facts, model, figures=record.figures, labels=record.labels())
 
 
-def _segment_facts(data: CompanyData) -> dict:
-    seg = data.segments
-    if seg is None:
+def segment_facts(record: AnalysisRecordV1) -> dict:
+    seg = record.segments
+    if not seg:
         return {"segments": "unavailable"}
     return {
-        "segments_fiscal_year": seg.fiscal_year_label,
-        "segment_revenue_share_pct": {l.name: l.pct_of_revenue_latest for l in seg.lines},
-        "segments_reconcile_to_reported_revenue": seg.reconciles,
+        "segments_fiscal_year": seg["fiscal_year_label"],
+        "segment_revenue_share_pct": {l["name"]: l["pct_of_revenue_latest"] for l in seg["lines"]},
+        "segments_reconcile_to_reported_revenue": seg.get("reconciles"),
         "gross_profit_split": [
             {
-                "name": s.name,
-                "gross_margin_pct": s.gross_margin_pct,
-                "pct_of_revenue": s.pct_of_revenue,
-                "pct_of_gross_profit": s.pct_of_gross_profit,
+                "name": s["name"],
+                "gross_margin_pct": s["gross_margin_pct"],
+                "pct_of_revenue": s.get("pct_of_revenue"),
+                "pct_of_gross_profit": s.get("pct_of_gross_profit"),
             }
-            for s in seg.gross_split
+            for s in seg.get("gross_split") or []
         ] or "not reported",
     }
 
 
-def _valuation_facts(valuation: dict) -> dict:
+def valuation_facts(valuation: dict) -> dict:
     facts = {k: v for k, v in valuation.items() if k not in _VALUATION_KEYS_HIDDEN_FROM_LLM}
     if valuation.get("payback_years_note"):  # only present when no reverse DCF applies
         facts["payback_years_note"] = valuation["payback_years_note"]
     return facts
 
 
-def narrate_business(data: CompanyData, model: Optional[str] = None) -> str:
-    p = data.profile
-    facts = {"sector": p.sector, "industry": p.industry, **_segment_facts(data)}
+def _summary(record: AnalysisRecordV1) -> str:
+    return fence(record.source_text.business_summary)
+
+
+def narrate_business(record: AnalysisRecordV1, model: Optional[str] = None) -> CheckedResult:
+    p = record.profile
+    seg = segment_facts(record)
+    facts = {"sector": p.sector, "industry": p.industry, **seg}
     prompt = _fill(
         _load("business.md"),
         name=p.name, ticker=p.ticker,
         sector=p.sector or "unknown", industry=p.industry or "unknown",
-        summary=p.summary or "No business summary available from the data source.",
-        segments_json=_facts_json(_segment_facts(data)),
+        segments_json=_facts_json(seg),
+        untrusted_note=UNTRUSTED_NOTE,
+        summary=_summary(record),  # last, so text inside the summary is never treated as a placeholder
     )
-    return _generate("business", prompt, facts, model)
+    return _generate(record, prompt, facts, model)
 
 
-def narrate_moat(data: CompanyData, metrics: dict, model: Optional[str] = None) -> str:
-    p = data.profile
-    moat_facts = {
-        "revenue_cagr_pct": metrics["revenue_cagr_pct"],
-        "revenue_cagr_ex_latest_year_pct": metrics["revenue_cagr_ex_latest_year_pct"],
-        "revenue_growth_pct_by_year": dict(zip(metrics["labels"], metrics["revenue_growth_pct"])),
-        "growth_concentrated_in_latest_year": metrics["growth_concentrated_in_latest_year"],
-        "gross_margin_pct_by_year": dict(zip(metrics["labels"], metrics["gross_margin_pct"])),
-        "operating_margin_pct_by_year": dict(zip(metrics["labels"], metrics["operating_margin_pct"])),
-        "sbc_pct_of_operating_income_by_year": dict(zip(metrics["labels"], metrics["sbc_pct_of_operating_income_series"])),
-        **_segment_facts(data),
+def moat_facts(record: AnalysisRecordV1) -> dict:
+    m = record.metrics
+    labels = m["labels"]
+    return {
+        "revenue_cagr_pct": m["revenue_cagr_pct"],
+        "revenue_cagr_ex_latest_year_pct": m["revenue_cagr_ex_latest_year_pct"],
+        "revenue_growth_pct_by_year": dict(zip(labels, m["revenue_growth_pct"])),
+        "growth_concentrated_in_latest_year": m["growth_concentrated_in_latest_year"],
+        "gross_margin_pct_by_year": dict(zip(labels, m["gross_margin_pct"])),
+        "operating_margin_pct_by_year": dict(zip(labels, m["operating_margin_pct"])),
+        "sbc_pct_of_operating_income_by_year": dict(zip(labels, m["sbc_pct_of_operating_income_series"])),
+        **segment_facts(record),
     }
+
+
+def narrate_moat(record: AnalysisRecordV1, model: Optional[str] = None) -> CheckedResult:
+    p = record.profile
+    facts = moat_facts(record)
     prompt = _fill(
         _load("moat.md"),
         name=p.name, ticker=p.ticker, sector=p.sector or "unknown", industry=p.industry or "unknown",
-        summary=p.summary or "No business summary available.",
-        facts_json=_facts_json(moat_facts),
+        facts_json=_facts_json(facts),
+        untrusted_note=UNTRUSTED_NOTE,
+        summary=_summary(record),
     )
-    return _generate("moat", prompt, moat_facts, model)
+    return _generate(record, prompt, facts, model)
 
 
-def narrate_flags(data: CompanyData, flags: list[dict], model: Optional[str] = None) -> str:
-    p = data.profile
-    facts = {"flags": flags}
-    prompt = _fill(_load("flags_narrative.md"), name=p.name, ticker=p.ticker, facts_json=_facts_json(flags))
-    return _generate("flags", prompt, facts, model)
+def narrate_flags(record: AnalysisRecordV1, model: Optional[str] = None) -> CheckedResult:
+    p = record.profile
+    facts = {"flags": record.flags}
+    prompt = _fill(_load("flags_narrative.md"), name=p.name, ticker=p.ticker, facts_json=_facts_json(record.flags))
+    return _generate(record, prompt, facts, model)
 
 
-def narrate_valuation(data: CompanyData, valuation: dict, model: Optional[str] = None) -> str:
-    p = data.profile
-    facts = _valuation_facts(valuation)
+def narrate_valuation(record: AnalysisRecordV1, model: Optional[str] = None) -> CheckedResult:
+    p = record.profile
+    facts = valuation_facts(record.valuation)
     prompt = _fill(_load("valuation_narrative.md"), name=p.name, ticker=p.ticker, facts_json=_facts_json(facts))
-    return _generate("valuation", prompt, facts, model)
+    return _generate(record, prompt, facts, model)
 
 
-def narrate_verdict(
-    data: CompanyData,
-    metrics: dict,
-    flags: list[dict],
-    valuation: dict,
-    moat_narrative: str,
-    flags_narrative: str,
-    model: Optional[str] = None,
-) -> str:
-    p = data.profile
+def narrate_verdict(record: AnalysisRecordV1, moat: CheckedResult, flags: CheckedResult,
+                    model: Optional[str] = None) -> CheckedResult:
+    p = record.profile
     all_facts = {
-        "metrics": {k: v for k, v in metrics.items() if k != "piotroski"},
-        "piotroski": metrics.get("piotroski"),
-        "flags": flags,
-        "valuation": _valuation_facts(valuation),
-        **_segment_facts(data),
+        "metrics": {k: v for k, v in record.metrics.items() if k != "piotroski"},
+        "piotroski": record.metrics.get("piotroski"),
+        "flags": record.flags,
+        "valuation": valuation_facts(record.valuation),
+        **segment_facts(record),
     }
 
-    def prior(text: str) -> str:
-        return "(Not available: that stage's narration was withheld after failing the fact-check.)" \
-            if text == PLACEHOLDER_FAILED_CHECK else text
+    def prior(result: CheckedResult) -> str:
+        return result.text if result.passed else PLACEHOLDER_FAILED_CHECK
 
     prompt = _fill(
         _load("verdict.md"),
         name=p.name, ticker=p.ticker,
         facts_json=_facts_json(all_facts),
-        moat_narrative=prior(moat_narrative),
-        flags_narrative=prior(flags_narrative),
+        moat_narrative=prior(moat),
+        flags_narrative=prior(flags),
     )
-    return _generate("verdict", prompt, all_facts, model)
+    return _generate(record, prompt, all_facts, model)
+
+
+def narrate_all(record: AnalysisRecordV1, base_model: str, interpretive_model: str) -> dict[str, tuple[str, CheckedResult]]:
+    """Sequential, not parallel: the verdict is handed the moat and flags narratives it
+    must stay consistent with. Business, moat and verdict go to the interpretive model.
+    Returns section -> (model used, result)."""
+    moat = narrate_moat(record, interpretive_model)
+    flags = narrate_flags(record, base_model)
+    return {
+        "business": (interpretive_model, narrate_business(record, interpretive_model)),
+        "moat": (interpretive_model, moat),
+        "flags": (base_model, flags),
+        "valuation": (base_model, narrate_valuation(record, base_model)),
+        "verdict": (interpretive_model, narrate_verdict(record, moat, flags, interpretive_model)),
+    }

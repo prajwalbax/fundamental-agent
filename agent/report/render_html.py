@@ -43,5 +43,13 @@ def render_html(report: dict) -> str:
         data_sources=report["data_sources"],
         generated_at=report["generated_at"],
         model_name=report["model_name"],
+        as_of=report.get("as_of"),
+        stale=report.get("stale", False),
+        status=report.get("status", "ok"),
+        run_id=report.get("run_id"),
+        watermark=report.get("watermark", "Not investment advice."),
+        methodology=report.get("methodology") or [],
+        snapshot_sha256=report.get("snapshot_sha256"),
+        analysis_sha256=report.get("analysis_sha256"),
         report_json=json.dumps(js_payload, default=str).replace("</", "<\\/"),
     )

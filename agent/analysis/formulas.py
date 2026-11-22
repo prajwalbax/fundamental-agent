@@ -1,0 +1,145 @@
+"""Formula registry: one entry per kind of figure the analysis record can contain.
+
+Each figure in an analysis.v1 record carries a `formula_id` from here, the unit it is
+expressed in, and the snapshot fields it was computed from. The descriptions also
+generate the report's methodology appendix, so they are written for a reader.
+
+Lookup is by the figure's key in the record, most specific first: "parent.key", then
+"key". A new metric must be registered here; tests/test_record.py fails on any
+unregistered figure.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import Optional
+
+
+@dataclass(frozen=True)
+class FormulaSpec:
+    formula_id: str
+    unit: str
+    description: str
+    inputs: tuple[str, ...] = field(default_factory=tuple)
+    in_methodology: bool = True
+
+
+def _f(formula_id, unit, description, *inputs, in_methodology=True):
+    return FormulaSpec(formula_id, unit, description, tuple(inputs), in_methodology)
+
+
+# Shared specs reused under several keys.
+_REVENUE = _f("source.revenue.v1", "usd", "Total revenue as reported by the data source.", "revenue")
+_PCT_SHARE = _f("segment.share.v1", "pct", "Segment revenue as a share of the 10-K's reported consolidated revenue (not forced to sum to 100%).", "filing.segments")
+_PE = _f("source.pe.v1", "x", "Price-to-earnings multiple as reported by Yahoo.", "valuation.trailing_pe", "valuation.forward_pe")
+_TEXT = _f("text.as_stated.v1", "as_stated", "A number quoted inside a computed note; it repeats a figure computed elsewhere in the record.", in_methodology=False)
+
+REGISTRY: dict[str, FormulaSpec] = {
+    # --- profile
+    "profile.market_cap": _f("source.market_cap.v1", "usd", "Market capitalization from Yahoo at fetch time.", "profile.market_cap"),
+    "profile.shares_outstanding": _f("source.shares_outstanding.v1", "count", "Shares outstanding from Yahoo at fetch time.", "profile.shares_outstanding"),
+    "profile.current_price": _f("source.price.v1", "usd_per_share", "Last price from Yahoo at fetch time.", "profile.current_price"),
+
+    # --- metrics: per-year series
+    "metrics.revenue": _REVENUE,
+    "ttm.revenue": _f("ttm.revenue.v1", "usd", "Sum of the last four reported quarters' revenue.", "quarters.revenue"),
+    "revenue_growth_pct": _f("yoy_growth.v1", "pct", "Year-over-year revenue growth: (this year ÷ prior year − 1) × 100.", "revenue"),
+    "gross_profit": _f("source.gross_profit.v1", "usd", "Gross profit as reported by the data source.", "gross_profit"),
+    "operating_income": _f("source.operating_income.v1", "usd", "Operating income as reported by the data source.", "operating_income"),
+    "net_income": _f("source.net_income.v1", "usd", "Net income as reported by the data source.", "net_income"),
+    "gross_margin_pct": _f("gross_margin.v1", "pct", "Gross profit ÷ revenue × 100.", "gross_profit", "revenue"),
+    "operating_margin_pct": _f("operating_margin.v1", "pct", "Operating income ÷ revenue × 100.", "operating_income", "revenue"),
+    "operating_income_before_sbc": _f("operating_income_pre_sbc.v1", "usd", "Operating income plus stock-based compensation.", "operating_income", "stock_based_comp"),
+    "free_cash_flow": _f("fcf.v1", "usd", "Free cash flow: operating cash flow minus capital expenditure.", "operating_cash_flow", "capex"),
+    "sbc_pct_of_operating_income": _f("sbc_share.v1", "pct", "Stock-based compensation ÷ operating income × 100.", "stock_based_comp", "operating_income"),
+    "sbc_pct_of_operating_income_series": _f("sbc_share.v1", "pct", "Stock-based compensation ÷ operating income × 100, per year.", "stock_based_comp", "operating_income", in_methodology=False),
+
+    # --- metrics: scalars
+    "revenue_cagr_pct": _f("cagr.v1", "pct", "Compound annual revenue growth from the first to the latest fiscal year.", "revenue"),
+    "revenue_cagr_ex_latest_year_pct": _f("cagr_ex_latest.v1", "pct", "Compound annual revenue growth excluding the latest fiscal year, to show whether one strong year is pulling the CAGR up.", "revenue"),
+    "current_ratio": _f("current_ratio.v1", "ratio", "Current assets ÷ current liabilities, latest year.", "current_assets", "current_liabilities"),
+    "net_debt": _f("net_debt.v1", "usd", "Total debt minus cash, short-term investments and long-term marketable securities. Negative means net cash.", "total_debt", "cash_and_investments", "long_term_marketable_securities"),
+    "net_debt_to_ebit": _f("net_debt_to_ebit.v1", "x", "Net debt ÷ EBIT, latest year.", "total_debt", "cash_and_investments", "ebit"),
+    "interest_coverage": _f("interest_coverage.v1", "x", "EBIT ÷ interest expense, latest year.", "ebit", "interest_expense"),
+    "altman_z": _f("altman_z.v1", "score", "Altman Z-score (original public-manufacturer weights). Not computed for financials or very large market caps, where the market-cap term dominates.", "current_assets", "current_liabilities", "total_assets", "retained_earnings", "ebit", "total_liabilities", "revenue", "profile.market_cap"),
+    "piotroski.score": _f("piotroski.v1", "score", "Piotroski F-score: criteria met out of those evaluable on the fixed 9-criteria scale. 'No new shares issued' is never evaluable from this source.", "net_income", "operating_cash_flow", "total_assets", "total_debt", "current_assets", "current_liabilities", "gross_profit", "revenue"),
+    "piotroski.evaluable": _f("piotroski.v1", "count", "Piotroski criteria that could be evaluated.", in_methodology=False),
+    "piotroski.not_evaluable": _f("piotroski.v1", "count", "Piotroski criteria that could not be evaluated.", in_methodology=False),
+    "piotroski.max_possible": _f("piotroski.v1", "count", "Size of the fixed Piotroski scale (9).", in_methodology=False),
+    "quarterly_operating_margin.operating_margin_pct": _f("operating_margin.v1", "pct", "Operating income ÷ revenue × 100, per quarter.", "quarters.operating_income", "quarters.revenue", in_methodology=False),
+    "ttm.gross_margin_pct": _f("ttm.gross_margin.v1", "pct", "Trailing-twelve-month gross margin from the last four quarters.", "quarters.gross_profit", "quarters.revenue"),
+    "ttm.operating_margin_pct": _f("ttm.operating_margin.v1", "pct", "Trailing-twelve-month operating margin from the last four quarters.", "quarters.operating_income", "quarters.revenue", in_methodology=False),
+    "ttm.free_cash_flow": _f("ttm.fcf.v1", "usd", "Trailing-twelve-month free cash flow from the last four quarters.", "quarters.operating_cash_flow", "quarters.capex", in_methodology=False),
+    "ttm.sbc_pct_of_operating_income": _f("ttm.sbc_share.v1", "pct", "Trailing-twelve-month stock-based compensation ÷ operating income × 100.", "quarters.stock_based_comp", "quarters.operating_income", in_methodology=False),
+    "ttm.net_debt": _f("net_debt.v1", "usd", "Net debt at the latest quarter end.", "quarters.total_debt", "quarters.cash_and_investments", in_methodology=False),
+    "corporate_actions.splits": _f("source.splits.v1", "ratio", "Stock splits in the analysis window (ratio, e.g. 4 for 4-for-1).", "splits"),
+    "corporate_actions.dividends_per_share": _f("source.dividends.v1", "usd_per_share", "Cash dividends per share, summed per calendar year.", "dividends"),
+
+    # --- flags
+    "durability": _f("flag.durability.v1", "score", "Rule-assigned 0-100 likelihood that a flag's underlying trend persists.", in_methodology=False),
+    "impact": _f("flag.impact.v1", "score", "Rule-assigned 0-100 weight a flag should carry in the thesis.", in_methodology=False),
+
+    # --- valuation
+    "trailing_pe": _PE,
+    "forward_pe": _PE,
+    "ev_to_ebitda": _f("source.ev_ebitda.v1", "x", "Enterprise value ÷ EBITDA as reported by Yahoo.", "valuation.ev_to_ebitda"),
+    "peg_ratio": _f("source.peg.v1", "ratio", "P/E ÷ expected earnings growth, as reported by Yahoo.", "valuation.peg_ratio"),
+    "price_to_book": _f("source.pb.v1", "x", "Price ÷ book value per share, as reported by Yahoo.", "valuation.price_to_book"),
+    "peer_pes": _f("peer_pe.v1", "x", "Trailing P/E of the largest companies in the same Yahoo industry; used only with at least 4 usable peers.", "peer_pes"),
+    "peer_median_pe": _f("peer_pe_median.v1", "x", "Median of the peer trailing P/Es.", "peer_pes", in_methodology=False),
+    "historical_pe_range.min": _f("historical_pe.v1", "x", "Fiscal-year-end close ÷ that year's diluted EPS, for each fiscal year in the window; min, median and max.", "historical_prices", "eps_diluted"),
+    "historical_pe_range.median": _f("historical_pe.v1", "x", "Median historical fiscal-year-end P/E.", "historical_prices", "eps_diluted", in_methodology=False),
+    "historical_pe_range.max": _f("historical_pe.v1", "x", "Maximum historical fiscal-year-end P/E.", "historical_prices", "eps_diluted", in_methodology=False),
+    "historical_pe_range.by_year": _f("historical_pe.v1", "x", "Historical fiscal-year-end P/E by year.", "historical_prices", "eps_diluted", in_methodology=False),
+    "reverse_dcf.implied_growth_pct": _f("reverse_dcf.v1", "pct", "Reverse DCF: the constant annual FCF growth over 10 years that, with a Gordon-growth terminal value at 9% discount and 3% terminal growth, equals enterprise value.", "operating_cash_flow", "capex", "profile.market_cap", "total_debt", "cash_and_investments"),
+    "reverse_dcf.terminal_value_share_pct": _f("reverse_dcf.terminal_share.v1", "pct", "Share of the reverse-DCF value that comes from the terminal value.", "operating_cash_flow", "capex", in_methodology=False),
+    "dcf_sensitivity.discount_rates_pct": _f("dcf.assumption.v1", "pct", "Discount rates used in the sensitivity grid.", in_methodology=False),
+    "dcf_sensitivity.terminal_growth_pct": _f("dcf.assumption.v1", "pct", "Terminal growth rates used in the sensitivity grid.", in_methodology=False),
+    "dcf_sensitivity.implied_growth_pct": _f("reverse_dcf.sensitivity.v1", "pct", "Reverse-DCF implied growth at each discount rate (8–10%) × terminal growth (2–3%) pair.", "operating_cash_flow", "capex", "profile.market_cap"),
+    "earnings_yield_pct": _f("earnings_yield.v1", "pct", "100 ÷ P/E.", "valuation.trailing_pe"),
+    "shareholder_yield_pct": _f("shareholder_yield.v1", "pct", "Latest-year buybacks plus dividends ÷ market cap × 100.", "buybacks", "dividends", "profile.market_cap"),
+    "dcf_assumptions.discount_rate_pct": _f("dcf.assumption.v1", "pct", "Fixed DCF discount rate.", in_methodology=False),
+    "dcf_assumptions.terminal_growth_pct": _f("dcf.assumption.v1", "pct", "Fixed DCF terminal growth rate.", in_methodology=False),
+    "dcf_assumptions.years": _f("dcf.assumption.v1", "years", "Length of the explicit DCF forecast.", in_methodology=False),
+    "dcf_assumptions.starting_fcf": _f("fcf.v1", "usd", "Latest fiscal year's free cash flow, the DCF's starting point.", "operating_cash_flow", "capex", in_methodology=False),
+
+    # --- segments (10-K)
+    "segments.lines.revenue": _f("filing.segment_revenue.v1", "usd", "Segment revenue read from the 10-K's inline XBRL, for the filing's own fiscal year only, using the largest set of members that reconciles to reported revenue within 0.1%.", "filing.segments"),
+    "segments.lines.cost_of_revenue": _f("filing.segment_cost.v1", "usd", "Segment cost of revenue read from the 10-K.", "filing.segments", in_methodology=False),
+    "segments.lines.pct_of_revenue_latest": _PCT_SHARE,
+    "segments.total_revenue": _f("filing.revenue.v1", "usd", "Consolidated revenue as reported in the 10-K.", "filing.segments", in_methodology=False),
+    "segments.segment_sum": _f("filing.segment_sum.v1", "usd", "Sum of the reconciling segment members.", "filing.segments", in_methodology=False),
+    "segments.gross_split.revenue": _f("filing.gross_split.v1", "usd", "Revenue for a line the 10-K reports cost of sales for (e.g. Products vs Services).", "filing.segments", in_methodology=False),
+    "segments.gross_split.cost_of_revenue": _f("filing.gross_split.v1", "usd", "Cost of sales for that line.", "filing.segments", in_methodology=False),
+    "segments.gross_split.gross_margin_pct": _f("filing.gross_split.margin.v1", "pct", "Gross margin of a Products/Services-style line: (revenue − cost of sales) ÷ revenue × 100.", "filing.segments"),
+    "segments.gross_split.pct_of_revenue": _PCT_SHARE,
+    "segments.gross_split.pct_of_gross_profit": _f("filing.gross_split.share.v1", "pct", "That line's share of total gross profit.", "filing.segments", in_methodology=False),
+
+    "text": _TEXT,
+}
+
+# Dict keys whose children are data labels (fiscal years, peer tickers, dates) rather than
+# schema keys, so a child figure is looked up under the parent's formula.
+MAP_KEYS = {"by_year", "peer_pes", "revenue", "cost_of_revenue", "splits", "dividends_per_share"}
+
+# Display-only internals that are never cited and so never indexed.
+SKIP_KEYS = {"gauge_zones", "gauge_max", "gauge_value", "labels", "criteria", "label", "name", "axis",
+             "tag", "title", "source", "fiscal_year_label", "zone_label", "valued_against",
+             "is_heuristic_not_sector_adjusted", "reconciles", "growth_concentrated_in_latest_year"}
+
+
+def lookup(path_keys: list[str]) -> Optional[FormulaSpec]:
+    """Most-specific match over the schema keys on the path (section first)."""
+    for width in range(min(3, len(path_keys)), 0, -1):
+        key = ".".join(path_keys[-width:])
+        if key in REGISTRY:
+            return REGISTRY[key]
+    return None
+
+
+def methodology() -> list[dict]:
+    """One row per distinct formula, for the report appendix."""
+    seen: dict[str, dict] = {}
+    for spec in REGISTRY.values():
+        if spec.in_methodology and spec.formula_id not in seen:
+            seen[spec.formula_id] = {"formula_id": spec.formula_id, "unit": spec.unit, "description": spec.description}
+    return sorted(seen.values(), key=lambda r: r["formula_id"])

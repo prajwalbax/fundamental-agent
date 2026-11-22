@@ -1,0 +1,243 @@
+{
+  "$defs": {
+    "Figure": {
+      "properties": {
+        "formula_id": {
+          "title": "Formula Id",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "inputs": {
+          "$ref": "#/$defs/FigureInputs"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "value",
+        "unit",
+        "formula_id",
+        "inputs"
+      ],
+      "title": "Figure",
+      "type": "object"
+    },
+    "FigureInputs": {
+      "properties": {
+        "fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Fields",
+          "type": "array"
+        },
+        "snapshot_sha256": {
+          "title": "Snapshot Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "snapshot_sha256"
+      ],
+      "title": "FigureInputs",
+      "type": "object"
+    },
+    "ProfileFacts": {
+      "description": "Company labels and point-in-time figures. Fixed labels, not free text.",
+      "properties": {
+        "current_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Current Price"
+        },
+        "industry": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Industry"
+        },
+        "market_cap": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Market Cap"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "sector": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sector"
+        },
+        "shares_outstanding": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shares Outstanding"
+        },
+        "ticker": {
+          "title": "Ticker",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ticker",
+        "name"
+      ],
+      "title": "ProfileFacts",
+      "type": "object"
+    },
+    "SourceText": {
+      "description": "The only free text that reaches narration: Yahoo's business summary, kept for the\nbusiness and moat stages and always passed to the model fenced as untrusted data\n(agent/llm/untrusted.py). Numbers inside it are never indexed as figures, so the\nmodel cannot cite them. A documented deviation from the design's \"no web text\" rule.",
+      "properties": {
+        "business_summary": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Business Summary"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        }
+      },
+      "title": "SourceText",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "data_sources": {
+      "title": "Data Sources",
+      "type": "string"
+    },
+    "figures": {
+      "items": {
+        "$ref": "#/$defs/Figure"
+      },
+      "title": "Figures",
+      "type": "array"
+    },
+    "flags": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Flags",
+      "type": "array"
+    },
+    "metrics": {
+      "additionalProperties": true,
+      "title": "Metrics",
+      "type": "object"
+    },
+    "profile": {
+      "$ref": "#/$defs/ProfileFacts"
+    },
+    "schema_version": {
+      "const": "analysis.v1",
+      "default": "analysis.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "segments": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Segments"
+    },
+    "sha256": {
+      "default": "",
+      "title": "Sha256",
+      "type": "string"
+    },
+    "snapshot_sha256": {
+      "title": "Snapshot Sha256",
+      "type": "string"
+    },
+    "source_text": {
+      "$ref": "#/$defs/SourceText"
+    },
+    "valuation": {
+      "additionalProperties": true,
+      "title": "Valuation",
+      "type": "object"
+    }
+  },
+  "required": [
+    "snapshot_sha256",
+    "profile",
+    "source_text",
+    "metrics",
+    "flags",
+    "valuation",
+    "data_sources",
+    "figures"
+  ],
+  "title": "AnalysisRecordV1",
+  "type": "object"
+}

@@ -1,0 +1,14 @@
+﻿llama3.2:3b: placement {'llama3.2:3b': {'load_seconds': 5.16, 'warm_error': None, 'loaded_gb': 2.56, 'vram_gb': 2.56, 'gpu_pct': 100}}
+  AAPL: 5/5 passed in 28.5s
+  JPM: 5/5 passed in 32.9s
+  MSFT: 4/5 passed in 45.2s
+  TSLA: 5/5 passed in 29.5s
+skip phi4-mini: not pulled
+qwen3:4b: placement {'qwen3:4b': {'load_seconds': 10.39, 'warm_error': None, 'loaded_gb': 3.18, 'vram_gb': 3.18, 'gpu_pct': 100}}
+  AAPL: 0/5 passed in 592.9s
+gemma3:4b: placement {'gemma3:4b': {'load_seconds': 38.1, 'warm_error': None, 'loaded_gb': 2.88, 'vram_gb': 2.88, 'gpu_pct': 100}}
+  AAPL: 4/5 passed in 213.3s
+  JPM: 5/5 passed in 37.0s
+  MSFT: 3/5 passed in 37.1s
+  TSLA: 4/5 passed in 29.8s
+ALL DONE

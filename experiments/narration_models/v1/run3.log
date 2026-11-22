@@ -1,0 +1,6 @@
+﻿phi4-mini: placement {'phi4-mini': {'load_seconds': 20.49, 'warm_error': None}}
+  AAPL: 5/5 passed in 34.4s
+  JPM: 5/5 passed in 35.7s
+  MSFT: 4/5 passed in 50.2s
+  TSLA: 5/5 passed in 37.2s
+PHI DONE

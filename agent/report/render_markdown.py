@@ -67,6 +67,16 @@ def render_markdown(report: dict) -> str:
     lines.append(f"# {p.name} ({p.ticker})")
     lines.append(f"_{p.sector or 'unknown sector'} · {p.industry or 'unknown industry'} · generated {report['generated_at']} · model: {report['model_name']}_")
     lines.append("")
+    lines.append(f"> **{report.get('watermark', 'Not investment advice.')}** Data as of {report.get('as_of') or 'unknown'}."
+                 + (f" Run `{report['run_id']}`." if report.get("run_id") else ""))
+    if report.get("stale"):
+        lines.append(">")
+        lines.append("> ⚠ **Stale data:** the live fetch failed, so this report uses the newest cached snapshot shown above.")
+    if report.get("status") == "held":
+        lines.append(">")
+        lines.append("> ⛔ **HELD FOR REVIEW:** at least one narrative section failed the grounding check. "
+                     "This draft is not a released report.")
+    lines.append("")
 
     lines.append("## 1. The business")
     lines.append(n["business"])
@@ -146,9 +156,25 @@ def render_markdown(report: dict) -> str:
     audit = report.get("narration_audit")
     if audit:
         lines.append("---")
-        lines.append("**Narration audit** (automated fact-check flagged the first draft of these sections; a corrected or withheld version is shown above):")
+        lines.append("**Narration audit** (the automated fact-check flagged the first draft of these sections; the corrected version shown above passed on the retry):")
         for section, violations in audit.items():
             lines.append(f"- {section}: {len(violations)} issue(s) flagged")
+
+    methodology = report.get("methodology") or []
+    if methodology:
+        lines.append("---")
+        lines.append("## Methodology")
+        lines.append("Every figure above is computed in Python from the data snapshot; the model only narrates them, "
+                     "and every number in the narrative was traced to one of these before release.")
+        lines.append("")
+        lines.append("| Formula | Unit | How it is computed |")
+        lines.append("|---|---|---|")
+        for row in methodology:
+            lines.append(f"| `{row['formula_id']}` | {row['unit']} | {row['description']} |")
+        lines.append("")
+        if report.get("snapshot_sha256"):
+            lines.append(f"_Snapshot `{report['snapshot_sha256'][:12]}` · analysis record `{report['analysis_sha256'][:12]}`._")
+            lines.append("")
 
     lines.append("---")
     lines.append(

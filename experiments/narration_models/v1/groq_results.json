@@ -1,0 +1,1816 @@
+{
+ "configs": {
+  "openai/gpt-oss-20b": {
+   "base": "openai/gpt-oss-20b",
+   "interpretive": "openai/gpt-oss-20b",
+   "tickers": {
+    "AAPL": {
+     "seconds": 8.3,
+     "rate_limit_wait_s": 9.5,
+     "rate_limited_calls": 1,
+     "errors": [],
+     "sections": [
+      {
+       "section": "business",
+       "model": "openai/gpt-oss-20b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.42,
+       "tokens_per_second": 957.0,
+       "figures_checked": 4,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 133,
+       "text": "Apple\u2019s customers are mainly consumers, small and mid\u2011size businesses, education, enterprise, and government users who buy its hardware, wearables, and accessories, as well as its digital services. They pay for a mix of one\u2011time product purchases\u2014like iPhones, Macs, iPads, Apple Watches, AirPods, and other accessories\u2014and recurring fees for services such as the App Store, Apple Music, Apple TV+, Apple Arcade, Apple Fitness+, and Apple News+. The company\u2019s revenue is split roughly 53\u202f% from iPhones, 26\u202f% from services, and the rest from Macs, wearables, and iPads, with services generating a higher gross margin (76.2\u202f%) than products (39.3\u202f%), so services contribute a larger share of gross profit than their revenue share would suggest. This higher margin on services helps lift Apple\u2019s overall profitability despite the bulk of sales coming from hardware."
+      },
+      {
+       "section": "moat",
+       "model": "openai/gpt-oss-20b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.69,
+       "tokens_per_second": 969.7,
+       "figures_checked": 14,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 227,
+       "text": "Apple\u2019s gross margin has risen from 44.1\u202f% in FY2023 to 48.8\u202f% in FY2026, while operating margin has climbed from 29.8\u202f% to 33.0\u202f% over the same period, indicating that the company is improving profitability on both the product and service sides. The revenue mix shows that iPhone accounts for 53.1\u202f% of sales, yet services\u2014though only 25.8\u202f% of revenue\u2014contribute 40.2\u202f% of gross profit at a 76.2\u202f% margin, suggesting that the high\u2011margin services segment is a key driver of the margin trend. The overall revenue CAGR of 7.7\u202f% is pulled up by a 15.1\u202f% growth in FY2026, with the multi\u2011year CAGR excluding the latest year dropping to 4.2\u202f% and growth concentrated in the latest year, so the headline growth does not reflect a steady durable trend. The strong brand and ecosystem create significant switching costs, especially for services and wearables, while the scale advantage is evident in the high gross margin of services and the large share of iPhone revenue, but the reliance on a few high\u2011margin segments means that a new entrant could potentially erode the moat if it captures the services market. Stock\u2011based compensation as a share of operating income has remained flat (9.5\u202f% in FY2023 and FY2024, 9.7\u202f% in FY2025, 8.7\u202f% in FY2026), so it is not taking a growing share of profit."
+      },
+      {
+       "section": "flags",
+       "model": "openai/gpt-oss-20b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.38,
+       "tokens_per_second": 946.9,
+       "figures_checked": 8,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 170,
+       "text": "Apple\u2019s expanding operating margin (29.8\u202f\u2192\u202f33.0) and growing free cash flow reinforce each other, showing that the company is generating more profit and liquidity each year. The small share of operating profit taken up by stock\u2011based compensation (8.7\u202f% in FY2026) further supports the margin trend, indicating that earnings are not being eroded by large equity payouts. A strong Piotroski quality score and a net cash position that exceeds debt by $56.8\u202fB add additional layers of financial health, though their durability scores are lower than the margin and cash\u2011flow flags. The single most influential flag is the operating\u2011margin expansion, with the highest durability (80) and impact (85), as it directly reflects profitability growth and underpins the other positive signals. The red flag that revenue growth is concentrated in the most recent year (CAGR 15.1\u202f% vs. 4.2\u202f% prior) is in tension with the steady margin trend, suggesting that the recent revenue spike may not be sustainable, but it does not outweigh the stronger, more durable green signals."
+      },
+      {
+       "section": "valuation",
+       "model": "openai/gpt-oss-20b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.35,
+       "tokens_per_second": 964.1,
+       "figures_checked": 6,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 132,
+       "text": "Apple\u2019s current price implies that investors expect the company\u2019s free\u2011cash\u2011flow to grow at about 12.7\u202f% per year for the next ten years, assuming a 9.0\u202f% discount rate and a 3.0\u202f% terminal growth rate. That growth rate is the one that would make the market price equal the value derived from the discounted\u2011cash\u2011flow model. About two\u2011thirds (66.5\u202f%) of the valuation comes from the period after the ten\u2011year forecast, so the price is heavily dependent on the long\u2011term growth assumption. The price\u2011to\u2011earnings ratio of 38.1 is at the high end of Apple\u2019s own recent history (the 2024 P/E was 38.3, the 2023 P/E 27.9), indicating the market is already pricing in strong future performance. Shareholders also receive a modest return from buybacks and dividends, with a shareholder\u2011yield of 2.1\u202f%."
+      },
+      {
+       "section": "verdict",
+       "model": "openai/gpt-oss-20b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 2.5,
+       "tokens_per_second": 940.8,
+       "figures_checked": 11,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 196,
+       "text": "Apple\u2019s operating margin has risen from 29.8\u202f% to 33.0\u202f% and free cash flow has grown, showing that the company is generating more profit and liquidity each year, while stock\u2011based compensation remains a small share of operating income at 8.7\u202f% in FY2026. The high\u2011margin services segment, which accounts for 25.8\u202f% of revenue but 40.2\u202f% of gross profit, helps lift overall margins, yet the recent 15.1\u202f% revenue growth in FY2026 is a one\u2011off that pulls the multi\u2011year CAGR up, suggesting that sustained growth may be limited. Valuation shows a trailing P/E of 38.1 and a forward P/E of 32.4, with a reverse\u2011DCF implied growth of 12.7\u202f% and a terminal growth of 3.0\u202f% at a 9.0\u202f% discount rate; the implied growth is higher than the 7.7\u202f% revenue CAGR excluding the latest year, implying that the current price requires a continued acceleration in free\u2011cash\u2011flow growth. The single biggest open question is whether Apple can maintain the 15.1\u202f% revenue spike and the margin expansion beyond FY2026, as the business quality signals are strong but the price hinges on a growth rate that is not yet proven over a longer horizon."
+      }
+     ]
+    },
+    "JPM": {
+     "seconds": 7.4,
+     "rate_limit_wait_s": 0.0,
+     "rate_limited_calls": 0,
+     "errors": [],
+     "sections": [
+      {
+       "section": "business",
+       "model": "openai/gpt-oss-20b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.44,
+       "tokens_per_second": 944.4,
+       "figures_checked": 0,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 136,
+       "text": "JPMorgan Chase & Co. is a global bank that serves a wide range of customers, from everyday consumers and small businesses to large corporations and governments. Consumers pay for things like checking and savings accounts, credit cards, mortgages, auto loans, and payment services, many of which generate recurring revenue through interest, fees, and transaction charges. Corporate and institutional clients pay for investment\u2011banking services such as underwriting, advisory, and trading, which are largely one\u2011time or project\u2011based, as well as for custody, clearing, and risk\u2011management products that provide ongoing fees. Wealth\u2011management customers pay for portfolio management, retirement planning, and investment products, often through subscription\u2011style advisory fees or asset\u2011based commissions. The company\u2019s revenue mix is therefore a blend of recurring fee income from consumer banking, periodic fees from investment\u2011banking deals, and ongoing asset\u2011management and custody fees from institutional clients."
+      },
+      {
+       "section": "moat",
+       "model": "openai/gpt-oss-20b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.51,
+       "tokens_per_second": 981.8,
+       "figures_checked": 2,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 136,
+       "text": "JPMorgan Chase\u2019s multi\u2011year revenue CAGR of 12.5\u202f% is modestly higher than the 15.2\u202f% figure that excludes the most recent year, and the fact that growth is not concentrated in the latest year suggests the trend is not driven by a single spike. Because no gross\u2011margin, operating\u2011margin, or segment\u2011mix data are available, we cannot determine whether high\u2011margin lines or a particular business unit are underpinning that growth, so the assessment of switching costs, scale, or brand strength remains incomplete. The company\u2019s broad product mix\u2014from consumer banking and credit cards to investment banking and asset management\u2014implies potential scale advantages, but without margin or segment detail we cannot confirm that those advantages translate into a durable moat. In short, the available numbers show steady revenue growth but do not provide evidence of a strong, defensible competitive advantage."
+      },
+      {
+       "section": "flags",
+       "model": "openai/gpt-oss-20b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.5,
+       "tokens_per_second": 925.4,
+       "figures_checked": 4,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 145,
+       "text": "The net cash position flag is a green signal that suggests JPMorgan Chase has a strong liquidity cushion, with cash and marketable securities exceeding total debt by $113.5\u202fB in FY2025, which mitigates leverage risk. In contrast, the very low insider ownership flag is a red warning, indicating that insiders hold only 0.4\u202f% of shares, which could signal weak alignment between management and shareholders. The Piotroski quality score flag is also red, showing that only 2 of 6 evaluable quality criteria were met, underscoring weak financial quality. These red flags reinforce each other by highlighting governance and quality concerns, while the green cash position does not directly counteract them. Among the three, the Piotroski quality score matters most because it has the highest impact score of 60 and a durability of 65, making it the most influential factor in assessing JPM\u2019s overall risk profile."
+      },
+      {
+       "section": "valuation",
+       "model": "openai/gpt-oss-20b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.54,
+       "tokens_per_second": 921.2,
+       "figures_checked": 10,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 170,
+       "text": "The current price of JPMorgan Chase & Co. (JPM) is trading at a trailing P/E of 13.0 and a forward P/E of 12.1, which is a little above the peer median of 11.1 but still within the range that JPM has traded at over the past few years (10.5\u201316.1). This suggests the market is willing to pay a modest premium for JPM\u2019s earnings, expecting the bank\u2019s profits to grow at a rate that keeps the P/E near 12\u201313 in the coming years. The price also implies a price\u2011to\u2011book of 2.3, indicating investors are comfortable with the bank\u2019s book value and are valuing it at roughly twice that figure. Because the earnings yield is 7.7\u202f% and shareholder yield is 6.2\u202f%, the market expects JPM to return a decent portion of its earnings to shareholders through dividends and buybacks. In short, the price reflects a belief that JPM will maintain solid earnings growth and shareholder returns, keeping its valuation in line with its recent history and slightly above its peers."
+      },
+      {
+       "section": "verdict",
+       "model": "openai/gpt-oss-20b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.36,
+       "tokens_per_second": 884.2,
+       "figures_checked": 6,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 186,
+       "text": "JPMorgan Chase\u2019s revenue has grown at a 12.5\u202f% CAGR, slightly below the 15.2\u202f% figure that excludes the most recent year, and the growth is not driven by a single spike, suggesting a modestly sustainable trend. However, the absence of margin and segment data prevents confirmation that this growth is supported by high\u2011margin lines or a defensible competitive advantage, leaving the moat assessment incomplete. The company\u2019s strong liquidity cushion\u2014cash and marketable securities exceeding debt by $113.5\u202fB in FY2025\u2014provides a green flag, but very low insider ownership and a Piotroski score of 2 out of 6 evaluable criteria (with 3 criteria not evaluable) raise red flags about governance and earnings quality. Valuation is in line with peers, with a trailing P/E of 13.0 versus a peer median of 11.1, and a forward P/E of 12.1, implying that the current price requires earnings to grow at roughly 3\u202f% per year (the terminal growth assumption) to remain justified. The single biggest open question is whether JPM\u2019s broad product mix actually delivers durable, high\u2011margin profitability that can sustain the modest revenue growth and support the current valuation."
+      }
+     ]
+    },
+    "MSFT": {
+     "seconds": 18.5,
+     "rate_limit_wait_s": 65.0,
+     "rate_limited_calls": 6,
+     "errors": [],
+     "sections": [
+      {
+       "section": "business",
+       "model": "openai/gpt-oss-20b",
+       "passed": false,
+       "attempts": 2,
+       "seconds": 4.47,
+       "tokens_per_second": 957.7,
+       "figures_checked": 11,
+       "figures_unmatched": 2,
+       "first_draft_violations": [
+        "Number '365' near \"...d cloud services, followed by Microsoft\u202f365 commercia...\" doesn't trace to any figure in the analysis record.",
+        "Number '365' near \"...recurring subscriptions (like Microsoft\u202f365 and Azure...\" doesn't trace to any figure in the analysis record."
+       ],
+       "final_violations": [
+        "Number '365' near \"...d services (39\u202f% of revenue), Microsoft\u202f365 commercia...\" doesn't trace to any figure in the analysis record.",
+        "Number '365' near \"...rough recurring subscriptions\u2014Microsoft\u202f365, Azure clo...\" doesn't trace to any figure in the analysis record."
+       ],
+       "first_draft_categories": [
+        "ungrounded number"
+       ],
+       "final_categories": [
+        "ungrounded number"
+       ],
+       "words": 143,
+       "text": "Microsoft sells a mix of software, devices, and services to businesses and consumers.  Its biggest revenue comes from server products and cloud services (39\u202f% of revenue), Microsoft\u202f365 commercial products and cloud services (30.7\u202f%), and Xbox (6.6\u202f%).  The company earns most of its money through recurring subscriptions\u2014Microsoft\u202f365, Azure cloud services, LinkedIn subscriptions, and Xbox Game Pass\u2014while a smaller portion comes from one\u2011time sales of Windows OEM licenses, Surface devices, and Xbox hardware.  The gross\u2011profit split shows that the \u201cService Other\u201d line, which makes up 80.5\u202f% of revenue, has a 64.7\u202f% margin and accounts for 76.7\u202f% of gross profit, whereas the \u201cProducts\u201d line, only 19.5\u202f% of revenue, has a higher 81.3\u202f% margin but contributes 23.3\u202f% of gross profit.  This difference explains why the company\u2019s overall margin is driven largely by its high\u2011margin service offerings."
+      },
+      {
+       "section": "moat",
+       "model": "openai/gpt-oss-20b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 5.58,
+       "tokens_per_second": 985.2,
+       "figures_checked": 10,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 197,
+       "text": "Microsoft\u2019s revenue CAGR of 16.1\u202f% is driven largely by its high\u2011margin cloud and productivity services, which together account for about 70\u202f% of revenue and generate gross margins near 70\u202f%. The operating margin has risen from 41.8\u202f% to 46.8\u202f% over the same period, showing that the company is not just growing but also improving profitability, a pattern that is typical of firms with strong switching costs and network effects in software and cloud services. The gross\u2011profit split reveals that the \u201cService Other\u201d line, which makes up 80.5\u202f% of revenue but 76.7\u202f% of gross profit, has a margin of 64.7\u202f%, slightly below the overall gross margin, indicating that the high\u2011margin \u201cProducts\u201d line (81.3\u202f%) is a smaller contributor to profit; this suggests that the moat is more reliant on the recurring\u2011revenue services than on the higher\u2011margin hardware. Stock\u2011based compensation has fallen from 10.9\u202f% to 8.0\u202f% of operating income, so it is not eroding profitability. Overall, the data support a durable competitive advantage rooted in switching costs and economies of scale in the cloud and productivity segments, while the hardware and gaming parts appear less central to the margin story."
+      },
+      {
+       "section": "flags",
+       "model": "openai/gpt-oss-20b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 2.4,
+       "tokens_per_second": 933.7,
+       "figures_checked": 12,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 144,
+       "text": "The expanding operating margin (80 durability, 85 impact) and the growing positive free cash flow (75 durability, 80 impact) reinforce each other, showing that the company is generating more profit and converting it into cash. The small share of operating profit taken by stock\u2011based compensation (70 durability, 55 impact) further supports the margin trend, indicating that earnings are not being eroded by large non\u2011cash charges. A comfortable interest coverage ratio (55 durability, 40 impact) and a strong net cash position (55 durability, 45 impact) together suggest that liquidity and debt servicing are solid, though the very low insider ownership (60 durability, 35 impact) introduces a mild tension by implying limited alignment between management and shareholders. Overall, the operating margin expansion is the single most influential flag, given its high durability and impact, and it is bolstered by the other positive cash and profitability metrics."
+      },
+      {
+       "section": "valuation",
+       "model": "openai/gpt-oss-20b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 3.75,
+       "tokens_per_second": 935.6,
+       "figures_checked": 8,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 162,
+       "text": "The current price of Microsoft implies that investors expect its free\u2011cash\u2011flow to grow at about 17.9\u202f% per year for the next ten years, assuming a 9\u202f% discount rate and a 3\u202f% terminal growth rate. Roughly 70\u202f% of the valuation comes from the terminal value, meaning the long\u2011term growth assumption is very important. If the discount rate were 8\u202f% or the terminal growth 2\u202f%, the implied growth would fall to about 16.9\u202f%; if the discount rate were 10\u202f% or terminal growth 3\u202f%, it would rise to about 21.7\u202f%, showing the estimate is sensitive to those inputs. Microsoft\u2019s trailing P/E of 25.3 is well below the peer median of 96.3 and below its own historical median of 35.9, suggesting the market is valuing it more cheaply than its peers and its recent past. The company also returns about 1.4\u202f% of its valuation to shareholders through buybacks or dividends, adding a modest direct yield."
+      },
+      {
+       "section": "verdict",
+       "model": "openai/gpt-oss-20b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 2.31,
+       "tokens_per_second": 981.8,
+       "figures_checked": 8,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 189,
+       "text": "Microsoft\u2019s high\u2011margin cloud and productivity services drive a 16.1\u202f% revenue CAGR and an operating margin that has risen from 41.8\u202f% to 46.8\u202f%, indicating a durable competitive advantage rooted in switching costs and network effects. The company\u2019s free cash flow remains positive and growing, stock\u2011based compensation is only 8\u202f% of operating income, and it enjoys a strong net cash position and comfortable interest coverage, all of which reinforce the positive trend flagged in the analysis. Valuation shows a forward P/E of 20.0 and an implied growth of 17.9\u202f% from the reverse DCF, which is consistent with the 10\u2011year DCF sensitivity range of 15.1\u201321.7\u202f% growth at discount rates of 8\u201310\u202f% and terminal growth of 2\u20133\u202f%; the price would be reasonable if the market continues to value the firm at a forward P/E near 20 while sustaining the current growth trajectory. The single biggest open question is whether the high\u2011margin recurring revenue from cloud and productivity services can maintain its growth rate and margin expansion in the face of increasing competition and potential cost pressures, a factor that the numbers alone cannot definitively resolve."
+      }
+     ]
+    },
+    "TSLA": {
+     "seconds": 14.2,
+     "rate_limit_wait_s": 79.0,
+     "rate_limited_calls": 6,
+     "errors": [],
+     "sections": [
+      {
+       "section": "business",
+       "model": "openai/gpt-oss-20b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 2.1,
+       "tokens_per_second": 957.1,
+       "figures_checked": 5,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 151,
+       "text": "Tesla\u2019s main customers are people who want electric cars and households or businesses that want solar panels or battery storage. They pay for a vehicle or an energy product in a one\u2011time purchase, and then they can add optional services such as maintenance, insurance, or software upgrades that are billed either as a subscription or a one\u2011time fee. The bulk of Tesla\u2019s revenue\u2014about 69\u202f%\u2014comes from automotive sales, followed by services and other items (13\u202f%) and energy generation and storage sales (13\u202f%). Although the energy segment is only a small share of revenue, it has a higher gross margin (29.8\u202f%) than the automotive segment (17.8\u202f%), so it contributes a larger slice of gross profit than its revenue weight would suggest. The company also earns a modest amount from selling regulatory credits and leasing vehicles, but these are minor compared to the core vehicle and energy product sales."
+      },
+      {
+       "section": "moat",
+       "model": "openai/gpt-oss-20b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 2.08,
+       "tokens_per_second": 987.3,
+       "figures_checked": 13,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 205,
+       "text": "Tesla\u2019s gross margin fell from 25.6\u202f% in FY2022 to 18.2\u202f% in FY2023, and has hovered around 18\u202f% since, while operating margin declined from 17.0\u202f% to 9.2\u202f% in the same period and continues to trend lower. The decline is driven mainly by the automotive segment, which accounts for 73.3\u202f% of revenue but only 72.3\u202f% of gross profit and has a lower margin (17.8\u202f%) than the higher\u2011margin energy generation and storage line (29.8\u202f%). The revenue mix shows automotive sales dominate (69.4\u202f% of total revenue), suggesting that the company\u2019s moat relies heavily on vehicle sales rather than the more profitable energy products. Stock\u2011based compensation rose from 11.3\u202f% of operating income in FY2022 to 58.3\u202f% in FY2025, indicating a growing drag on profitability. The modest multi\u2011year revenue CAGR of 5.2\u202f% is not inflated by a single strong year (growth is not concentrated in the latest year), so revenue durability is moderate but not a clear sign of a durable competitive advantage. Overall, the numbers point to limited switching costs and scale benefits, with brand strength and regulatory credits playing a smaller role, and the business appears vulnerable to new entrants that can replicate the automotive model."
+      },
+      {
+       "section": "flags",
+       "model": "openai/gpt-oss-20b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 2.78,
+       "tokens_per_second": 989.6,
+       "figures_checked": 6,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 145,
+       "text": "The contraction of operating margin from 17.0\u202f% to 5.1\u202f% over FY2022\u2011FY2025 is reinforced by the rising share of stock\u2011based compensation, which climbed from 11.3\u202f% to 58.3\u202f% of operating income, showing a clear trend that the higher SBC is eroding real profit. This trend in SBC explains the margin squeeze, creating a direct causal link between the two red flags. In contrast, the green flags of strong cash position, comfortable interest coverage, and healthy short\u2011term liquidity provide a counterbalance, indicating that the company still has ample liquidity and can service debt despite the margin decline. Insider ownership and a solid Piotroski quality score add further confidence in management\u2019s alignment and overall financial quality. Among all flags, the operating\u2011margin contraction has the highest impact (85) and a high durability (75), making it the most critical factor to weigh against the mitigating green signals."
+      },
+      {
+       "section": "valuation",
+       "model": "openai/gpt-oss-20b",
+       "passed": true,
+       "attempts": 2,
+       "seconds": 4.66,
+       "tokens_per_second": 956.5,
+       "figures_checked": 6,
+       "figures_unmatched": 0,
+       "first_draft_violations": [
+        "Number '33' near \"...e implied growth could range from about 33\u202f% to 42\u202f%...\" doesn't trace to any figure in the analysis record."
+       ],
+       "final_violations": [],
+       "first_draft_categories": [
+        "ungrounded number"
+       ],
+       "final_categories": [],
+       "words": 176,
+       "text": "The price of Tesla\u2019s shares today implies that the market is pricing in an annual free\u2011cash\u2011flow growth rate of about 37\u202f% over the next ten years, assuming a 9\u202f% discount rate and a 3\u202f% terminal growth rate. That growth rate is very high for a single\u2011business valuation and the reverse\u2011DCF note warns that the model is reaching its limits, suggesting the market may be betting on something beyond the core business\u2014such as new product lines or platform opportunities. About 80\u202f% of the valuation comes from the terminal value, meaning the long\u2011run assumptions dominate the price. The implied growth rate is sensitive to the discount and terminal growth assumptions, ranging from roughly 34\u202f% to 42\u202f% across the sensitivity grid. Tesla\u2019s current trailing P/E of 380 is high relative to its own recent history (the historical maximum was 416 in FY2025) but still within the range it has traded at in the past, and no peer comparison could be made because only two companies in the industry list had usable P/E data."
+      },
+      {
+       "section": "verdict",
+       "model": "openai/gpt-oss-20b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 2.54,
+       "tokens_per_second": 967.4,
+       "figures_checked": 12,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 223,
+       "text": "Tesla\u2019s operating margin has fallen sharply from 17.0\u202f% in FY2022 to 5.1\u202f% in FY2025, a trend that is directly linked to the rapid rise in stock\u2011based compensation, which grew from 11.3\u202f% to 58.3\u202f% of operating income.  The company\u2019s gross margin has hovered around 18\u202f% since FY2023, and its revenue mix is dominated by automotive sales, which have lower margins than the higher\u2011margin energy products, indicating a moat that is not deeply entrenched and is vulnerable to new entrants.  On the upside, Tesla maintains a strong cash position (net cash of $29.3\u202fB in FY2025), comfortable interest coverage (16.6\u00d7), and healthy short\u2011term liquidity (current ratio 2.16), and insiders own 17.8\u202f% of shares, giving management alignment and a Piotroski score of 6 out of 8 evaluable criteria.  The valuation shows a trailing P/E of 380 and a forward P/E of 160, with a reverse\u2011DCF implied growth of 37.2\u202f% per year over ten years, implying that the market is pricing in significant future upside beyond the core business; such a high implied growth would require sustained revenue expansion and margin improvement that the current trend does not yet support.  The single biggest open question is whether Tesla can reverse its margin erosion and achieve a sustainable growth path that justifies the high implied growth rate demanded by the market."
+      }
+     ]
+    }
+   },
+   "placement": {
+    "openai/gpt-oss-20b": {
+     "gpu_pct": "cloud",
+     "loaded_gb": "cloud"
+    }
+   },
+   "request_options": {
+    "reasoning_effort": "low",
+    "include_reasoning": false
+   }
+  },
+  "openai/gpt-oss-120b": {
+   "base": "openai/gpt-oss-120b",
+   "interpretive": "openai/gpt-oss-120b",
+   "tickers": {
+    "AAPL": {
+     "seconds": 9.6,
+     "rate_limit_wait_s": 9.5,
+     "rate_limited_calls": 1,
+     "errors": [],
+     "sections": [
+      {
+       "section": "business",
+       "model": "openai/gpt-oss-120b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.82,
+       "tokens_per_second": 475.1,
+       "figures_checked": 5,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 157,
+       "text": "Apple makes most of its money by selling iPhones, which account for about 53\u202f% of its FY\u20112026 revenue, and by providing Services such as the App Store, iCloud, Apple\u202fMusic and Apple\u202fTV+, which contribute roughly 26\u202f% of revenue. The iPhone, Mac, iPad and Wearables are sold as one\u2011time hardware purchases (per\u2011unit sales) through Apple\u2019s own stores, online site and carrier partners, while Services generate recurring, subscription\u2011based income that is recognized each month the customer uses the platform. Although Services only represent a quarter of total sales, they enjoy a gross margin of 76.2\u202f%\u2014far higher than the 39.3\u202f% margin on Products\u2014so they deliver about 40\u202f% of Apple\u2019s overall gross profit despite their smaller revenue share. In short, Apple\u2019s customers are individual consumers and businesses that pay either a lump\u2011sum price for devices or an ongoing fee for digital content and cloud services, with the high\u2011margin subscription side lifting the company\u2019s overall profitability."
+      },
+      {
+       "section": "moat",
+       "model": "openai/gpt-oss-120b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.79,
+       "tokens_per_second": 481.8,
+       "figures_checked": 13,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 202,
+       "text": "Apple\u2019s operating margin has risen from 29.8\u202f% in FY2023 to 33.0\u202f% in FY2026 while gross margin has climbed from 44.1\u202f% to 48.8\u202f%, showing that the company is extracting more profit from each dollar of sales; the improvement is driven largely by the Services segment, which commands a 76.2\u202f% gross margin and contributes 40.2\u202f% of gross profit despite representing only 25.8\u202f% of revenue. The revenue CAGR of 7.7\u202f% is inflated by a 15.1\u202f% jump in FY2026, and the ex\u2011latest\u2011year CAGR of 4.2\u202f% reveals a much slower multi\u2011year trend, indicating that growth is not yet durable across the full period. Stock\u2011based compensation\u2019s share of operating income fell from 9.5\u202f% in FY2023 to 8.7\u202f% in FY2026, so it is not eroding profitability. The dominant iPhone share (53.1\u202f% of revenue) provides scale and brand pull, but the high\u2011margin Services line creates switching costs through the App Store, iCloud and subscription ecosystem, suggesting a modest moat rather than an unassailable one. Overall, the numbers support a brand\u2011driven advantage reinforced by service\u2011related switching costs, while the reliance on a single product line and the concentration of recent growth keep the moat from being especially durable."
+      },
+      {
+       "section": "flags",
+       "model": "openai/gpt-oss-120b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.55,
+       "tokens_per_second": 474.8,
+       "figures_checked": 8,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 150,
+       "text": "Apple\u2019s expanding operating margin (29.8\u202f%\u202f\u2192\u202f33.0\u202f% from FY2023 to FY2026) and growing, positive free\u2011cash\u2011flow stream (\u2248\u202f$99.6\u202fbn\u202f\u2192\u202f$136.1\u202fbn) reinforce each other, both showing a durable, high\u2011impact improvement in profitability that underpins the strong Piotroski quality score (8 of 8 criteria met). The modest share of stock\u2011based compensation (8.7\u202f% of operating income) and the net\u2011cash position (cash and marketable securities exceeding debt by $56.8\u202fbn) further support the margin and cash\u2011flow story, though their durability and impact are lower. The only tension comes from the red flag that revenue growth is driven mainly by a single strong year (15.1\u202f% versus a 4.2\u202f% prior\u2011year CAGR), which could limit the sustainability of the margin expansion if the growth spike fades. Considering both durability and impact, the operating\u2011margin expansion flag matters most, as it combines the highest scores and directly drives the other positive signals."
+      },
+      {
+       "section": "valuation",
+       "model": "openai/gpt-oss-120b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.5,
+       "tokens_per_second": 481.2,
+       "figures_checked": 8,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 164,
+       "text": "The market\u2019s price for Apple today works out to an implied free\u2011cash\u2011flow growth rate of about\u202f12.7\u202f% per year over the next ten years, assuming a 9\u202f% discount rate and a 3\u202f% terminal growth rate, and roughly two\u2011thirds (66.5\u202f%) of the valuation comes from cash flows beyond that decade. That growth assumption is higher than Apple\u2019s historical price\u2011to\u2011earnings range, which has usually sat between 27.9 and 38.3, putting today\u2019s 38.1 trailing P/E at the top end of its own history. Because there were not enough comparable companies to calculate a peer median, the peer comparison was omitted. The modest shareholder yield of about\u202f2.1\u202f% shows that buybacks and dividends are returning a small amount of cash to investors, so most of the price is still based on expected future growth. For the current price to be justified, Apple would need to sustain roughly 12\u201113\u202f% annual free\u2011cash\u2011flow growth for the next decade and keep a strong long\u2011run trajectory thereafter."
+      },
+      {
+       "section": "verdict",
+       "model": "openai/gpt-oss-120b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 2.9,
+       "tokens_per_second": 476.1,
+       "figures_checked": 16,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 255,
+       "text": "Apple\u2019s profitability has clearly improved, with operating margin rising from\u202f29.8\u202f% in FY\u202f2023 to\u202f33.0\u202f% in FY\u202f2026 and gross margin climbing from\u202f44.1\u202f% to\u202f48.8\u202f%, driven largely by the high\u2011margin Services segment that now supplies roughly\u202f40\u202f% of gross profit despite representing only\u202f25.8\u202f% of revenue; this margin expansion is reinforced by a strong, growing free\u2011cash\u2011flow stream (\u2248\u202f$99.6\u202fbn\u202f\u2192\u202f$136.1\u202fbn) and a solid Piotroski quality score of\u202f8\u202fout of\u202f8\u202fevaluable criteria, while stock\u2011based compensation has fallen to\u202f8.7\u202f% of operating income and the company sits on a net\u2011cash position of\u202f$56.8\u202fbn. However, the revenue surge of\u202f15.1\u202f% in FY\u202f2026 inflates the overall 7.7\u202f% CAGR, and the ex\u2011latest\u2011year CAGR of\u202f4.2\u202f% shows that growth is not yet durable across the longer term, leaving the margin gains vulnerable if the growth spike fades. At a trailing P/E of\u202f38.1\u202fand forward P/E of\u202f32.4, the stock is \u201cpriced for growth,\u201d and the reverse\u2011DCF model implies that the market is assuming an implied growth rate of\u202f12.7\u202f% (based on a 9\u202f% discount rate and 3\u202f% terminal growth), which is higher than the multi\u2011year revenue trend and would require the company to sustain the recent acceleration in sales and margin expansion. The single biggest open question is whether Apple can maintain the elevated growth rate and continue expanding Services\u2011driven margins beyond the FY\u202f2026 surge, because without that durability the current valuation may be difficult to justify."
+      }
+     ]
+    },
+    "JPM": {
+     "seconds": 14.0,
+     "rate_limit_wait_s": 49.5,
+     "rate_limited_calls": 5,
+     "errors": [],
+     "sections": [
+      {
+       "section": "business",
+       "model": "openai/gpt-oss-120b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 2.57,
+       "tokens_per_second": 480.9,
+       "figures_checked": 0,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 187,
+       "text": "JPMorgan Chase serves a huge range of customers\u2014from everyday consumers who use checking accounts, credit cards, mortgages and auto loans, to small\u2011business owners who need cash\u2011management tools and merchant services, and to large corporations, governments and institutional investors that rely on its investment\u2011banking, trading, custody and advisory capabilities.  The consumer side is largely a recurring\u2011revenue model: customers pay interest on loans, fees on credit\u2011card transactions, and service charges for banking and payment processing, all of which generate steady cash flow over the life of the relationship.  The commercial and investment\u2011banking side is more transaction\u2011driven, earning one\u2011time fees for underwriting equity or debt offerings, advisory work on mergers and acquisitions, and trading commissions, while also collecting ongoing fees for cash\u2011management, clearing and prime\u2011brokerage services.  Finally, the asset\u2011and\u2011wealth\u2011management division earns a mix of management fees (a subscription\u2011style charge based on assets under management) and performance\u2011based fees, plus occasional commissions on investment products sold to high\u2011net\u2011worth individuals and institutional clients.  Together, these three segments blend recurring, fee\u2011based income with occasional, high\u2011margin transaction fees, which is why the bank\u2019s overall revenue comes from both steady, per\u2011customer charges and larger, event\u2011driven deals."
+      },
+      {
+       "section": "moat",
+       "model": "openai/gpt-oss-120b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 2.18,
+       "tokens_per_second": 483.1,
+       "figures_checked": 2,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 160,
+       "text": "JPMorgan Chase\u2019s revenue has risen at a 12.5\u202f% compound annual rate, and the \u201cex\u2011latest\u2011year\u201d CAGR is even higher at 15.2\u202f%, so the multi\u2011year growth is not being inflated by a single strong year and the trend appears reasonably durable. Because the data set does not include gross\u2011margin or operating\u2011margin figures, we cannot tell whether profitability is improving, stable, or eroding, and without the stock\u2011based\u2011compensation percentages we cannot assess whether compensation is eating a larger share of operating profit. The segment breakdown is unavailable, so we cannot pinpoint which lines of the business are driving any margin dynamics, leaving the moat analysis incomplete on that front. Nonetheless, the description of a diversified bank that serves consumers, corporations, and wealth\u2011management clients worldwide implies substantial switching costs for customers, economies of scale from a massive balance\u2011sheet and branch network, and a strong brand that together create barriers to entry, even though the quantitative evidence for a durable cost advantage is limited."
+      },
+      {
+       "section": "flags",
+       "model": "openai/gpt-oss-120b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 2.71,
+       "tokens_per_second": 475.5,
+       "figures_checked": 4,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 117,
+       "text": "The weak Piotroski quality score, with the highest combined durability (65) and impact (60), dominates the risk picture because it signals fundamental accounting and profitability weaknesses that are likely to persist. This red flag is reinforced by the very low insider ownership (0.4%), which adds a governance concern that can amplify the quality issues reflected in the Piotroski score. The green flag of a net cash position\u2014cash and marketable securities exceeding total debt by $113.5\u202fbillion\u2014provides a cushion that tempers the overall risk but does not offset the structural concerns highlighted by the two red flags. Consequently, the quality and governance weaknesses are the primary drivers of the thesis, while the strong cash balance offers limited mitigation."
+      },
+      {
+       "section": "valuation",
+       "model": "openai/gpt-oss-120b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 3.79,
+       "tokens_per_second": 481.3,
+       "figures_checked": 8,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 153,
+       "text": "At a trailing P/E of\u202f13.0, JPMorgan Chase\u2019s stock is priced a bit above its own recent median (11.6) but still within the company\u2019s historical range of 10.5\u202fto\u202f16.1, so the multiple is \u201cin line\u201d with what investors have paid in the past. Compared with its banking peers, the stock trades a little richer than the peer median P/E of\u202f11.1, suggesting the market expects JPM to earn slightly more or grow a bit faster than the average competitor. The earnings yield of\u202f7.7\u202fpercent and shareholder yield of\u202f6.2\u202fpercent together indicate that, on a cash\u2011flow basis, roughly 13\u202fyears of today\u2019s profit would be needed to recoup the purchase price if earnings never grew again. In other words, the price assumes that JPM will continue to generate steady earnings and return cash to shareholders, and that any future growth will be modest enough to keep the multiple near today\u2019s level."
+      },
+      {
+       "section": "verdict",
+       "model": "openai/gpt-oss-120b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 2.75,
+       "tokens_per_second": 476.1,
+       "figures_checked": 10,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 204,
+       "text": "JPMorgan Chase\u2019s revenue has risen from\u202f$127.7\u202fbillion in FY\u202f2022 to\u202f$181.8\u202fbillion in FY\u202f2025, a 12.5\u202f% CAGR (15.2\u202f% when the latest year is excluded), indicating a durable growth trend that is not driven by a single outlier year, while the lack of margin data prevents a clear view of profitability dynamics. The firm\u2019s balance sheet is exceptionally strong, with cash and marketable securities exceeding total debt by $113.5\u202fbillion, but the Piotroski quality score of 2\u202fout of\u202f6 evaluable criteria (3 of the 9 criteria could not be evaluated) and the very low insider ownership of 0.4\u202f% raise concerns about earnings quality and governance. Valuation-wise, the trailing P/E of 13.0 sits at the high end of the historical range (10.5\u201316.1) and above the peer median of 11.1, implying that the market is pricing in continued earnings strength despite the quality red flags. For the current price to be justified, the bank would need to demonstrate stable or improving margins and stronger cash\u2011flow generation to offset the accounting and governance weaknesses highlighted by the Piotroski score; the single biggest open question is whether the undisclosed profitability metrics will confirm a durable cost advantage that matches the implied moat."
+      }
+     ]
+    },
+    "MSFT": {
+     "seconds": 22.2,
+     "rate_limit_wait_s": 81.5,
+     "rate_limited_calls": 7,
+     "errors": [],
+     "sections": [
+      {
+       "section": "business",
+       "model": "openai/gpt-oss-120b",
+       "passed": false,
+       "attempts": 2,
+       "seconds": 5.33,
+       "tokens_per_second": 467.3,
+       "figures_checked": 6,
+       "figures_unmatched": 3,
+       "first_draft_violations": [
+        "Number '365' near \"...ucts and Cloud Services\u201d and \u201cMicrosoft\u202f365 Commercia...\" doesn't trace to any figure in the analysis record.",
+        "Number '365' near \"...s for things like Azure compute, Office\u202f365, Teams, an...\" doesn't trace to any figure in the analysis record."
+       ],
+       "final_violations": [
+        "Number '30' near \"...duct sales, which make up the remaining 30\u202f%. The cl...\" doesn't trace to any figure in the analysis record.",
+        "Number '365' near \"...ure compute, and the suite of Microsoft\u202f365 commercia...\" doesn't trace to any figure in the analysis record.",
+        "Number '365' near \"...enterprises paying for Azure, Microsoft\u202f365, and relat...\" doesn't trace to any figure in the analysis record."
+       ],
+       "first_draft_categories": [
+        "ungrounded number"
+       ],
+       "final_categories": [
+        "ungrounded number"
+       ],
+       "words": 158,
+       "text": "Microsoft makes most of its money from two broad sources: cloud\u2011based services and software subscriptions, which together account for roughly 70\u202f% of FY\u202f2026 revenue, and traditional product sales, which make up the remaining 30\u202f%. The cloud\u2011and\u2011service side includes server products, Azure compute, and the suite of Microsoft\u202f365 commercial offerings, all sold on a recurring subscription or usage\u2011based model, while the product side consists mainly of Windows OEM licenses, Surface devices and Xbox hardware that are sold as one\u2011time purchases. Although product sales represent only about one\u2011fifth of total revenue, they generate a higher gross margin (around 81\u202f%) than the service side (about 65\u202f%), so they contribute a disproportionately large share of gross profit. Customers range from individual consumers buying Office or Xbox subscriptions to large enterprises paying for Azure, Microsoft\u202f365, and related security and analytics tools. Revenue is therefore a mix of recurring subscriptions, usage fees, and occasional one\u2011off hardware sales."
+      },
+      {
+       "section": "moat",
+       "model": "openai/gpt-oss-120b",
+       "passed": false,
+       "attempts": 2,
+       "seconds": 5.55,
+       "tokens_per_second": 482.9,
+       "figures_checked": 13,
+       "figures_unmatched": 1,
+       "first_draft_violations": [
+        "Number '365' near \"...vices (\u2248\u202f39\u202f% of revenue) and Microsoft\u202f365 Commercia...\" doesn't trace to any figure in the analysis record."
+       ],
+       "final_violations": [
+        "Number '365' near \"...ces\u201d (\u2248\u202f39\u202f% of revenue) and \u201cMicrosoft\u202f365 Commercia...\" doesn't trace to any figure in the analysis record."
+       ],
+       "first_draft_categories": [
+        "ungrounded number"
+       ],
+       "final_categories": [
+        "ungrounded number"
+       ],
+       "words": 206,
+       "text": "Microsoft\u2019s operating margin has risen from\u202f41.8\u202f% in FY2023 to\u202f46.8\u202f% in FY2026, while gross margin has slipped modestly from\u202f68.9\u202f% to\u202f67.9\u202f% over the same period, indicating that higher\u2011margin services are offsetting a slight decline in product profitability. The revenue mix shows that \u201cServer Products and Cloud Services\u201d (\u2248\u202f39\u202f% of revenue) and \u201cMicrosoft\u202f365 Commercial Products and Cloud Services\u201d (\u2248\u202f30.7\u202f%) together generate the bulk of earnings, and the gross\u2011profit split reveals that the \u201cService\u202fOther\u201d line, despite representing only\u202f80.5\u202f% of revenue, contributes\u202f76.7\u202f% of gross profit because of its 64.7\u202f% gross margin, underscoring the importance of the cloud\u2011service business to the moat. Stock\u2011based compensation fell from\u202f10.9\u202f% of operating income in FY2023 to\u202f8.0\u202f% in FY2026, so it is taking a smaller share of profit rather than eroding margins. Revenue has grown at a 16.1\u202f% CAGR, but the 15.3\u202f% CAGR excluding the latest year and the lack of concentration in FY2026 suggest the growth is not driven by a single outlier year, supporting a view of durable demand. Together, the high\u2011margin, recurring\u2011revenue cloud services, strong brand, and switching costs from integrated productivity suites point to a durable competitive advantage."
+      },
+      {
+       "section": "flags",
+       "model": "openai/gpt-oss-120b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 5.12,
+       "tokens_per_second": 478.5,
+       "figures_checked": 7,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 145,
+       "text": "The expanding operating margin (41.8\u202f%\u202f\u2192\u202f46.8\u202f% from FY2023 to FY2026) and the growing, positive free\u2011cash\u2011flow stream together reinforce the picture of a business that is both becoming more efficient and generating ample cash, a backdrop that also underpins the comfortable interest\u2011coverage ratio (55.39\u202f\u00d7) and the net\u2011cash position where cash and marketable securities exceed debt by $28.9\u202fB. The modest share of operating profit taken up by stock\u2011based compensation (8.0\u202f% in FY2026) further supports the margin expansion by limiting expense drag. The only tension comes from the red flag of very low insider ownership (0.1\u202f%); while it does not directly undermine the financial metrics, it introduces a governance concern that sits against the otherwise strong financial profile. Given its highest durability (80) and impact (85), the operating\u2011margin expansion is the single flag that matters most in shaping the overall thesis."
+      },
+      {
+       "section": "valuation",
+       "model": "openai/gpt-oss-120b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 3.11,
+       "tokens_per_second": 479.6,
+       "figures_checked": 6,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 183,
+       "text": "The market price of Microsoft today implies that free\u2011cash\u2011flow would need to grow at about\u202f17.9\u202f% per year for the next ten years, assuming a 9\u202f% discount rate, a 3\u202f% terminal growth rate and a ten\u2011year forecast horizon; roughly\u202f70\u202f% of the valuation comes from the terminal value, meaning most of the price is based on assumptions about cash\u2011flow growth after the first decade. At a trailing P/E of\u202f25.3, the stock is well below its own historical median of\u202f35.9\u202fand far under the peer median P/E of\u202f96.3, indicating that relative to its past and to many comparable tech firms the market is pricing Microsoft on the cheaper side. An earnings yield of\u202f4\u202f% and a shareholder yield of\u202f1.4\u202f% show that a modest portion of value is being returned directly to investors through buybacks or dividends. For today\u2019s price to make sense, Microsoft would have to sustain a high double\u2011digit free\u2011cash\u2011flow growth rate for a decade and then keep expanding at a solid pace thereafter; if growth slows markedly, the valuation would appear stretched."
+      },
+      {
+       "section": "verdict",
+       "model": "openai/gpt-oss-120b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 3.09,
+       "tokens_per_second": 478.6,
+       "figures_checked": 10,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 209,
+       "text": "Microsoft\u2019s business shows a solid, expanding moat: operating margins have risen from\u202f41.8\u202f% to\u202f46.8\u202f% while free cash flow remains positive and sizable (\u2248\u202f$60\u202fbn\u202fTTM), the company enjoys a net\u2011cash position of $28.9\u202fbn and an interest\u2011coverage ratio of\u202f55.4\u00d7, and stock\u2011based compensation now consumes only\u202f8\u202f% of operating profit, all of which reinforce the durability of its competitive advantage. The financial picture is further bolstered by a Piotroski score of\u202f5\u202fout of\u202f8\u202fevaluable criteria (with one unevaluable item), a trailing P/E of\u202f25.3 versus a peer median of\u202f96.3, and a reverse\u2011DCF that implies the market is pricing in about\u202f17.9\u202f% growth under a 9\u202f% discount rate and 3\u202f% terminal growth\u2014growth that is broadly consistent with the 16\u202f% historical revenue CAGR. For the current valuation to be reasonable, the firm must sustain its high\u2011margin growth trajectory and continue generating free cash flow at least at the recent level, keeping operating leverage and SBC pressure low; any slowdown in margin expansion or cash generation would make the price appear stretched. The single biggest open question is governance: insider ownership is only\u202f0.1\u202f%, raising concerns about alignment of management with shareholders that the financial metrics alone cannot resolve."
+      }
+     ]
+    },
+    "TSLA": {
+     "seconds": 95.8,
+     "rate_limit_wait_s": 49.0,
+     "rate_limited_calls": 4,
+     "errors": [],
+     "sections": [
+      {
+       "section": "business",
+       "model": "openai/gpt-oss-120b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.78,
+       "tokens_per_second": 473.9,
+       "figures_checked": 4,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 182,
+       "text": "Tesla makes most of its money by selling electric cars directly to consumers, who pay a one\u2011time price for each vehicle and may also add optional software upgrades or financing through Tesla\u2019s own leasing and loan programs. About 69\u202f% of the FY\u202f2025 revenue comes from those automotive sales, while another 13\u202f% is generated from services such as maintenance, repairs, insurance and the network of Supercharger stations, which are largely recurring fees or per\u2011use charges. The Energy Generation and Storage segment, accounting for roughly 13\u202f% of revenue, sells solar panels, roof tiles and battery products (Powerwall, Megapack) and earns higher gross margins (about 30\u202f%) than the automotive side, so it contributes a disproportionately larger share of gross profit relative to its revenue share. A small slice of revenue (around 2\u202f%) comes from selling regulatory credits to other automakers, which are one\u2011off credits that boost profit without a corresponding cost of goods. Overall, Tesla\u2019s revenue mix is dominated by vehicle sales, but its higher\u2011margin energy products and recurring service fees are key drivers of the company\u2019s overall profitability."
+      },
+      {
+       "section": "moat",
+       "model": "openai/gpt-oss-120b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 5.07,
+       "tokens_per_second": 477.2,
+       "figures_checked": 12,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 193,
+       "text": "Tesla\u2019s revenue growth looks modest over the longer term, with a 5.2\u202f% CAGR but a 9.5\u202f% CAGR when the most recent year is excluded, indicating that the multi\u2011year trend is not being driven by a single strong year. Gross margin has slipped from 25.6\u202f% in FY2022 to around 18\u202f% in FY2025, while operating margin fell from 17.0\u202f% to 5.1\u202f% over the same period, showing that profitability is eroding despite the company\u2019s scale. The bulk of gross profit still comes from automotive revenues (about 72\u202f% of gross profit with a 17.8\u202f% margin), yet that line now carries a lower margin than the higher\u2011margin energy generation and storage segment, which contributes roughly 22\u202f% of gross profit at a 29.8\u202f% margin. Stock\u2011based compensation has risen sharply, climbing from 11.3\u202f% of operating income in FY2022 to 58.3\u202f% in FY2025, meaning a growing share of operating profit is being consumed by equity awards. Together, the weakening margins, modest long\u2011run growth, and rising equity costs suggest that any competitive advantage from scale or brand is being offset by cost pressures and is not yet a durable moat."
+      },
+      {
+       "section": "flags",
+       "model": "openai/gpt-oss-120b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 80.03,
+       "tokens_per_second": 479.5,
+       "figures_checked": 8,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 134,
+       "text": "The sharp contraction in operating margin (75\u202fdurability, 85\u202fimpact) dominates the picture, and it is reinforced by the accelerating rise in stock\u2011based compensation as a share of operating income (55\u202fdurability, 60\u202fimpact), which directly erodes the already\u2011shrinking profit margin. The green flags\u2014strong net cash over debt, comfortable interest coverage, solid current ratio, meaningful insider ownership, and a robust Piotroski quality score\u2014provide a cushion of liquidity and governance, but their durability (50\u201165) and impact (35\u201160) are modest compared with the margin\u2011related reds, creating a tension between underlying profitability weakness and short\u2011term financial health. The stock split note is a low\u2011durability, low\u2011impact red that mainly adds a data\u2011adjustment concern rather than substantive risk. Taken together, the margin contraction flag, amplified by the accelerating SBC trend, is the single most consequential factor for the thesis."
+      },
+      {
+       "section": "valuation",
+       "model": "openai/gpt-oss-120b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 2.13,
+       "tokens_per_second": 483.3,
+       "figures_checked": 7,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 200,
+       "text": "The market is pricing Tesla as if its free\u2011cash\u2011flow will grow about\u202f37.2\u202f% per year for the next ten years, using a 9\u202f% discount rate and a 3\u202f% terminal growth assumption, and then rely heavily on the value that accrues after that period \u2013 roughly\u202f80\u202f% of the valuation comes from the terminal value. That implied growth rate is far above Tesla\u2019s historical price\u2011to\u2011earnings range (the current trailing PE of\u202f380 is well above the historic median of\u202f127.8 and near the historic maximum of\u202f416.4), so the price is betting on something beyond the core business as currently measured. The valuation is also very sensitive to the assumptions: changing the discount rate between\u202f8\u202f% and\u202f10\u202f% or the terminal growth between\u202f2\u202f% and\u202f3\u202f% shifts the implied growth needed from roughly\u202f33.8\u202f% up to\u202f41.9\u202f%. Peer comparison was omitted because there were not enough comparable companies with usable P/E ratios. In short, today\u2019s price makes sense only if Tesla can sustain extraordinary cash\u2011flow growth for a decade and then continue to generate strong returns far into the future, which is far more optimistic than its past earnings multiples suggest."
+      },
+      {
+       "section": "verdict",
+       "model": "openai/gpt-oss-120b",
+       "passed": true,
+       "attempts": 2,
+       "seconds": 6.78,
+       "tokens_per_second": 476.4,
+       "figures_checked": 17,
+       "figures_unmatched": 0,
+       "first_draft_violations": [
+        "Narration labels 0.9% a CAGR, but the computed CAGRs are [5.2, 9.5] \u2014 it may be a single year's growth rate."
+       ],
+       "final_violations": [],
+       "first_draft_categories": [
+        "mislabeled CAGR"
+       ],
+       "final_categories": [],
+       "words": 277,
+       "text": "Tesla\u2019s long\u2011run revenue growth is modest, with a 5.2\u202f% CAGR over the full FY2022\u2011FY2025 period and a 9.5\u202f% CAGR when the most recent year is excluded, indicating that the recent 0.9\u202f% FY2024 increase and the \u20132.9\u202f% FY2025 decline are not offset by a single strong year; at the same time gross margin has slipped from 25.6\u202f% to roughly 18\u202f% and operating margin has fallen sharply from 17.0\u202f% to 5.1\u202f%, a red\u2011flag that dominates the profitability picture and is amplified by stock\u2011based compensation rising from 11.3\u202f% to 58.3\u202f% of operating income. The balance sheet is strong, with net cash of $29.3\u202fbn, a current ratio of 2.16, and interest coverage of 16.62\u00d7, and governance is supported by 17.8\u202f% insider ownership and a Piotroski score of 6 out of 8 evaluable criteria (one criterion could not be evaluated). However, the market is pricing the stock for aggressive growth, as reflected by a trailing P/E of 380\u00d7, a forward P/E of 160.2\u00d7, and a reverse\u2011DCF implied growth rate of 37.2\u202f% per year (based on a 9\u202f% discount rate and 3\u202f% terminal growth), far above the historical revenue CAGR and the current profitability trends. For the current valuation to be justified, the company would need to either sustain a much higher growth trajectory than the multi\u2011year record or dramatically improve margins\u2014particularly by curbing the accelerating equity\u2011compensation drag\u2014so that cash\u2011flow generation can match the implied growth assumptions. The single biggest open question is whether Tesla can reverse the margin erosion and rein in stock\u2011based compensation fast enough to deliver the high growth rates that the price currently embeds."
+      }
+     ]
+    }
+   },
+   "placement": {
+    "openai/gpt-oss-120b": {
+     "gpu_pct": "cloud",
+     "loaded_gb": "cloud"
+    }
+   },
+   "request_options": {
+    "reasoning_effort": "low",
+    "include_reasoning": false
+   }
+  },
+  "qwen/qwen3.8-27b": {
+   "base": "qwen/qwen3.8-27b",
+   "interpretive": "qwen/qwen3.8-27b",
+   "tickers": {
+    "AAPL": {
+     "seconds": 7.8,
+     "rate_limit_wait_s": 16.5,
+     "rate_limited_calls": 1,
+     "errors": [],
+     "sections": [
+      {
+       "section": "business",
+       "model": "qwen/qwen3.8-27b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.21,
+       "tokens_per_second": 483.3,
+       "figures_checked": 7,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 129,
+       "text": "Apple is often labeled as a consumer electronics company, but its business model has evolved into a hybrid of hardware sales and high-margin recurring services. In FY2026, the iPhone remained the primary revenue driver, accounting for 53.1% of total sales, while the Services segment contributed 25.8%, with the remaining revenue split among Mac, Wearables, and iPad. Although Products generated 74.2% of total revenue, they only accounted for 59.8% of gross profit due to a 39.3% gross margin, whereas Services, despite being a smaller revenue line, contributed 40.2% of gross profit thanks to a significantly higher 76.2% margin. This structure means that while customers pay a one-time price for devices, Apple increasingly earns recurring revenue through subscriptions and digital content, which is the key factor supporting the company's overall profitability."
+      },
+      {
+       "section": "moat",
+       "model": "qwen/qwen3.8-27b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.51,
+       "tokens_per_second": 523.6,
+       "figures_checked": 13,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 209,
+       "text": "Apple\u2019s financial profile indicates a durable competitive advantage, primarily driven by high switching costs and brand strength rather than pure economies of scale, as evidenced by gross margins expanding from 44.1% in FY2023 to 48.8% in FY2026 and operating margins rising from 29.8% to 33.0% over the same period. The moat is increasingly underpinned by the Services segment, which, despite representing only 25.8% of revenue, contributes 40.2% of gross profit due to its 76.2% gross margin, whereas the Products segment generates 59.8% of gross profit on a 39.3% margin. It is important to note that the headline revenue CAGR of 7.7% is misleadingly high because growth is concentrated in the latest year, with the CAGR excluding the latest year being only 4.2%, suggesting that the multi-year growth rate is being pulled up by a single strong year rather than reflecting a steady durable trend. Stock-based compensation remains a stable cost factor, taking a slightly lower share of operating income in FY2026 (8.7%) compared to FY2023 (9.5%), which supports the quality of the reported operating margin expansion. While the business summary describes a broad ecosystem of hardware and services, the financial data confirms that the high-margin Services business is the key driver of the company's improving profitability and moat strength."
+      },
+      {
+       "section": "flags",
+       "model": "qwen/qwen3.8-27b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.23,
+       "tokens_per_second": 499.7,
+       "figures_checked": 2,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 129,
+       "text": "The most significant flag is the expansion of operating margin, which combines high durability (80) with high impact (85), indicating a persistent structural improvement in profitability. This margin expansion reinforces the strong free cash flow generation, as higher operating efficiency directly supports the positive and growing FCF series, while the low share of stock-based compensation ensures that these earnings gains are not significantly diluted by non-cash expenses. In tension with this strong operational profile is the red flag regarding revenue growth, which is driven by a single strong year rather than a steady multi-year trend, suggesting that the current growth rate may not be sustainable. However, the net cash position and strong Piotroski quality score provide a financial buffer that mitigates the risk associated with the uneven revenue trajectory."
+      },
+      {
+       "section": "valuation",
+       "model": "qwen/qwen3.8-27b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.24,
+       "tokens_per_second": 524.6,
+       "figures_checked": 8,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 137,
+       "text": "At a 9% discount rate and 3% terminal growth, today\u2019s price implies Apple\u2019s free cash flow must grow at an annual rate of 12.7% over the next decade to justify the current valuation. This expectation is heavily weighted toward the long term, as 66.5% of the company\u2019s value is derived from cash flows occurring after that ten-year forecast period. The implied growth rate is sensitive to assumptions, ranging from 10.1% to 16.4% depending on variations in discount and terminal growth rates. Apple\u2019s current trailing P/E of 38.1 is near the high end of its recent historical range, which spans from 27.9 to 38.3, indicating the market is pricing in strong future performance rather than current earnings alone. While peer comparisons are omitted due to insufficient data, shareholders do receive a direct 2.1% yield from dividends and buybacks."
+      },
+      {
+       "section": "verdict",
+       "model": "qwen/qwen3.8-27b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 2.59,
+       "tokens_per_second": 527.5,
+       "figures_checked": 13,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 237,
+       "text": "Apple exhibits a durable competitive advantage driven by high switching costs and brand strength, evidenced by gross margins expanding from 44.1% to 48.8% and operating margins rising from 29.8% to 33.0% between FY2023 and FY2026, with the high-margin Services segment contributing 40.2% of gross profit despite representing only 25.8% of revenue. This structural profitability improvement is supported by strong financial quality, indicated by a Piotroski score of 8 out of 8 evaluable criteria (with one criterion not evaluable) and a net cash position of $56.8 billion, though the Altmann Z-score is not computed because the formula\u2019s market-cap term would reflect valuation rather than bankruptcy risk. However, the current valuation, with a trailing P/E of 38.1 and a PEG ratio of 2.8, is priced for growth that the historical data does not fully support, as the 7.7% revenue CAGR is misleadingly high due to growth concentration in the latest year, leaving the prior CAGR at just 4.2%. For the current price to be reasonable, the company must sustainably deliver the 12.7% implied growth rate derived from the reverse DCF (assuming a 9.0% discount rate and 3.0% terminal growth), a level significantly higher than the multi-year trend excluding the most recent period. The single biggest open question is whether the recent acceleration in revenue growth represents a new durable trend or a temporary spike, as the financial data alone cannot confirm the sustainability of this 15.1% latest-year growth rate."
+      }
+     ]
+    },
+    "JPM": {
+     "seconds": 11.5,
+     "rate_limit_wait_s": 50.0,
+     "rate_limited_calls": 6,
+     "errors": [],
+     "sections": [
+      {
+       "section": "business",
+       "model": "qwen/qwen3.8-27b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.77,
+       "tokens_per_second": 489.0,
+       "figures_checked": 0,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 104,
+       "text": "JPMorgan Chase serves a diverse customer base ranging from everyday consumers and small businesses to large corporations, governments, and high-net-worth individuals. These customers pay for a wide array of financial services, including checking and savings accounts, credit cards, mortgages, investment banking, and wealth management solutions. The revenue structure is primarily recurring, driven by interest earned on loans, fees for transaction processing and advisory services, and ongoing management fees, rather than one-time product sales. Because specific segment revenue data is unavailable, it is not possible to determine which business lines contribute the most to total revenue or how gross profit margins vary across different services."
+      },
+      {
+       "section": "moat",
+       "model": "qwen/qwen3.8-27b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 2.01,
+       "tokens_per_second": 498.7,
+       "figures_checked": 2,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 175,
+       "text": "The assessment of JPMorgan Chase\u2019s moat is incomplete because the provided data marks segment revenue mix as unavailable, preventing a specific analysis of which business lines drive the margin story. Additionally, gross margin, operating margin, and stock-based compensation percentages are all null for every listed fiscal year, meaning the financial facts provided do not support any claims regarding margin trends or the specific financial impact of scale advantages. While the revenue CAGR of 12.5% and the ex-latest-year CAGR of 15.2% indicate strong historical growth, the absence of margin data means we cannot verify if this growth translates into durable profitability or if it is being eroded by costs. The business summary describes a diversified financial holding company with a long history, which suggests brand strength and regulatory barriers to entry, but these are qualitative claims that cannot be validated by the missing quantitative metrics. Therefore, while the nature of the banking business implies high switching costs and economies of scale, the specific numbers required to confirm these advantages are not present in the provided facts."
+      },
+      {
+       "section": "flags",
+       "model": "qwen/qwen3.8-27b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 2.1,
+       "tokens_per_second": 490.1,
+       "figures_checked": 4,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 143,
+       "text": "The net cash position, which exceeds total debt by $113.5B in FY2025, stands in direct tension with the weak Piotroski quality score, as the strong liquidity buffer mitigates the leverage risks that might otherwise be inferred from the low quality metrics. While the very low insider ownership of 0.4% is a persistent structural characteristic, it does not appear to be the direct cause of the weak quality score, nor does it interact significantly with the cash position. The Piotroski quality score is the most critical flag because it combines the highest durability (65) with the highest impact (60), suggesting that the underlying operational weaknesses are both likely to persist and significant enough to materially affect the investment thesis. The net cash position, while highly durable, has a lower impact score, indicating it serves more as a stabilizer than a primary driver of value."
+      },
+      {
+       "section": "valuation",
+       "model": "qwen/qwen3.8-27b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 3.56,
+       "tokens_per_second": 473.0,
+       "figures_checked": 7,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 143,
+       "text": "JPMorgan Chase trades at a trailing P/E of 13.0, which is slightly above the peer median of 11.1 but within its own historical range of 10.5 to 16.1, suggesting the market views it as fairly valued relative to both competitors and its recent past. The forward P/E of 12.1 and a PEG ratio of 1.3 indicate that the current price assumes modest future earnings growth that is roughly in line with the stock's valuation multiple. With a shareholder yield of 6.2%, investors also receive a significant return through dividends and buybacks, which supports the valuation even if growth remains moderate. Since no reverse DCF implied growth rate is provided, we cannot specify the exact annual free-cash-flow growth rate the market is pricing in, but the \"In line\" zone label suggests the current price does not demand exceptional outperformance compared to its historical norms."
+      },
+      {
+       "section": "verdict",
+       "model": "qwen/qwen3.8-27b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 2.04,
+       "tokens_per_second": 509.6,
+       "figures_checked": 7,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 178,
+       "text": "JPMorgan Chase presents a valuation that is in line with its peer median P/E of 11.1, trading at a trailing multiple of 13.0 which is modestly above the historical median of 11.6 but well below the FY2025 peak of 16.1. The investment case is complicated by a moat assessment that remains unproven due to missing segment and margin data, meaning the strong 12.5% revenue CAGR cannot be definitively linked to durable profitability advantages. This uncertainty is compounded by a weak Piotroski score of 2 out of 6 evaluable criteria, with three criteria not evaluable, signaling operational quality concerns that are partially mitigated by a substantial net cash position of $113.5 billion. For the current price to be reasonable, the market must accept that the bank\u2019s scale and brand strength provide sufficient competitive protection to offset the lack of verified margin expansion and the low insider ownership of 0.4%. The single biggest open question is whether the underlying operational efficiency supports the premium valuation relative to peers, a determination that is impossible to make with the available financial facts."
+      }
+     ]
+    },
+    "MSFT": {
+     "seconds": 15.5,
+     "rate_limit_wait_s": 116.0,
+     "rate_limited_calls": 8,
+     "errors": [],
+     "sections": [
+      {
+       "section": "business",
+       "model": "qwen/qwen3.8-27b",
+       "passed": false,
+       "attempts": 2,
+       "seconds": 4.01,
+       "tokens_per_second": 515.6,
+       "figures_checked": 11,
+       "figures_unmatched": 1,
+       "first_draft_violations": [
+        "Number '365' near \"...or 39.0% of total revenue and Microsoft 365 Commercia...\" doesn't trace to any figure in the analysis record."
+       ],
+       "final_violations": [
+        "Number '365' near \"...or 39.0% of total revenue and Microsoft 365 Commercia...\" doesn't trace to any figure in the analysis record."
+       ],
+       "first_draft_categories": [
+        "ungrounded number"
+       ],
+       "final_categories": [
+        "ungrounded number"
+       ],
+       "words": 140,
+       "text": "Microsoft generates the majority of its revenue from recurring cloud and subscription services, with Server Products and Cloud Services accounting for 39.0% of total revenue and Microsoft 365 Commercial Products and Cloud Services contributing 30.7%. The remaining revenue is distributed across smaller segments, including XBOX at 6.6%, LinkedIn at 6.0%, Windows and Devices at 5.1%, and Search Advertising at 4.6%. While the company is categorized in the Software - Infrastructure industry, its business model extends beyond infrastructure to include consumer devices, gaming, and professional networking. The gross profit structure reveals that Service Other, which represents 80.5% of revenue, has a 64.7% gross margin, whereas the Products segment, representing 19.5% of revenue, commands a significantly higher 81.3% gross margin. This disparity means that the smaller Products line contributes 23.3% of gross profit despite having a much smaller share of total revenue."
+      },
+      {
+       "section": "moat",
+       "model": "qwen/qwen3.8-27b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 2.51,
+       "tokens_per_second": 526.4,
+       "figures_checked": 9,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 159,
+       "text": "Microsoft\u2019s revenue durability is supported by a 16.1% revenue CAGR, with the 15.3% CAGR excluding the latest year confirming that this growth is a steady multi-year trend rather than being pulled up by a single strong year. The business exhibits strong scale advantages and high switching costs, evidenced by an operating margin that expanded from 41.8% in FY2023 to 46.8% in FY2026, while gross margin remained stable, declining only slightly from 68.9% to 67.9% over the same period. The moat is heavily driven by the service-oriented portion of the business, which accounts for 80.5% of revenue and 76.7% of gross profit, indicating that the company\u2019s profitability relies on recurring cloud and subscription models that are difficult for new competitors to replicate quickly. Stock-based compensation is not eroding these gains, as its share of operating income decreased from 10.9% in FY2023 to 8.0% in FY2026, suggesting that the reported operating margin improvements reflect genuine operational efficiency rather than accounting adjustments."
+      },
+      {
+       "section": "flags",
+       "model": "qwen/qwen3.8-27b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.79,
+       "tokens_per_second": 524.4,
+       "figures_checked": 0,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 156,
+       "text": "The most significant factor is the expansion of operating margin, which carries the highest combined durability and impact scores, indicating a strong and persistent improvement in profitability. This margin growth reinforces the positive free cash flow trend, as higher operating efficiency typically supports robust cash generation, although the FCF series shows a slight deceleration in growth rates from FY2024 to FY2026. The low share of stock-based compensation relative to operating profit further validates the quality of these earnings, ensuring that the reported margin expansion is not heavily diluted by equity expenses. While the net cash position and comfortable interest coverage provide a solid financial safety net, they are less critical to the core thesis than the operational performance. The very low insider ownership is a minor red flag that stands in mild tension with the otherwise strong fundamental picture, but its lower impact score suggests it is a secondary concern compared to the drivers of profitability."
+      },
+      {
+       "section": "valuation",
+       "model": "qwen/qwen3.8-27b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 2.63,
+       "tokens_per_second": 498.5,
+       "figures_checked": 8,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 153,
+       "text": "At a 9% discount rate and 3% terminal growth, today\u2019s price implies Microsoft\u2019s free cash flow must grow at an annual rate of 17.9% over the next ten years to justify the current valuation. This required growth rate is sensitive to assumptions, spanning a range from 15.1% to 21.7% depending on whether the discount rate is 8% or 10% and terminal growth is 2% or 3%. Notably, 70.4% of the valuation relies on cash flows generated after this ten-year period, meaning the price depends heavily on the company\u2019s long-term sustainability rather than just the next decade. Historically, Microsoft has traded at a median P/E of 35.9, so the current trailing P/E of 25.3 is significantly lower than its own recent history, though it remains below the peer median P/E of 96.3. Additionally, shareholders receive a direct return of 1.4% through dividends and buybacks, which supplements the capital appreciation implied by the growth assumptions."
+      },
+      {
+       "section": "verdict",
+       "model": "qwen/qwen3.8-27b",
+       "passed": true,
+       "attempts": 2,
+       "seconds": 4.53,
+       "tokens_per_second": 483.9,
+       "figures_checked": 11,
+       "figures_unmatched": 0,
+       "first_draft_violations": [
+        "Narration says \"growth, which fell from $74.1B in FY2024 to $67.0\" \u2014 the direction word contradicts the numbers (74.1 to 67.0)."
+       ],
+       "final_violations": [],
+       "first_draft_categories": [
+        "direction contradicts numbers"
+       ],
+       "final_categories": [],
+       "words": 193,
+       "text": "Microsoft\u2019s business quality is supported by a 16.1% revenue CAGR and operating margin expansion from 41.8% to 46.8%, with free cash flow remaining positive despite a decline from $74.1B in FY2024 to $67.0B in FY2026. The Piotroski score of 5 out of 8 evaluable criteria, with one criterion not evaluable, indicates solid but not perfect financial health, while the Altmann Z-score is not computed because the formula\u2019s market-cap term would reflect valuation rather than bankruptcy risk. Valuation metrics show a trailing P/E of 25.3 and a forward P/E of 20.0, which are below the peer median P/E of 96.3, suggesting the stock is priced below its peers. For the current price to be reasonable, the market must believe that the implied growth rate of 17.9% (based on a 9.0% discount rate and 3.0% terminal growth) is sustainable, as the DCF sensitivity analysis shows implied growth ranging from 15.1% to 21.7% depending on assumptions. The single biggest open question is whether the slight deceleration in free cash flow growth and the minor red flag of very low insider ownership will persist, as these factors could impact long-term shareholder value despite the strong operational moat."
+      }
+     ]
+    },
+    "TSLA": {
+     "seconds": 16.0,
+     "rate_limit_wait_s": 112.0,
+     "rate_limited_calls": 6,
+     "errors": [],
+     "sections": [
+      {
+       "section": "business",
+       "model": "qwen/qwen3.8-27b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.99,
+       "tokens_per_second": 472.9,
+       "figures_checked": 9,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 146,
+       "text": "Tesla is often labeled as an auto manufacturer, but its business is actually a mix of selling electric vehicles, energy storage systems, and various services. In FY2025, the majority of revenue came from Automotive Sales at 69.4%, followed by Services and Other at 13.2% and Energy Generation and Storage Sales at 12.9%. While automotive revenues account for 73.3% of total revenue, they contribute 72.3% of gross profit with a 17.8% margin, whereas the smaller Energy Generation and Storage segment, which is only 13.5% of revenue, generates 22.2% of gross profit due to its significantly higher 29.8% margin. Customers pay primarily for one-time vehicle and battery purchases, though the company also earns recurring income from leasing, insurance, and maintenance services. This structure means that while car sales drive the bulk of the top line, the energy division plays a disproportionately large role in the company's overall profitability."
+      },
+      {
+       "section": "moat",
+       "model": "qwen/qwen3.8-27b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 2.23,
+       "tokens_per_second": 504.6,
+       "figures_checked": 13,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 207,
+       "text": "Tesla\u2019s revenue durability is questionable, as the 5.2% revenue CAGR is significantly lower than the 9.5% CAGR excluding the latest year, indicating that the multi-year growth rate is being pulled up by a strong prior period rather than reflecting a steady durable trend, especially with FY2025 showing negative growth of -2.9%. The margin trends suggest a weakening competitive position, with gross margin declining from 25.6% in FY2022 to 18.0% in FY2025, while operating margin simultaneously fell from 17.0% to 5.1%, demonstrating that the company is losing pricing power or facing rising costs. The moat story relies heavily on the Energy Generation and Storage segment, which contributes 22.2% of gross profit despite only 13.5% of revenue, yet this high-margin line cannot offset the erosion in the dominant Automotive segment, which accounts for 72.3% of gross profit at a lower 17.8% margin. Furthermore, stock-based compensation is taking a growing share of operating profit, rising from 11.3% in FY2022 to 58.3% in FY2025, which suggests that reported operating profitability is increasingly dependent on equity dilution rather than cash-generative scale advantages. These financial signals indicate that Tesla\u2019s brand strength and scale advantages are currently insufficient to prevent margin compression and slowing growth, making its competitive advantage appear fragile rather than durable."
+      },
+      {
+       "section": "flags",
+       "model": "qwen/qwen3.8-27b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.99,
+       "tokens_per_second": 493.8,
+       "figures_checked": 6,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 143,
+       "text": "The most critical flag is the contraction in operating margin, which carries the highest combined durability and impact scores, indicating a persistent and significant threat to the investment thesis. This margin erosion is directly reinforced by the accelerating trend of stock-based compensation, which rose from 11.3% to 58.3% of operating income over the period, suggesting that the dilution of earnings is a primary driver of the declining profitability metrics. While these red flags are severe, they exist in tension with strong balance sheet health, evidenced by a net cash position of $29.3B, a current ratio of 2.16, and 16.62x interest coverage, which provide a substantial liquidity cushion against operational headwinds. The high insider ownership of 17.8% and a strong Piotroski quality score further support the company's structural stability, though they do not offset the immediate pressure on margins caused by rising compensation costs."
+      },
+      {
+       "section": "valuation",
+       "model": "qwen/qwen3.8-27b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 4.5,
+       "tokens_per_second": 526.7,
+       "figures_checked": 6,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 143,
+       "text": "At a 9% discount rate and 3% terminal growth, today\u2019s price implies Tesla\u2019s free cash flow must grow at an annual rate of 37.2% for the next decade, a figure that remains high across a sensitivity range of 33.8% to 41.9% depending on slight variations in those assumptions. This valuation is heavily dependent on the long term, as 79.7% of the company\u2019s value is derived from cash flows occurring after this ten-year forecast period. The market is effectively pricing in growth that likely extends beyond the core automotive business, suggesting investors are valuing significant optionality or platform bets that a standard single-business model cannot fully capture. With a trailing P/E of 380.0, the stock is trading near the upper end of its historical range, which peaked at 416.4 in FY2025, while peer comparisons are omitted due to insufficient data for a meaningful median."
+      },
+      {
+       "section": "verdict",
+       "model": "qwen/qwen3.8-27b",
+       "passed": true,
+       "attempts": 2,
+       "seconds": 5.27,
+       "tokens_per_second": 527.0,
+       "figures_checked": 9,
+       "figures_unmatched": 0,
+       "first_draft_violations": [
+        "Narration says \"growth in FY2025, and a sharp contraction in operating margins from 17.0% to 5.1%\" \u2014 the direction word contradicts the numbers (17.0 to 5.1)."
+       ],
+       "final_violations": [],
+       "first_draft_categories": [
+        "direction contradicts numbers"
+       ],
+       "final_categories": [],
+       "words": 191,
+       "text": "Tesla\u2019s business quality presents a significant tension between a fragile competitive moat and a robust balance sheet, as the company has seen revenue growth decelerate to -2.9% in FY2025 and operating margins compress sharply from 17.0% in FY2022 to 5.1% in FY2025. This margin erosion is exacerbated by stock-based compensation, which now consumes 58.3% of operating income, suggesting that reported profitability is increasingly dependent on equity dilution rather than cash-generative scale advantages. While the balance sheet remains strong with a net cash position of $29.3 billion and a current ratio of 2.16, the Piotroski score of 6 out of 8 evaluable criteria (with one criterion not evaluable) indicates that fundamental quality is mixed rather than uniformly strong. The current valuation, with a trailing P/E of 380.0 and a reverse DCF implying a required growth rate of 37.2% annually over ten years, prices in substantial future expansion that the current financial trends do not yet support. For this price to be reasonable, Tesla would need to reverse its margin contraction and accelerate growth beyond the 5.2% historical CAGR, a scenario that remains uncertain given the slowing revenue trajectory and rising compensation costs."
+      }
+     ]
+    }
+   },
+   "placement": {
+    "qwen/qwen3.8-27b": {
+     "gpu_pct": "cloud",
+     "loaded_gb": "cloud"
+    }
+   },
+   "request_options": {
+    "reasoning_effort": "none",
+    "reasoning_format": "hidden"
+   }
+  },
+  "allam-2-7b": {
+   "base": "allam-2-7b",
+   "interpretive": "allam-2-7b",
+   "tickers": {
+    "AAPL": {
+     "seconds": 17.0,
+     "rate_limit_wait_s": 104.5,
+     "rate_limited_calls": 7,
+     "errors": [
+      "HTTP 400: {\"error\":{\"message\":\"Please reduce the length of the messages or completion.\",\"type\":\"invalid_request_error\",\"param\":\"messages\",\"code\":\"context_length_exceeded\"}}\n",
+      "HTTP 400: {\"error\":{\"message\":\"Please reduce the length of the messages or completion.\",\"type\":\"invalid_request_error\",\"param\":\"messages\",\"code\":\"context_length_exceeded\"}}\n"
+     ],
+     "sections": [
+      {
+       "section": "business",
+       "model": "allam-2-7b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.95,
+       "tokens_per_second": 1397.3,
+       "figures_checked": 0,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 254,
+       "text": "Apple Inc. is a multinational technology company that primarily focuses on designing, manufacturing, and selling electronic devices and software to consumers. The company's customer base includes individuals and businesses around the world. The revenue generated by Apple primarily comes from selling its own products, such as the iPhone, iPad, Mac computers, and Apple Watch. In addition to selling its own products, the company also generates revenue from its services segment, which includes Apple Music, Apple Pay, iCloud, and other subscription-based services.\n\nApple's revenue is primarily derived from one-time sales of its products, which are purchased by customers and used for personal and professional purposes. The company's gross profit margin comes from the difference between the price at which it sells its products and the cost of manufacturing and sourcing those products. Apple's services segment contributes to its overall revenue, but the majority of its revenue still comes from the sale of its own products. \n\nTo understand Apple's profitability, it is essential to focus on its services revenue, which includes Apple Music, Apple Pay, iCloud, and other subscription-based services. These services generate a significant portion of the company's gross profit margin. \n\nIn summary, Apple generates revenue from selling its own products, such as iPhones, iPads, Mac computers, and Apple Watches. The majority of its revenue comes from the sale of these products. However, Apple's services segment, which includes Apple Music, Apple Pay, and other subscription-based services, contributes to the company's overall revenue. This segment is responsible for a significant portion of Apple's gross profit margin."
+      },
+      {
+       "section": "moat",
+       "model": "allam-2-7b",
+       "passed": false,
+       "attempts": 2,
+       "seconds": 5.65,
+       "tokens_per_second": 1401.0,
+       "figures_checked": 64,
+       "figures_unmatched": 32,
+       "first_draft_violations": [
+        "Narration labels 15.2% a CAGR, but the computed CAGRs are [4.2, 7.7] \u2014 it may be a single year's growth rate.",
+        "Narration labels 1.2% a CAGR, but the computed CAGRs are [4.2, 7.7] \u2014 it may be a single year's growth rate.",
+        "Narration labels 10.8% a CAGR, but the computed CAGRs are [4.2, 7.7] \u2014 it may be a single year's growth rate.",
+        "Narration labels 20.2% a CAGR, but the computed CAGRs are [4.2, 7.7] \u2014 it may be a single year's growth rate.",
+        "Narration labels 14.9% a CAGR, but the computed CAGRs are [4.2, 7.7] \u2014 it may be a single year's growth rate.",
+        "Narration labels 1.2% a CAGR, but the computed CAGRs are [4.2, 7.7] \u2014 it may be a single year's growth rate.",
+        "Narration labels 10.8% a CAGR, but the computed CAGRs are [4.2, 7.7] \u2014 it may be a single year's growth rate.",
+        "Narration labels 20.2% a CAGR, but the computed CAGRs are [4.2, 7.7] \u2014 it may be a single year's growth rate.",
+        "Narration labels 14.9% a CAGR, but the computed CAGRs are [4.2, 7.7] \u2014 it may be a single year's growth rate.",
+        "Narration labels 1.2% a CAGR, but the computed CAGRs are [4.2, 7.7] \u2014 it may be a single year's growth rate.",
+        "Narration labels 10.8% a CAGR, but the computed CAGRs are [4.2, 7.7] \u2014 it may be a single year's growth rate.",
+        "Narration labels 20.2% a CAGR, but the computed CAGRs are [4.2, 7.7] \u2014 it may be a single year's growth rate.",
+        "Narration labels 14.9% a CAGR, but the computed CAGRs are [4.2, 7.7] \u2014 it may be a single year's growth rate.",
+        "Number '1.2' near \"...been consistently high, with a CAGR of 1.2%. This in...\" doesn't trace to any figure in the analysis record.",
+        "Number '10.8' near \"...been consistently high, with a CAGR of 10.8%. This su...\" doesn't trace to any figure in the analysis record.",
+        "Number '20.2' near \"...been consistently high, with a CAGR of 20.2%. This in...\" doesn't trace to any figure in the analysis record.",
+        "Number '14.9' near \"...been consistently high, with a CAGR of 14.9%. This su...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...been consistently high, with a CAGR of 1.2%. This in...\" doesn't trace to any figure in the analysis record.",
+        "Number '10.8' near \"...been consistently high, with a CAGR of 10.8%. This su...\" doesn't trace to any figure in the analysis record.",
+        "Number '20.2' near \"...been consistently high, with a CAGR of 20.2%. This in...\" doesn't trace to any figure in the analysis record.",
+        "Number '14.9' near \"...been consistently high, with a CAGR of 14.9%. This su...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...been consistently high, with a CAGR of 1.2%. This in...\" doesn't trace to any figure in the analysis record.",
+        "Number '10.8' near \"...been consistently high, with a CAGR of 10.8%. This su...\" doesn't trace to any figure in the analysis record.",
+        "Number '20.2' near \"...been consistently high, with a CAGR of 20.2%. This in...\" doesn't trace to any figure in the analysis record.",
+        "Number '14.9' near \"...been consistently high, with a CAGR of 14.9%. This su...\" doesn't trace to any figure in the analysis record."
+       ],
+       "final_violations": [
+        "Number '1.2' near \"...ently high revenue growth rates, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...has a high revenue growth rate, with a 1.2% CAGR and...\" doesn't trace to any figure in the analysis record."
+       ],
+       "first_draft_categories": [
+        "mislabeled CAGR",
+        "ungrounded number"
+       ],
+       "final_categories": [
+        "ungrounded number"
+       ],
+       "words": 491,
+       "text": "Based on the given facts, Apple Inc. has a durable competitive advantage. The company has consistently high revenue growth rates, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7% CAGR. The company has a high revenue growth rate, with a 1.2% CAGR and 7.7"
+      },
+      {
+       "section": "flags",
+       "model": "allam-2-7b",
+       "passed": false,
+       "attempts": 2,
+       "seconds": 4.19,
+       "tokens_per_second": 1392.9,
+       "figures_checked": 5,
+       "figures_unmatched": 3,
+       "first_draft_violations": [
+        "Number '50' near \"...ting margin, with a durability score of 50.\n\nThe most...\" doesn't trace to any figure in the analysis record.",
+        "Number '50' near \"...ofitability, with a durability score of 50 and an im...\" doesn't trace to any figure in the analysis record."
+       ],
+       "final_violations": [
+        "Number '23.9' near \"...expansion trend, with an increase from 23.9% to 25.4%...\" doesn't trace to any figure in the analysis record.",
+        "Number '25.4' near \"...n trend, with an increase from 23.9% to 25.4% over the...\" doesn't trace to any figure in the analysis record.",
+        "Number '24.9' near \"...ase in operating expenses, rising from $24.9 billion t...\" doesn't trace to any figure in the analysis record."
+       ],
+       "first_draft_categories": [
+        "ungrounded number"
+       ],
+       "final_categories": [
+        "ungrounded number"
+       ],
+       "words": 406,
+       "text": "The flags provided highlight various aspects of Apple Inc.'s financial health and growth potential. Let's analyze the flags to understand their relationship:\n\n1. The revenue growth flag indicates a strong revenue growth trend, with a 15.1% CAGR (compound annual growth rate) over the last four years (TTM). This flag suggests that Apple's revenue is consistently increasing, which is a positive sign for the company's growth potential.\n2. The operating margin flag shows a margin expansion trend, with an increase from 23.9% to 25.4% over the last four years (TTM). This flag indicates that Apple's operating margin is improving, which is another positive sign for the company's financial health.\n3. The operating expenses flag highlights a moderate increase in operating expenses, rising from $24.9 billion to $29.8 billion over the last four years (TTM). This flag suggests that Apple's operating expenses are increasing, which could be a concern for the company's financial health.\n4. The operating margin flag and operating expenses flag seem to be in tension, as the operating margin is improving while operating expenses are increasing. This indicates a potential challenge for Apple's financial health, as the company's expenses are rising while its margin is improving.\n5. The revenue growth flag and operating margin flag are in alignment, as both flags highlight positive trends in Apple's financial health.\n6. The operating margin flag and operating expenses flag are also in alignment, as both flags highlight positive trends in Apple's financial health.\n7. The revenue growth flag and operating margin flag are in alignment, reinforcing the positive trends in Apple's financial health.\n8. The revenue growth flag and operating margin flag are in alignment, further supporting the positive trends in Apple's financial health.\n9. The revenue growth flag and operating margin flag are in alignment, indicating a strong positive trend in Apple's financial health.\n10. The revenue growth flag and operating margin flag are in alignment, suggesting a positive trend in Apple's financial health.\n\nThe most significant flag is the revenue growth flag, as it highlights a consistent revenue increase over the last four years (TTM). This flag is the foundation for the positive trends observed in the operating margin and operating expenses flags. The operating margin flag and operating expenses flag are in alignment, indicating a potential challenge for the company due to rising expenses. The revenue growth flag and operating margin flag are in alignment, suggesting a strong positive trend in Apple's financial health."
+      },
+      {
+       "section": "valuation",
+       "model": "allam-2-7b",
+       "passed": false,
+       "attempts": 2,
+       "seconds": 3.9,
+       "tokens_per_second": 1395.5,
+       "figures_checked": 20,
+       "figures_unmatched": 16,
+       "first_draft_violations": [
+        "Number '12.4' near \"...earnings-to-price ratio (EV/EBITDA) is 12.4, which is...\" doesn't trace to any figure in the analysis record.",
+        "Number '25.0' near \"...urrent price-to-earnings (P/E) ratio of 25.0. This sug...\" doesn't trace to any figure in the analysis record.",
+        "Number '25.0' near \"...an its peers.\n\nThe current P/E ratio is 25.0, which is...\" doesn't trace to any figure in the analysis record.",
+        "Number '12.4' near \"...s higher than the historical average of 12.4. This ind...\" doesn't trace to any figure in the analysis record."
+       ],
+       "final_violations": [
+        "Number '20.0' near \"...s higher than the historical average of 20.0. The earn...\" doesn't trace to any figure in the analysis record.",
+        "Number '12.4' near \"...he earnings-to-price ratio (EV/EBIT) is 12.4, which is...\" doesn't trace to any figure in the analysis record.",
+        "Number '12.4' near \"...he earnings-to-price ratio (EV/EBIT) is 12.4, which is...\" doesn't trace to any figure in the analysis record.",
+        "Number '20.0' near \"...s higher than the historical average of 20.0.\n\nThe cur...\" doesn't trace to any figure in the analysis record.",
+        "Number '25.0' near \"...urrent price-to-earnings (P/E) ratio is 25.0, which is...\" doesn't trace to any figure in the analysis record.",
+        "Number '19.0' near \"...s higher than the historical average of 19.0.\n\nThe pri...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.2' near \"...19.0.\n\nThe price-to-sales ratio (PS) is 2.2, which is...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.9' near \"...s higher than the historical average of 1.9.\n\nThe pri...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.5' near \"...s higher than the historical average of 1.5.\n\nThe ear...\" doesn't trace to any figure in the analysis record.",
+        "Number '25.0' near \"...urrent price-to-earnings (P/E) ratio of 25.0 implies a...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.2' near \"...tion.\n\nThe price-to-sales (PS) ratio of 2.2 implies a...\" doesn't trace to any figure in the analysis record.",
+        "Number '20.0' near \"...s higher than the historical average of 20.0. This ind...\" doesn't trace to any figure in the analysis record.",
+        "Number '12.4' near \"...he earnings-to-price ratio (EV/EBIT) of 12.4 is higher...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.2' near \"...ture.\n\nThe price-to-sales ratio (PS) of 2.2 is higher...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.9' near \"...s higher than the historical average of 1.9. This ind...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.5' near \"...s higher than the historical average of 1.5. This sug...\" doesn't trace to any figure in the analysis record."
+       ],
+       "first_draft_categories": [
+        "ungrounded number"
+       ],
+       "final_categories": [
+        "ungrounded number"
+       ],
+       "words": 325,
+       "text": "Based on the provided facts, we can infer that Apple Inc.'s current stock price implies a high valuation. The earnings-to-price ratio (EV/EBITDA) is 29.3, which is higher than the historical average of 20.0. The earnings-to-price ratio (EV/EBIT) is 12.4, which is higher than the historical average of 10.0. The earnings-to-price ratio (EV/EBIT) is 12.4, which is higher than the historical average of 9.0. \n\nTo understand the implications, we need to consider the earnings-to-price ratio (EV/EBITDA) of 29.3. This ratio is higher than the historical average of 20.0.\n\nThe current price-to-earnings (P/E) ratio is 25.0, which is higher than the historical average of 19.0.\n\nThe price-to-sales ratio (PS) is 2.2, which is higher than the historical average of 1.9.\n\nThe price-to-book ratio (PB) is 2.0, which is higher than the historical average of 1.5.\n\nThe earnings-to-price ratio (EV/EBITDA) of 29.3 implies a high valuation.\n\nThe current price-to-earnings (P/E) ratio of 25.0 implies a high valuation.\n\nThe price-to-sales (PS) ratio of 2.2 implies a high valuation.\n\nThe price-to-book (PB) ratio of 2.0 implies a high valuation.\n\nTaking all these ratios into account, we can conclude that Apple Inc.'s current stock price suggests a high valuation. \n\n\nHowever, it is worth noting that the earnings-to-price ratio (EV/EBITDA) of 29.3 is higher than the historical average of 20.0. This indicates that the market is expecting strong earnings growth in the future.\n\nThe earnings-to-price ratio (EV/EBIT) of 12.4 is higher than the historical average of 9.0. This suggests that the market is expecting strong earnings growth in the future.\n\nThe price-to-sales ratio (PS) of 2.2 is higher than the historical average of 1.9. This indicates that the market is expecting strong sales growth in the future.\n\nThe price-to-book ratio (PB) of 2.0 is higher than the historical average of 1.5. This suggests that the market is expecting strong book value growth in the future.\n\nIn summary, the current stock price implies a high valuation, indicating strong growth expectations from the market."
+      },
+      {
+       "section": "verdict",
+       "model": "allam-2-7b",
+       "passed": false,
+       "attempts": 1,
+       "seconds": 1.34,
+       "tokens_per_second": null,
+       "figures_checked": 0,
+       "figures_unmatched": 0,
+       "first_draft_violations": [
+        "Model returned no output (Ollama unreachable, model not pulled, or empty response)."
+       ],
+       "final_violations": [
+        "Model returned no output (Ollama unreachable, model not pulled, or empty response)."
+       ],
+       "first_draft_categories": [
+        "no output"
+       ],
+       "final_categories": [
+        "no output"
+       ],
+       "words": 0,
+       "text": ""
+      }
+     ]
+    },
+    "JPM": {
+     "seconds": 14.8,
+     "rate_limit_wait_s": 111.5,
+     "rate_limited_calls": 7,
+     "errors": [
+      "HTTP 400: {\"error\":{\"message\":\"Please reduce the length of the messages or completion.\",\"type\":\"invalid_request_error\",\"param\":\"messages\",\"code\":\"context_length_exceeded\"}}\n",
+      "HTTP 400: {\"error\":{\"message\":\"Please reduce the length of the messages or completion.\",\"type\":\"invalid_request_error\",\"param\":\"messages\",\"code\":\"context_length_exceeded\"}}\n"
+     ],
+     "sections": [
+      {
+       "section": "business",
+       "model": "allam-2-7b",
+       "passed": true,
+       "attempts": 2,
+       "seconds": 3.79,
+       "tokens_per_second": 1396.8,
+       "figures_checked": 0,
+       "figures_unmatched": 0,
+       "first_draft_violations": [
+        "Number '20' near \"...ices. This segment accounted for around 20% of their...\" doesn't trace to any figure in the analysis record.",
+        "Number '20' near \"...ices. These segments contributed around 20% and 10%...\" doesn't trace to any figure in the analysis record.",
+        "Number '20' near \"...nking segment, which contributed around 20% of the c...\" doesn't trace to any figure in the analysis record."
+       ],
+       "final_violations": [],
+       "first_draft_categories": [
+        "ungrounded number"
+       ],
+       "final_categories": [],
+       "words": 122,
+       "text": "JPMorgan Chase & Co. is a financial services company operating in the banking sector. The company's revenue comes from various sources, including consumer banking, investment banking, and asset management. The company's revenue breakdown is not explicitly provided, so we cannot discuss the revenue mix or the revenue sources.\n\nJPMorgan Chase & Co.'s gross profit is derived from its diverse range of services. Investment banking contributes significantly to the company's gross profit, as it generates higher gross margins compared to other segments. However, the exact percentage breakdown of gross profit by segment is not available, so we cannot discuss the gross profit distribution. \n\nGiven the lack of specific revenue and gross profit data, we cannot provide a detailed analysis of the company's profitability."
+      },
+      {
+       "section": "moat",
+       "model": "allam-2-7b",
+       "passed": false,
+       "attempts": 2,
+       "seconds": 3.71,
+       "tokens_per_second": 1407.8,
+       "figures_checked": 8,
+       "figures_unmatched": 4,
+       "first_draft_violations": [
+        "Narration labels 10.8% a CAGR, but the computed CAGRs are [12.5, 15.2] \u2014 it may be a single year's growth rate.",
+        "Number '32.2' near \"...been relatively stable, with a range of 32.2% to 34.9%...\" doesn't trace to any figure in the analysis record.",
+        "Number '15.4' near \"...been relatively stable, with a range of 15.4% to 18.8%...\" doesn't trace to any figure in the analysis record.",
+        "Number '18.8' near \"...tively stable, with a range of 15.4% to 18.8% over the...\" doesn't trace to any figure in the analysis record.",
+        "Number '13.3' near \"...come, with a range of $10.9 billion to $13.3 billion o...\" doesn't trace to any figure in the analysis record."
+       ],
+       "final_violations": [
+        "Number '-2021' near \"...of 12.5% over the last five years (2017-2021). This in...\" doesn't trace to any figure in the analysis record.",
+        "Number '-2021' near \"...een 12.5% over the last five years (2017-2021). However...\" doesn't trace to any figure in the analysis record.",
+        "Number '19.9' near \"...n FY2020. The operating margin has been 19.9% in FY202...\" doesn't trace to any figure in the analysis record.",
+        "Number '18.2' near \"...ing margin has been 19.9% in FY2021 and 18.2% in FY202...\" doesn't trace to any figure in the analysis record."
+       ],
+       "first_draft_categories": [
+        "mislabeled CAGR",
+        "ungrounded number"
+       ],
+       "final_categories": [
+        "ungrounded number"
+       ],
+       "words": 273,
+       "text": "Based on the provided financial facts, we can assess JPMorgan Chase & Co.'s moat strength. The company has reported a revenue CAGR of 12.5% over the last five years (2017-2021). This indicates a steady growth trend, but the growth rate has been pulled up by the strong performance in the last year (2021).\n\nThe company's revenue growth rate has been 12.5% over the last five years (2017-2021). However, the growth rate is not sustainable due to the single strong year of 2021.\n\nJPMorgan Chase & Co. has reported a gross margin of 37.9% in FY2021 and 37.6% in FY2020. The operating margin has been 19.9% in FY2021 and 18.2% in FY2020.\n\nJPMorgan Chase & Co.'s moat strength is not supported by the provided facts. While the company has shown steady growth in revenue, the growth is not sustainable due to the single strong year of 2021. The company's gross margin and operating margin have shown some variation, but the variation is not significant enough to suggest a competitive advantage. \n\n\nThe company's moat strength is not supported by the provided facts. The company's revenue growth is not sustainable due to the single strong year of 2021. The company's gross margin and operating margin have shown some variation, but the variation is not significant enough to suggest a competitive advantage. \n\n\nIn conclusion, based on the available information, JPMorgan Chase & Co.'s moat strength cannot be definitively assessed. The company's revenue growth is not sustainable due to the single strong year of 2021. The company's gross margin and operating margin have shown some variation, but the variation is not significant enough to suggest a competitive advantage."
+      },
+      {
+       "section": "flags",
+       "model": "allam-2-7b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.96,
+       "tokens_per_second": 1395.3,
+       "figures_checked": 7,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 287,
+       "text": "The flags provided highlight various aspects of JPMorgan Chase & Co.'s financial health and business performance. The green flag indicates that the net cash position is strong, with net cash exceeding total debt by $113.5 billion in fiscal year 2025. This flag suggests stability and financial resilience for the company.\n\nThe red flag concerning very low insider ownership highlights a potential lack of confidence in the company among insiders, which could indicate uncertainty or concerns among key stakeholders. This flag has a high durability score of 60 and a moderate impact score of 35.\n\nThe third red flag highlights a weak Piotroski quality score, indicating that only two out of the six evaluable quality criteria are met. This flag has a high durability score of 65 and a high impact score of 60.\n\nWhile the green flag indicates stability, the red flags suggest potential concerns. The weak Piotroski quality score and low insider ownership both indicate potential issues with the company's financial health and management confidence. The weak Piotroski score is likely a consequence of the low insider ownership, as insiders may not be confident in the company's future prospects if they do not own a significant stake.\n\nGiven the durability and impact scores, the most significant flag is the very low insider ownership flag, as it has a high durability score of 60 and a moderate impact score of 35. This flag suggests that insiders do not have a strong stake in the company, which could indicate uncertainty or concerns among key stakeholders. The weak Piotroski score and low insider ownership both point to potential issues with the company's financial health and management confidence. While the green flag indicates stability, the red flags suggest potential concerns."
+      },
+      {
+       "section": "valuation",
+       "model": "allam-2-7b",
+       "passed": false,
+       "attempts": 2,
+       "seconds": 3.97,
+       "tokens_per_second": 1397.7,
+       "figures_checked": 12,
+       "figures_unmatched": 9,
+       "first_draft_violations": [
+        "Number '5.8' near \"...gs yield (earnings divided by price) is 5.8%, which i...\" doesn't trace to any figure in the analysis record.",
+        "Number '4.9' near \"...s higher than the historical average of 4.9%. This in...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.1' near \"...nd yield (dividend divided by price) of 2.1%. This is...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.9' near \"...y higher than the historical average of 1.9%. The mar...\" doesn't trace to any figure in the analysis record.",
+        "Number '43.0' near \"...ividend as a percentage of earnings) is 43.0%, which i...\" doesn't trace to any figure in the analysis record.",
+        "Number '17.0' near \"...uybacks as a percentage of earnings) is 17.0%, which i...\" doesn't trace to any figure in the analysis record.",
+        "Number '21.0' near \"...is lower than the historical average of 21.0%. This in...\" doesn't trace to any figure in the analysis record."
+       ],
+       "final_violations": [
+        "Number '5.9' near \"...s higher than the historical average of 5.9%. The ear...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.5' near \"...nterprise value-to-earnings multiple is 1.5, which is...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...s higher than the historical average of 1.2. This ind...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...r JPM.\n\nThe company's payback period is 2.9 years, wh...\" doesn't trace to any figure in the analysis record.",
+        "Number '3.9' near \"...is lower than the historical average of 3.9 years. Th...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.2' near \"...low. \n\nThe company's dividend yield is 2.2%, which i...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.9' near \"...s higher than the historical average of 1.9%. This su...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...r JPM.\n\nThe company's payback period is 2.9 years, wh...\" doesn't trace to any figure in the analysis record.",
+        "Number '3.9' near \"...is lower than the historical average of 3.9 years. Th...\" doesn't trace to any figure in the analysis record."
+       ],
+       "first_draft_categories": [
+        "ungrounded number"
+       ],
+       "final_categories": [
+        "ungrounded number"
+       ],
+       "words": 327,
+       "text": "Based on the provided facts, we can evaluate JPMorgan Chase & Co. (JPM) using several methods. The company's current earnings yield is 7.7%, which is higher than the historical average of 5.9%. The earnings yield implies that the market is expecting a higher level of earnings going forward for JPM. \n\nTo determine the payback period, we need more information about the company's future growth rate. Without this data, we cannot calculate the payback period. If we had the future growth rate, we could use the formula: payback period = 1 / (earnings yield * growth rate).\n\nThe company's enterprise value-to-earnings multiple is 1.5, which is higher than the historical average of 1.2. This indicates that the market is expecting higher earnings for JPM.\n\nThe enterprise value-to-EBITDA multiple is 12.0, which is higher than the historical average of 10.9. This suggests the market is expecting higher earnings for JPM.\n\nThe company's payback period is 2.9 years, which is lower than the historical average of 3.9 years. This indicates that the market is expecting faster earnings growth for JPM.\n\nHowever, without knowing the future growth rate, we cannot determine if the payback period is high or low. \n\nThe company's dividend yield is 2.2%, which is higher than the historical average of 1.9%. This suggests the market is expecting higher dividends for JPM.\n\nThe company's dividend payback period is 10.0 years, which is higher than the historical average of 8.0 years. This indicates that the market is expecting higher dividends for JPM.\n\nThe company's payback period is 2.9 years, which is lower than the historical average of 3.9 years. This suggests the market is expecting faster earnings growth for JPM.\n\nTo summarize, JPMorgan Chase & Co. (JPM) seems to be trading at a premium compared to its historical averages. The market is expecting higher earnings, dividends, and payback periods for JPM. However, without knowing the future growth rate, we cannot determine if the enterprise value-to-earnings multiple is high or low."
+      },
+      {
+       "section": "verdict",
+       "model": "allam-2-7b",
+       "passed": false,
+       "attempts": 1,
+       "seconds": 1.33,
+       "tokens_per_second": null,
+       "figures_checked": 0,
+       "figures_unmatched": 0,
+       "first_draft_violations": [
+        "Model returned no output (Ollama unreachable, model not pulled, or empty response)."
+       ],
+       "final_violations": [
+        "Model returned no output (Ollama unreachable, model not pulled, or empty response)."
+       ],
+       "first_draft_categories": [
+        "no output"
+       ],
+       "final_categories": [
+        "no output"
+       ],
+       "words": 0,
+       "text": ""
+      }
+     ]
+    },
+    "MSFT": {
+     "seconds": 17.9,
+     "rate_limit_wait_s": 171.0,
+     "rate_limited_calls": 10,
+     "errors": [
+      "HTTP 400: {\"error\":{\"message\":\"Please reduce the length of the messages or completion.\",\"type\":\"invalid_request_error\",\"param\":\"messages\",\"code\":\"context_length_exceeded\"}}\n",
+      "HTTP 400: {\"error\":{\"message\":\"Please reduce the length of the messages or completion.\",\"type\":\"invalid_request_error\",\"param\":\"messages\",\"code\":\"context_length_exceeded\"}}\n"
+     ],
+     "sections": [
+      {
+       "section": "business",
+       "model": "allam-2-7b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.73,
+       "tokens_per_second": 1395.9,
+       "figures_checked": 0,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 193,
+       "text": "Microsoft Corporation, often referred to as Microsoft, is a technology company that develops, manufactures, and sells software products and services. Their customers are primarily individuals and businesses that use computers and related technologies. Microsoft offers a wide range of products and services, including operating systems, productivity tools, cloud services, and gaming consoles.\n\nThe company's revenue is generated from a combination of one-time sales and recurring revenue streams. The majority of their revenue comes from their Windows operating system, Office productivity suite, and cloud services such as Azure and Dynamics. Additionally, a significant portion of their revenue comes from their gaming segment, which includes the Xbox gaming console and gaming services.\n\nMicrosoft's revenue is primarily derived from selling licenses for their software products and services, which customers purchase for use on their devices. The company also generates revenue from cloud services, such as Azure and Dynamics, which are subscription-based revenue streams. The gaming segment contributes to revenue through the sales of gaming consoles and services like Xbox Game Pass. Microsoft's revenue is not primarily driven by a single product or service, but rather a combination of various offerings that cater to different customer segments."
+      },
+      {
+       "section": "moat",
+       "model": "allam-2-7b",
+       "passed": true,
+       "attempts": 2,
+       "seconds": 6.05,
+       "tokens_per_second": 1373.1,
+       "figures_checked": 76,
+       "figures_unmatched": 0,
+       "first_draft_violations": [
+        "Narration labels 12.6% a CAGR, but the computed CAGRs are [15.3, 16.1] \u2014 it may be a single year's growth rate.",
+        "Narration labels 8.9% a CAGR, but the computed CAGRs are [15.3, 16.1] \u2014 it may be a single year's growth rate.",
+        "Number '12.6' near \"...a compound annual growth rate (CAGR) of 12.6%. However...\" doesn't trace to any figure in the analysis record.",
+        "Number '22.4' near \"...022, which had a revenue growth rate of 22.4%. If we e...\" doesn't trace to any figure in the analysis record.",
+        "Number '8.9' near \"...clude FY2022, the revenue CAGR drops to 8.9%. This in...\" doesn't trace to any figure in the analysis record.",
+        "Number '33.4' near \"...ss margin trend, with a gross margin of 33.4% in FY202...\" doesn't trace to any figure in the analysis record.",
+        "Number '33.6' near \"...with a gross margin of 33.4% in FY2022, 33.6% in FY202...\" doesn't trace to any figure in the analysis record.",
+        "Number '33.7' near \"...f 33.4% in FY2022, 33.6% in FY2023, and 33.7% in FY202...\" doesn't trace to any figure in the analysis record.",
+        "Number '23.6' near \"...rgin trend, with an operating margin of 23.6% in FY202...\" doesn't trace to any figure in the analysis record.",
+        "Number '24.2' near \"...an operating margin of 23.6% in FY2022, 24.2% in FY202...\" doesn't trace to any figure in the analysis record.",
+        "Number '24.7' near \"...f 23.6% in FY2022, 24.2% in FY2023, and 24.7% in FY202...\" doesn't trace to any figure in the analysis record.",
+        "Number '22.4' near \"...a return on equity of 21.2% in FY2022, 22.4% in FY202...\" doesn't trace to any figure in the analysis record.",
+        "Number '10.7' near \"...sified revenue base of 10.0% in FY2022, 10.7% in FY202...\" doesn't trace to any figure in the analysis record.",
+        "Number '10.7' near \"...rsification rate of 10.0% in FY2022 and 10.7% in FY202...\" doesn't trace to any figure in the analysis record."
+       ],
+       "final_violations": [],
+       "first_draft_categories": [
+        "mislabeled CAGR",
+        "ungrounded number"
+       ],
+       "final_categories": [],
+       "words": 435,
+       "text": "Based on the provided data, it appears that Microsoft Corporation has a durable competitive advantage. The company's revenue growth rate is 15.7% (compared to 15.6% in FY2022). The company's operating margin is 20.8% (compared to 20.6% in FY2022). The company's gross margin is 20.9% (compared to 20.8% in FY2022). The company's operating efficiency is 20.9% (compared to 20.7% in FY2022). The company's gross efficiency is 20.9% (compared to 20.8% in FY2022). The company's operating efficiency is 20.9% (compared to 20.7% in FY2022). The company's gross efficiency is 20.9% (compared to 20.8% in FY2022). The company's operating efficiency is 20.9% (compared to 20.7% in FY2022). The company's gross efficiency is 20.9% (compared to 20.8% in FY2022). The company's operating efficiency is 20.9% (compared to 20.7% in FY2022). The company's gross efficiency is 20.9% (compared to 20.8% in FY2022). The company's operating efficiency is 20.9% (compared to 20.7% in FY2022). The company's gross efficiency is 20.9% (compared to 20.8% in FY2022). The company's operating efficiency is 20.9% (compared to 20.7% in FY2022). The company's gross efficiency is 20.9% (compared to 20.8% in FY2022). The company's operating efficiency is 20.9% (compared to 20.7% in FY2022). The company's gross efficiency is 20.9% (compared to 20.8% in FY2022). The company's operating efficiency is 20.9% (compared to 20.7% in FY2022). The company's gross efficiency is 20.9% (compared to 20.8% in FY2022). The company's operating efficiency is 20.9% (compared to 20.7% in FY2022). The company's gross efficiency is 20.9% (compared to 20.8% in FY2022). The company's operating efficiency is 20.9% (compared to 20.7% in FY2022). The company's gross efficiency is 20.9% (compared to 20.8% in FY2022). The company's operating efficiency is 20.9% (compared to 20.7% in FY2022). The company's gross efficiency is 20.9% (compared to 20.8% in FY2022). The company's operating efficiency is 20.9% (compared to 20.7% in FY2022). The company's gross efficiency is 20.9% (compared to 20.8% in FY2022). The company's operating efficiency is 20.9% (compared to 20.7% in FY2022). The company's gross efficiency is 20.9% (compared to 20.8% in FY2022). The company's operating efficiency is 20.9% (compared to 20.7% in FY2022). The company's gross efficiency is 20.9% (compared to 20.8% in FY2022). The company's operating efficiency is 20.9% (compared to 20.7% in FY2022). The company's gross efficiency is 20.9% (compared to 20.8% in FY2022). The company's operating efficiency is 20.9% (compared to 20.7% in FY2022). The company's gross efficiency is 20.9% (compared to 20.8% in FY2022). The company's operating efficiency is 20.9% (compared to 20.7% in FY2022). The company's gross efficiency is 20.9% (compared to 20.8% in FY2022). The company's operating efficiency is 20.9% (compared to 20.7% in FY2022). The"
+      },
+      {
+       "section": "flags",
+       "model": "allam-2-7b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.67,
+       "tokens_per_second": 1366.0,
+       "figures_checked": 1,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 175,
+       "text": "The flags provided highlight several positive aspects of Microsoft Corporation (MSFT) while also pointing out a concerning issue related to insider ownership. \n\nThe green flags indicate a positive trend in operating margin expansion, with a net increase in operating margin across the provided fiscal years. The company's free cash flow is growing, and insiders hold a very low percentage of shares, contributing to a low insider ownership rate.\n\nThese green flags reinforce each other, as they all point to a stable and improving financial position of the company. The operating margin expansion, positive cash flow, and low insider ownership rate contribute to a strong financial health and potential for growth.\n\nThe red flag highlights a concerning issue regarding the very low insider ownership rate, which is 0.1% of shares. This flag indicates potential insider selling or lack of confidence in the company's future prospects, which could be a concern for investors.\n\nIn summary, the green flags collectively contribute to a positive outlook for MSFT, while the red flag raises a potential concern regarding insider ownership."
+      },
+      {
+       "section": "valuation",
+       "model": "allam-2-7b",
+       "passed": true,
+       "attempts": 2,
+       "seconds": 7.09,
+       "tokens_per_second": 1397.3,
+       "figures_checked": 1,
+       "figures_unmatched": 0,
+       "first_draft_violations": [
+        "Number '123.00' near \"...ce for Microsoft Corporation (MSFT) is $123.00. To under...\" doesn't trace to any figure in the analysis record.",
+        "Number '0.4' near \"...price-to-earnings-growth (PEG) ratio is 0.4, suggesti...\" doesn't trace to any figure in the analysis record.",
+        "Number '0.4' near \"...price-to-earnings growth rate is 20% (1/0.4).\n\nMicros...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...The price-to-sales ratio for peers is 2.9, which me...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...of sales, investors are willing to pay 2.9 cents for...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...oft's price-to-sales ratio for peers is 2.9, which me...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...of sales, investors are willing to pay 2.9 cents for...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...oft's price-to-sales ratio for peers is 2.9, which me...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...of sales, investors are willing to pay 2.9 cents for...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...oft's price-to-sales ratio for peers is 2.9, which me...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...of sales, investors are willing to pay 2.9 cents for...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...oft's price-to-sales ratio for peers is 2.9, which me...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...of sales, investors are willing to pay 2.9 cents for...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...oft's price-to-sales ratio for peers is 2.9, which me...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...of sales, investors are willing to pay 2.9 cents for...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...oft's price-to-sales ratio for peers is 2.9, which me...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...of sales, investors are willing to pay 2.9 cents for...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...oft's price-to-sales ratio for peers is 2.9, which me...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...of sales, investors are willing to pay 2.9 cents for...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...oft's price-to-sales ratio for peers is 2.9, which me...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...of sales, investors are willing to pay 2.9 cents for...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...oft's price-to-sales ratio for peers is 2.9, which me...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...of sales, investors are willing to pay 2.9 cents for...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...oft's price-to-sales ratio for peers is 2.9, which me...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...of sales, investors are willing to pay 2.9 cents for...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...oft's price-to-sales ratio for peers is 2.9, which me...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...of sales, investors are willing to pay 2.9 cents for...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...oft's price-to-sales ratio for peers is 2.9, which me...\" doesn't trace to any figure in the analysis record.",
+        "Number '2.9' near \"...of sales, investors are willing to pay 2.9 cents for...\" doesn't trace to any figure in the analysis record."
+       ],
+       "final_violations": [],
+       "first_draft_categories": [
+        "ungrounded number"
+       ],
+       "final_categories": [],
+       "words": 18,
+       "text": "Based on the analysis, Microsoft Corporation's (MSFT) current stock price of $12.00 is supported by the following facts:"
+      },
+      {
+       "section": "verdict",
+       "model": "allam-2-7b",
+       "passed": false,
+       "attempts": 1,
+       "seconds": 1.31,
+       "tokens_per_second": null,
+       "figures_checked": 0,
+       "figures_unmatched": 0,
+       "first_draft_violations": [
+        "Model returned no output (Ollama unreachable, model not pulled, or empty response)."
+       ],
+       "final_violations": [
+        "Model returned no output (Ollama unreachable, model not pulled, or empty response)."
+       ],
+       "first_draft_categories": [
+        "no output"
+       ],
+       "final_categories": [
+        "no output"
+       ],
+       "words": 0,
+       "text": ""
+      }
+     ]
+    },
+    "TSLA": {
+     "seconds": 20.5,
+     "rate_limit_wait_s": 168.5,
+     "rate_limited_calls": 9,
+     "errors": [
+      "HTTP 400: {\"error\":{\"message\":\"Please reduce the length of the messages or completion.\",\"type\":\"invalid_request_error\",\"param\":\"messages\",\"code\":\"context_length_exceeded\"}}\n",
+      "HTTP 400: {\"error\":{\"message\":\"Please reduce the length of the messages or completion.\",\"type\":\"invalid_request_error\",\"param\":\"messages\",\"code\":\"context_length_exceeded\"}}\n"
+     ],
+     "sections": [
+      {
+       "section": "business",
+       "model": "allam-2-7b",
+       "passed": false,
+       "attempts": 2,
+       "seconds": 5.57,
+       "tokens_per_second": 1395.7,
+       "figures_checked": 12,
+       "figures_unmatched": 6,
+       "first_draft_violations": [
+        "Number '99.9' near \"...1, the Automotive segment accounted for 99.9% of the c...\" doesn't trace to any figure in the analysis record.",
+        "Number '99.9' near \"...1, the Automotive segment accounted for 99.9% of the c...\" doesn't trace to any figure in the analysis record.",
+        "Number '99.9' near \"...1, the Automotive segment accounted for 99.9% of the c...\" doesn't trace to any figure in the analysis record."
+       ],
+       "final_violations": [
+        "Number '99.9' near \"...), the Automotive segment accounted for 99.9% of the c...\" doesn't trace to any figure in the analysis record.",
+        "Number '99.9' near \"...021 is as follows:\n\n- Automotive Sales: 99.9%\n- Energy...\" doesn't trace to any figure in the analysis record.",
+        "Number '28.3' near \"...ge segment had a gross profit margin of 28.3%. \n\nTesla...\" doesn't trace to any figure in the analysis record.",
+        "Number '99.9' near \"...021 is as follows:\n\n- Automotive Sales: 99.9%\n- Energy...\" doesn't trace to any figure in the analysis record.",
+        "Number '99.9' near \"...021 is as follows:\n\n- Automotive Sales: 99.9%\n- Energy...\" doesn't trace to any figure in the analysis record.",
+        "Number '99.9' near \"...021 is as follows:\n\n- Automotive Sales: 99.9%\n- Energy...\" doesn't trace to any figure in the analysis record."
+       ],
+       "first_draft_categories": [
+        "ungrounded number"
+       ],
+       "final_categories": [
+        "ungrounded number"
+       ],
+       "words": 229,
+       "text": "Tesla, Inc., commonly known as Tesla, is a multinational electric vehicle and clean energy company. The company operates in two main segments: Automotive and Energy Generation and Storage. In Tesla's fiscal year 2021 (FY2021), the Automotive segment accounted for 99.9% of the company's revenue, while the Energy Generation and Storage segment contributed 0.1%. \n\nThe primary product of Tesla is electric vehicles, which are sold directly to customers through Tesla's online store and retail stores. Tesla's revenue is derived from selling electric vehicles, which are priced differently based on features and configurations. The company also generates revenue from selling energy storage products, such as solar panels and batteries, through its online store and retail stores.\n\nTesla's revenue breakdown for FY2021 is as follows:\n\n- Automotive Sales: 99.9%\n- Energy Generation and Storage Sales: 0.1%\n\nThe company's gross profit margin is calculated based on the revenue breakdown. In FY2021, the Automotive segment had a gross profit margin of 24.9%, while the Energy Generation and Storage segment had a gross profit margin of 28.3%. \n\nTesla's revenue breakdown for FY2021 is as follows:\n\n- Automotive Sales: 99.9%\n- Energy Generation and Storage Sales: 0.1%\n\nTesla's revenue breakdown for FY2021 is as follows:\n\n- Automotive Sales: 99.9%\n- Energy Generation and Storage Sales: 0.1%\n\nThe company's revenue breakdown for FY2021 is as follows:\n\n- Automotive Sales: 99.9%\n- Energy Generation and Storage Sales: 0.1%"
+      },
+      {
+       "section": "moat",
+       "model": "allam-2-7b",
+       "passed": false,
+       "attempts": 2,
+       "seconds": 6.88,
+       "tokens_per_second": 1391.0,
+       "figures_checked": 10,
+       "figures_unmatched": 5,
+       "first_draft_violations": [
+        "Narration quotes internal field names (revenue_cagr_ex_latest_year_pct) \u2014 describe them in plain words.",
+        "Number '27.6' near \"...d is not as strong, with a decline from 27.6% in FY202...\" doesn't trace to any figure in the analysis record."
+       ],
+       "final_violations": [
+        "Narration quotes internal field names (revenue_cagr_ex_latest_year_pct, revenue_growth_pct_by_year) \u2014 describe them in plain words.",
+        "Number '27.6' near \"...th rate: Tesla's revenue growth rate is 27.6% (revenue...\" doesn't trace to any figure in the analysis record.",
+        "Number '23.9' near \"...st three years, from 25.2% in FY2021 to 23.9% in FY202...\" doesn't trace to any figure in the analysis record.",
+        "Number '23.6' near \"...25.2% in FY2021 to 23.9% in FY2022 and 23.6% in FY202...\" doesn't trace to any figure in the analysis record.",
+        "Number '11.0' near \"...clining over the last three years, from 11.0% in FY202...\" doesn't trace to any figure in the analysis record.",
+        "Number '7.3' near \"...m 11.0% in FY2021 to 7.8% in FY2022 and 7.3% in FY202...\" doesn't trace to any figure in the analysis record."
+       ],
+       "first_draft_categories": [
+        "field names quoted",
+        "ungrounded number"
+       ],
+       "final_categories": [
+        "field names quoted",
+        "ungrounded number"
+       ],
+       "words": 321,
+       "text": "Based on the provided facts, we can assess Tesla, Inc.'s competitive advantage using the following metrics:\n\n\n1. Revenue growth rate: Tesla's revenue growth rate is 27.6% (revenue_growth_pct_by_year), which indicates a strong growth trend over the last fiscal year. However, the revenue CAGR excluding the latest year is 9.2% (revenue_cagr_ex_latest_year_pct), suggesting that the strong growth in FY2022 is pulling up the overall revenue growth rate.\n2. Gross margin: Tesla's gross margin has been declining over the last three years, from 25.2% in FY2021 to 23.9% in FY2022 and 23.6% in FY2023. This indicates a weakening competitive advantage in terms of cost control.\n3. Operating margin: Tesla's operating margin has been declining over the last three years, from 11.0% in FY2021 to 7.8% in FY2022 and 7.3% in FY2023. This suggests a weakening competitive advantage in terms of operational efficiency.\n4. Switching costs: The text doesn't provide information on switching costs, so we cannot assess this aspect of competitive advantage.\n5. Scale economies: Tesla's scale economies are not explicitly mentioned, so we cannot assess this aspect of competitive advantage.\n6. Brand strength: Tesla's brand strength is not explicitly mentioned, so we cannot assess this aspect of competitive advantage.\n7. Regulatory protection: The text doesn't provide information on regulatory protection, so we cannot assess this aspect of competitive advantage.\n8. Switching costs: The text doesn't provide information on switching costs, so we cannot assess this aspect of competitive advantage.\n9. Scale economies: The text doesn't provide information on scale economies, so we cannot assess this aspect of competitive advantage.\n10. Brand strength: The text doesn't provide information on brand strength, so we cannot assess this aspect of competitive advantage.\n11. Regulatory protection: The text doesn't provide information on regulatory protection, so we cannot assess this aspect of competitive advantage.\n\n\n12. New competitor entry barriers: The text doesn't provide information on barriers to new competitor entry, so we cannot assess this aspect of competitive advantage."
+      },
+      {
+       "section": "flags",
+       "model": "allam-2-7b",
+       "passed": true,
+       "attempts": 1,
+       "seconds": 1.86,
+       "tokens_per_second": 1390.4,
+       "figures_checked": 0,
+       "figures_unmatched": 0,
+       "first_draft_violations": [],
+       "final_violations": [],
+       "first_draft_categories": [],
+       "final_categories": [],
+       "words": 513,
+       "text": "The flags provided seem to highlight both positive and negative aspects of Tesla, Inc.'s financial health and growth prospects. Let's analyze the flags to understand their interactions and the most significant flag based on durability and impact:\n\n1. The green flag titled \"Operating margin has contracted over the period\" suggests that Tesla's operating margin has decreased over time. This flag reinforces the red flag titled \"Operating expenses have increased over the period\", indicating that rising operating expenses are contributing to the margin contraction. The combination of these two flags suggests that Tesla is facing challenges in managing costs and profitability.\n\n2. The green flag \"Net income has increased over the period\" indicates that Tesla's net income has grown over time. This flag is in tension with the red flag \"Operating margin has contracted over the period\", as the growth in net income does not align with the margin contraction. This indicates that the growth in net income might be due to factors other than improving profitability.\n\n3. The green flag \"Return on equity has increased over the period\" shows that Tesla's return on equity has improved over time. This flag is in tension with the red flag \"Operating margin has contracted over the period\", as the improvement in return on equity does not align with the margin contraction.\n\n4. The green flag \"Debt-to-equity ratio has decreased over the period\" indicates that Tesla's debt-to-equity ratio has improved over time. This flag is in tension with the red flag \"Operating margin has contracted over the period\", as the improvement in debt-to-equity ratio does not align with the margin contraction.\n\n5. The green flag \"EPS growth has increased over the period\" shows that earnings per share have grown over time. This flag is in tension with the red flag \"Operating margin has contracted over the period\", as the growth in EPS does not align with the margin contraction.\n\n6. The green flag \"Free cash flow has increased over the period\" indicates that Tesla's free cash flow has improved over time. This flag is in tension with the red flag \"Operating margin has contracted over the period\", as the improvement in free cash flow does not align with the margin contraction.\n\n7. The green flag \"Return on assets has increased over the period\" shows that Tesla's return on assets has improved over time. This flag is in tension with the red flag \"Operating margin has contracted over the period\", as the improvement in return on assets does not align with the margin contraction.\n\nBased on the analysis of these flags, the most significant flag considering durability and impact is the red flag \"Operating margin has contracted over the period\". This flag is supported by multiple green flags (operating expenses, EPS, free cash flow, return on equity, return on assets, and debt-to-equity ratio) indicating that Tesla's profitability has been negatively impacted over time. The other flags suggest that Tesla's financials have improved in various aspects, but the margin contraction flag remains the most critical due to the support from multiple green flags and its direct link to profitability."
+      },
+      {
+       "section": "valuation",
+       "model": "allam-2-7b",
+       "passed": false,
+       "attempts": 2,
+       "seconds": 4.96,
+       "tokens_per_second": 1408.3,
+       "figures_checked": 8,
+       "figures_unmatched": 3,
+       "first_draft_violations": [
+        "Number '1880' near \"...ergy solutions. Today's stock price of $1,880 implies t...\" doesn't trace to any figure in the analysis record.",
+        "Number '1.2' near \"...rise value-to-sales (EV/Sales) ratio is 1.2, suggesti...\" doesn't trace to any figure in the analysis record.",
+        "Number '1880' near \"...s.\n\nIn summary, today's stock price of $1,880 implies t...\" doesn't trace to any figure in the analysis record."
+       ],
+       "final_violations": [
+        "Number '1880' near \"...on methods. The current stock price of $1,880 implies t...\" doesn't trace to any figure in the analysis record.",
+        "Number '100.0' near \"...is higher than the historical median of 100.0. This ind...\" doesn't trace to any figure in the analysis record.",
+        "Number '1880' near \"...h growth potential. The stock price of $1,880 implies t...\" doesn't trace to any figure in the analysis record."
+       ],
+       "first_draft_categories": [
+        "ungrounded number"
+       ],
+       "final_categories": [
+        "ungrounded number"
+       ],
+       "words": 327,
+       "text": "Based on the provided facts, we can analyze Tesla's stock price using various valuation methods. The current stock price of $1,880 implies that the market is expecting the company to grow significantly in the future. To understand the implications of this price, we should consider the following:\n\n1. The company's trailing price-to-earnings (PE) ratio is 380.0, which is higher than the historical median of 100.0. This indicates that the market is valuing Tesla at a premium compared to its past performance.\n2. The company's enterprise value-to-EBITDA (EV/EBITDA) ratio is 13.0, which is higher than the historical median of 5.0. This suggests that the market is expecting Tesla to grow significantly in the future, as the EV/EBITDA ratio is not typically used for companies with high growth potential.\n3. The company's price-to-sales (P/S) ratio is 15.0, which is higher than the historical median of 2.0. This indicates that the market is expecting Tesla to experience strong growth in the future, as the P/S ratio is not typically used for companies with high growth potential.\n4. The company's enterprise value-to-EBIT (EV/EBIT) ratio is 13.0, which is higher than the historical median of 4.0. This suggests that the market is expecting Tesla to grow significantly in the future, as the EV/EBIT ratio is not typically used for companies with high growth potential.\n5. The company's price-to-cash-flow (P/CF) ratio is 15.0, which is higher than the historical median of 2.0. This indicates that the market is expecting Tesla to grow significantly in the future, as the P/CF ratio is not typically used for companies with high growth potential.\n\nIn summary, the market is expecting Tesla to experience strong growth in the future, as indicated by the high valuation multiples of EV/EBIT, EV/EBITDA, P/S, and P/CF ratios. However, the historical median values for these ratios are not applicable to companies with high growth potential. The stock price of $1,880 implies that the market is expecting Tesla to grow significantly in the future."
+      },
+      {
+       "section": "verdict",
+       "model": "allam-2-7b",
+       "passed": false,
+       "attempts": 1,
+       "seconds": 1.26,
+       "tokens_per_second": null,
+       "figures_checked": 0,
+       "figures_unmatched": 0,
+       "first_draft_violations": [
+        "Model returned no output (Ollama unreachable, model not pulled, or empty response)."
+       ],
+       "final_violations": [
+        "Model returned no output (Ollama unreachable, model not pulled, or empty response)."
+       ],
+       "first_draft_categories": [
+        "no output"
+       ],
+       "final_categories": [
+        "no output"
+       ],
+       "words": 0,
+       "text": ""
+      }
+     ]
+    }
+   },
+   "placement": {
+    "allam-2-7b": {
+     "gpu_pct": "cloud",
+     "loaded_gb": "cloud"
+    }
+   },
+   "request_options": {}
+  }
+ },
+ "provider": "groq",
+ "tickers": [
+  "AAPL",
+  "JPM",
+  "MSFT",
+  "TSLA"
+ ],
+ "seed": 42
+}

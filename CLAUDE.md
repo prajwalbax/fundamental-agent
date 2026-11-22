@@ -29,7 +29,16 @@ python -m agent AAPL
 python -m agent AAPL --model llama3.1:8b-instruct-q4_K_M
 python -m agent AAPL --no-browser
 python -m agent AAPL --no-llm      # raw computed facts only, no Ollama needed
-python -m agent AAPL --pdf         # also export reports/<TICKER>_<date>.pdf
+python -m agent AAPL --no-pdf      # PDF is written by default
+python -m agent AAPL --allow-unpinned   # dev run without model digests in .env
+
+python -m agent batch AAPL MSFT --workers 4
+python -m agent regenerate <run_id> [--narrate]
+python -m agent golden capture|approve|diff|review [TICKERS]
+python -m agent runs stats --since 1d
+python -m agent prune [--dry-run]
+python -m agent models             # prints the .env digest lines
+python -m agent schemas            # re-export schemas/*.json after a contract change
 
 # Tests
 pytest
@@ -44,12 +53,38 @@ pulled for `--no-llm`-less runs; `.env` (copy from `.env.example`) sets
 must identify you/your app with a contact email — SEC EDGAR requires this on
 every request (`agent/data/segments.py`). `OLLAMA_INTERPRETIVE_MODEL` (default
 `llama3.1:8b-instruct-q4_K_M`, override per run with `--interpretive-model`)
-writes the business, moat and verdict stages; it silently falls back to `OLLAMA_MODEL`
-if not pulled.
+writes the business, moat and verdict stages. A missing interpretive model stops the run
+unless `--allow-model-fallback`; an empty or changed `OLLAMA_*_DIGEST` stops it unless
+`--allow-unpinned` (both recorded in the manifest). Never add a silent fallback.
 
 ## Architecture
 
-Pipeline, driven by `agent/report/builder.py: build_report()`:
+`Fundamental Analysis Agent Enterprise System Design.md` is the target design; Phase 1
+is implemented. Pipeline, driven by `agent/orchestrator.py: run(RunOptions)`:
+
+0. **Orchestrator and contracts.** `run()` executes ingest → analyze → narrate+ground →
+   render, times each stage and always writes `runs/<run_id>/manifest.json` (plus
+   `record.json`, `narratives.json`). Run status is `ok` (all sections grounded; MD,
+   HTML, PDF to `reports/<run_id>.*`), `held` (a section failed grounding twice; nothing
+   in `reports/`, a review bundle in `reports/held/<run_id>/`) or `failed` (no data and
+   no cache, or model unavailable). PDF failure is non-fatal. Contracts live in
+   `agent/contracts/` (`snapshot.v1`, `analysis.v1`, `manifest.v1`, canonical SHA-256
+   hashing); `tests/test_contracts.py` fails if `schemas/*.json` drift from the models,
+   so run `python -m agent schemas` after changing one, and bump the version if a
+   required field changed.
+   - **Ingestion** (`agent/data/ingest.py`) goes through a `DataSource`
+     (`agent/data/sources.py`, the licensed-feed seam) and writes an immutable snapshot
+     (`agent/data/snapshot_store.py`, `snapshots/<TICKER>/<ts>_<hash>.json`, never
+     overwritten). A snapshot within `SNAPSHOT_TTL_HOURS` is reused; on a fetch failure
+     the newest cached one is used and the run is marked stale.
+   - **Analysis record** (`agent/analysis/record.py: build_record(snapshot)`) runs the
+     builders below unchanged and indexes every number into `figures` with a formula ID
+     from `agent/analysis/formulas.py`. **A new metric must be registered there**, or
+     `build_record` raises `UnregisteredFigureError`. The record must not read the clock:
+     the same snapshot must always give the same hash (`regenerate` and the golden set
+     depend on it).
+
+Steps 1-5 below are the stages it calls:
 
 1. **`agent/data/fetch.py`** — pulls raw data from `yfinance` and normalizes
    it into the Pydantic schemas in `agent/data/schemas.py` (`CompanyData`).
@@ -132,14 +167,32 @@ Pipeline, driven by `agent/report/builder.py: build_report()`:
      is only set when no reverse DCF applies — it duplicates the DCF and the
      small model kept inverting it.
 
-4. **`agent/llm/`** — narration only, via a local Ollama server.
-   - `client.py` — thin wrapper: one retry, then a safe fallback string. A
-     flaky or not-yet-pulled model degrades the report, never crashes it.
-     Calls use `think=False` because reasoning models (Qwen3.x and similar)
-     default to a hidden chain-of-thought that can take minutes and leave
-     `content` empty for a narration task that doesn't need it.
-     `generate_checked()` wraps `generate()` with the fact-check below.
-   - `guard.py` — deterministic fact-check of a narration draft against the
+4. **`agent/llm/`** — narration only, via a local Ollama server. Narration receives
+   only the analysis record, never the snapshot.
+   - `client.py` — `generate()` returns a `GenerationResult` (one transport retry,
+     fixed seed, tokens/sec) instead of raising. Calls use `think=False` because
+     reasoning models (Qwen3.x and similar) default to a hidden chain-of-thought
+     that can take minutes and leave `content` empty for a narration task that
+     doesn't need it. `generate_checked()` fact-checks and grounds the draft,
+     re-prompts once, and on a second failure returns `passed=False`, which holds
+     the run. Calls share a semaphore sized by `OLLAMA_NUM_PARALLEL`.
+   - `models.py` — model resolution and digest pinning (see Commands).
+   - `untrusted.py` — the business summary is scraped web text; it is fenced in
+     `<source_quote>` tags and its numbers are never figures, so the model can't
+     cite them. This is a documented deviation from the design's "no web text".
+   - `guard.py` — `ground()` traces every number in prose to record figure IDs
+     (dollar figures also match at millions/billions/trillions scale; tolerance is
+     half a unit of written precision or 1%). A number written as part of a name
+     from `record.labels()` (company and segment names, e.g. "Microsoft 365") is
+     exempt; a bare number is still checked. `evaluate()` = rules + grounding.
+     Segment names pass through `segments.normalize_label()` (filers spell some
+     digits out, e.g. Microsoft's `ThreeSixFive`), both at fetch and in
+     `build_record`, so old snapshots get the fix too.
+   - Every Ollama call sends `num_ctx` (`OLLAMA_NUM_CTX`, default 8192): the 4,096
+     default is too small once the verdict prompt carries the earlier narratives,
+     and Ollama rejects the call. It costs GPU memory (the 8B model goes from 75% to
+     68% on a 6 GB GPU).
+     The rules are a deterministic fact-check of a narration draft against the
      same facts dict it was given. Each rule exists because a local model
      actually made that mistake: an actual period called "projected"; an
      incomplete score called "perfect"; buy/sell/price-target language;
@@ -151,22 +204,25 @@ Pipeline, driven by `agent/report/builder.py: build_report()`:
      Known gap: it can't catch a real number attached to the wrong label
      (e.g. a revenue share described as a gross-profit share).
    - `narrate.py` — fills the five per-section prompt templates in
-     `agent/llm/prompts/*.md` with computed facts (as JSON) and calls
-     `client.generate_checked()` with that same facts dict. Uses plain string
-     replacement, not `str.format`, so a business summary containing a
-     literal `{`/`}` can never break template filling. Any fact-check
-     violations are collected into module-level `last_audit`, which
-     `report/builder.py` reads into `report["narration_audit"]` after
-     clearing it at the start of each run.
-   - `builder.py` narration order is sequential, not parallel: the verdict
+     `agent/llm/prompts/*.md` with facts from the record (as JSON) and calls
+     `client.generate_checked()` with that same facts dict and the record's
+     figures. Uses plain string replacement, not `str.format`, and fills the
+     summary last, so a summary containing a literal `{`/`}` or a placeholder
+     name can never break template filling. Each section returns a
+     `CheckedResult`; no module-level state, so batch threads are safe.
+     `prompt_versions()` hashes the templates for the manifest.
+   - `narrate_all()` order is sequential, not parallel: the verdict
      stage is handed the already-written moat and flags narratives so it can
      stay consistent with them. Business, moat and verdict go to the
      interpretive model (the 4B model failed the moat fact-check twice and the
      section came out blank, and mislabeled revenue share as gross-profit share
      in the business stage); flags and valuation use the base model.
 
-5. **`agent/report/`** — assembles everything `build_report()` returns into
-   output:
+5. **`agent/report/`** — `builder.py: assemble_report()` builds the one report object
+   (record + narratives + manifest summary: as-of time, stale/held banners,
+   watermark, methodology appendix from the formula registry) that all three
+   renderers read. Bump `RENDERER_VERSION` in `agent/report/__init__.py` when
+   output changes. Rendered files are immutable; the run ID is in the filename.
    - `render_markdown.py` — printed to the terminal via Rich.
    - `render_html.py` — interactive HTML with inline-JS-drawn SVG charts,
      written to `reports/<TICKER>_<date>.html` and auto-opened in the browser.
@@ -184,8 +240,12 @@ Pipeline, driven by `agent/report/builder.py: build_report()`:
 
 All test files are known-input/known-output and rule-trigger checks against
 fixture `YearFinancials`/`CompanyData` objects (and, for `test_segments.py`, a
-small inline-XBRL HTML fixture) — no network calls, no LLM. `conftest.py` just
-puts the repo root on `sys.path`. `lxml` and `requests` (for
+small inline-XBRL HTML fixture) — no network calls, no LLM. `tests/fixtures.py` holds
+a realistic `CompanyData`/snapshot; `tests/test_orchestrator.py` runs the whole
+pipeline with a fake `DataSource` and a monkeypatched `client.generate`.
+`tests/test_golden.py` rebuilds every frozen snapshot under `tests/golden/` and fails
+on any figure change: if the change is intended, `python -m agent golden approve`.
+`conftest.py` just puts the repo root on `sys.path`. `lxml` and `requests` (for
 `agent/data/segments.py`) must be installed into the venv, not just listed in
 `requirements.txt` — `pip install -r requirements.txt` after pulling changes
 that touch dependencies.

@@ -1,0 +1,383 @@
+{
+  "$defs": {
+    "ModelPin": {
+      "properties": {
+        "digest": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Digest"
+        },
+        "pinned_digest": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pinned Digest"
+        },
+        "role": {
+          "title": "Role",
+          "type": "string"
+        },
+        "tag": {
+          "title": "Tag",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "tag"
+      ],
+      "title": "ModelPin",
+      "type": "object"
+    },
+    "SectionResult": {
+      "properties": {
+        "attempts": {
+          "default": 0,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "figures_checked": {
+          "default": 0,
+          "title": "Figures Checked",
+          "type": "integer"
+        },
+        "figures_unmatched": {
+          "default": 0,
+          "title": "Figures Unmatched",
+          "type": "integer"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "section": {
+          "title": "Section",
+          "type": "string"
+        },
+        "tokens_per_second": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tokens Per Second"
+        },
+        "violations": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Violations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "section",
+        "passed"
+      ],
+      "title": "SectionResult",
+      "type": "object"
+    },
+    "StageTiming": {
+      "properties": {
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "ok": {
+          "default": true,
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "seconds": {
+          "title": "Seconds",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "seconds"
+      ],
+      "title": "StageTiming",
+      "type": "object"
+    },
+    "ValidatorResult": {
+      "properties": {
+        "figures_checked": {
+          "default": 0,
+          "title": "Figures Checked",
+          "type": "integer"
+        },
+        "figures_failed": {
+          "default": 0,
+          "title": "Figures Failed",
+          "type": "integer"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "sections": {
+          "items": {
+            "$ref": "#/$defs/SectionResult"
+          },
+          "title": "Sections",
+          "type": "array"
+        }
+      },
+      "required": [
+        "passed"
+      ],
+      "title": "ValidatorResult",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "analysis_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Analysis Sha256"
+    },
+    "finished_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Finished At"
+    },
+    "model_fallback_used": {
+      "default": false,
+      "title": "Model Fallback Used",
+      "type": "boolean"
+    },
+    "models": {
+      "items": {
+        "$ref": "#/$defs/ModelPin"
+      },
+      "title": "Models",
+      "type": "array"
+    },
+    "narration": {
+      "default": "llm",
+      "enum": [
+        "llm",
+        "skipped"
+      ],
+      "title": "Narration",
+      "type": "string"
+    },
+    "outputs": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Outputs",
+      "type": "object"
+    },
+    "peak_memory_mb": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Peak Memory Mb"
+    },
+    "prompt_versions": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Prompt Versions",
+      "type": "object"
+    },
+    "renderer_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Renderer Version"
+    },
+    "retries": {
+      "default": 0,
+      "title": "Retries",
+      "type": "integer"
+    },
+    "run_id": {
+      "title": "Run Id",
+      "type": "string"
+    },
+    "schema_version": {
+      "const": "manifest.v1",
+      "default": "manifest.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "snapshot_age_hours": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Snapshot Age Hours"
+    },
+    "snapshot_fetched_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Snapshot Fetched At"
+    },
+    "snapshot_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Snapshot Sha256"
+    },
+    "stages": {
+      "items": {
+        "$ref": "#/$defs/StageTiming"
+      },
+      "title": "Stages",
+      "type": "array"
+    },
+    "stale": {
+      "default": false,
+      "title": "Stale",
+      "type": "boolean"
+    },
+    "started_at": {
+      "title": "Started At",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "held",
+        "failed"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "status_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Status Reason"
+    },
+    "ticker": {
+      "title": "Ticker",
+      "type": "string"
+    },
+    "tool_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Tool Version"
+    },
+    "validator": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ValidatorResult"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "run_id",
+    "ticker",
+    "status",
+    "started_at"
+  ],
+  "title": "ManifestV1",
+  "type": "object"
+}

@@ -1,0 +1,5 @@
+﻿llama3.2:3b :: exit 0 :: 87s
+phi4-mini :: exit 0 :: 475s
+qwen3:4b :: exit 0 :: 467s
+gemma3:4b :: exit 0 :: 613s
+PULLS DONE

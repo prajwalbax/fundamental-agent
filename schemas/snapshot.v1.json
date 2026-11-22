@@ -1,0 +1,875 @@
+{
+  "$defs": {
+    "CompanyData": {
+      "description": "Everything fetched for one ticker, before any analysis is run on it.",
+      "properties": {
+        "dividends_per_share": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "default": {},
+          "title": "Dividends Per Share",
+          "type": "object"
+        },
+        "filing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FilingFacts"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "historical_pes": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "default": {},
+          "title": "Historical Pes",
+          "type": "object"
+        },
+        "holders": {
+          "$ref": "#/$defs/HoldersInfo"
+        },
+        "peer_pes": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "default": {},
+          "title": "Peer Pes",
+          "type": "object"
+        },
+        "profile": {
+          "$ref": "#/$defs/CompanyProfile"
+        },
+        "quarters": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/YearFinancials"
+          },
+          "title": "Quarters",
+          "type": "array"
+        },
+        "splits": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "default": {},
+          "title": "Splits",
+          "type": "object"
+        },
+        "ttm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/YearFinancials"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "valuation": {
+          "$ref": "#/$defs/ValuationInfo"
+        },
+        "years": {
+          "items": {
+            "$ref": "#/$defs/YearFinancials"
+          },
+          "title": "Years",
+          "type": "array"
+        }
+      },
+      "required": [
+        "profile",
+        "years",
+        "holders",
+        "valuation"
+      ],
+      "title": "CompanyData",
+      "type": "object"
+    },
+    "CompanyProfile": {
+      "properties": {
+        "current_price": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Current Price"
+        },
+        "industry": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Industry"
+        },
+        "market_cap": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Market Cap"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "sector": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sector"
+        },
+        "shares_outstanding": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shares Outstanding"
+        },
+        "summary": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Summary"
+        },
+        "ticker": {
+          "title": "Ticker",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ticker",
+        "name"
+      ],
+      "title": "CompanyProfile",
+      "type": "object"
+    },
+    "FilingFacts": {
+      "description": "Figures read straight from the latest 10-K, used both for segments and to cross-check yfinance.",
+      "properties": {
+        "capex": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Capex"
+        },
+        "fiscal_year_label": {
+          "title": "Fiscal Year Label",
+          "type": "string"
+        },
+        "marketable_securities_noncurrent": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Marketable Securities Noncurrent"
+        },
+        "segments": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SegmentData"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "fiscal_year_label"
+      ],
+      "title": "FilingFacts",
+      "type": "object"
+    },
+    "GrossProfitSplit": {
+      "description": "Revenue/cost for a member the filing reports cost of sales for (e.g. Apple's Products vs Services).",
+      "properties": {
+        "cost_of_revenue": {
+          "title": "Cost Of Revenue",
+          "type": "number"
+        },
+        "gross_margin_pct": {
+          "title": "Gross Margin Pct",
+          "type": "number"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "pct_of_gross_profit": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pct Of Gross Profit"
+        },
+        "pct_of_revenue": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pct Of Revenue"
+        },
+        "revenue": {
+          "title": "Revenue",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "revenue",
+        "cost_of_revenue",
+        "gross_margin_pct"
+      ],
+      "title": "GrossProfitSplit",
+      "type": "object"
+    },
+    "HoldersInfo": {
+      "properties": {
+        "insider_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Insider Pct"
+        },
+        "institutions_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Institutions Pct"
+        }
+      },
+      "title": "HoldersInfo",
+      "type": "object"
+    },
+    "SegmentData": {
+      "properties": {
+        "fiscal_year_label": {
+          "title": "Fiscal Year Label",
+          "type": "string"
+        },
+        "gross_split": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/GrossProfitSplit"
+          },
+          "title": "Gross Split",
+          "type": "array"
+        },
+        "lines": {
+          "items": {
+            "$ref": "#/$defs/SegmentLine"
+          },
+          "title": "Lines",
+          "type": "array"
+        },
+        "reconciles": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reconciles"
+        },
+        "segment_sum": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Segment Sum"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "total_revenue": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total Revenue"
+        }
+      },
+      "required": [
+        "source",
+        "fiscal_year_label",
+        "lines"
+      ],
+      "title": "SegmentData",
+      "type": "object"
+    },
+    "SegmentLine": {
+      "properties": {
+        "axis": {
+          "title": "Axis",
+          "type": "string"
+        },
+        "cost_of_revenue": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "default": {},
+          "title": "Cost Of Revenue",
+          "type": "object"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "pct_of_revenue_latest": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pct Of Revenue Latest"
+        },
+        "revenue": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "default": {},
+          "title": "Revenue",
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "axis"
+      ],
+      "title": "SegmentLine",
+      "type": "object"
+    },
+    "SourceInfo": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference"
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Version"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "SourceInfo",
+      "type": "object"
+    },
+    "ValuationInfo": {
+      "properties": {
+        "ev_to_ebitda": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ev To Ebitda"
+        },
+        "forward_pe": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Forward Pe"
+        },
+        "peg_ratio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Peg Ratio"
+        },
+        "price_to_book": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Price To Book"
+        },
+        "trailing_pe": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Trailing Pe"
+        }
+      },
+      "title": "ValuationInfo",
+      "type": "object"
+    },
+    "YearFinancials": {
+      "description": "One fiscal year's worth of statement line items. None means yfinance didn't report it.",
+      "properties": {
+        "buybacks": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Buybacks"
+        },
+        "capex": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Capex"
+        },
+        "cash": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cash"
+        },
+        "cash_and_investments": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cash And Investments"
+        },
+        "current_assets": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Current Assets"
+        },
+        "current_liabilities": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Current Liabilities"
+        },
+        "dividends": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dividends"
+        },
+        "ebit": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ebit"
+        },
+        "eps_diluted": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Eps Diluted"
+        },
+        "gross_profit": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gross Profit"
+        },
+        "interest_expense": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Interest Expense"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "long_term_marketable_securities": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Long Term Marketable Securities"
+        },
+        "net_income": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Net Income"
+        },
+        "operating_cash_flow": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Operating Cash Flow"
+        },
+        "operating_income": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Operating Income"
+        },
+        "period_end": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Period End"
+        },
+        "retained_earnings": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retained Earnings"
+        },
+        "revenue": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revenue"
+        },
+        "stock_based_comp": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Stock Based Comp"
+        },
+        "total_assets": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total Assets"
+        },
+        "total_debt": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total Debt"
+        },
+        "total_liabilities": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total Liabilities"
+        }
+      },
+      "required": [
+        "label"
+      ],
+      "title": "YearFinancials",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "fetched_at": {
+      "title": "Fetched At",
+      "type": "string"
+    },
+    "gaps": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "title": "Gaps",
+      "type": "object"
+    },
+    "payload": {
+      "$ref": "#/$defs/CompanyData"
+    },
+    "schema_version": {
+      "const": "snapshot.v1",
+      "default": "snapshot.v1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "sha256": {
+      "title": "Sha256",
+      "type": "string"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/SourceInfo"
+      },
+      "title": "Sources",
+      "type": "array"
+    },
+    "summary_sha256": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Summary Sha256"
+    },
+    "ticker": {
+      "title": "Ticker",
+      "type": "string"
+    }
+  },
+  "required": [
+    "ticker",
+    "fetched_at",
+    "sources",
+    "payload",
+    "sha256"
+  ],
+  "title": "SnapshotV1",
+  "type": "object"
+}

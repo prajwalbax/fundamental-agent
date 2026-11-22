@@ -7,6 +7,8 @@ Industry: {industry}
 Official business summary:
 {summary}
 
+{untrusted_note}
+
 Revenue and gross-profit mix from the company's own latest 10-K:
 {segments_json}
 

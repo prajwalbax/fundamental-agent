@@ -1,0 +1,4 @@
+  openai/gpt-oss-120b AAPL: 5/5 passed in 10.3s (+10s rate-limit wait, 0 errors)
+  openai/gpt-oss-120b JPM: 5/5 passed in 13.9s (+50s rate-limit wait, 0 errors)
+  openai/gpt-oss-120b MSFT: 5/5 passed in 17.2s (+79s rate-limit wait, 0 errors)
+  openai/gpt-oss-120b TSLA: 5/5 passed in 13.7s (+68s rate-limit wait, 0 errors)

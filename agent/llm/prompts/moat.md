@@ -2,7 +2,10 @@ You are assessing whether {name} ({ticker}) has a durable competitive advantage 
 
 Sector: {sector}
 Industry: {industry}
-Business summary: {summary}
+Business summary:
+{summary}
+
+{untrusted_note}
 
 Computed financial facts relevant to moat strength (all fiscal years listed are actual reported results, never projections or forecasts):
 {facts_json}

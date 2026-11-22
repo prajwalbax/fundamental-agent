@@ -17,8 +17,9 @@ already-computed facts and asked to interpret them.
    ollama pull qwen3.5:4b
    ```
    The business, moat and verdict stages use a larger model, `llama3.1:8b-instruct-q4_K_M` by
-   default (`ollama pull llama3.1:8b-instruct-q4_K_M`); if it isn't pulled they fall
-   back to the base model. Override per run with `--interpretive-model`.
+   default (`ollama pull llama3.1:8b-instruct-q4_K_M`). If it isn't pulled the run stops
+   rather than silently switching models; pass `--allow-model-fallback` to use the base
+   model instead (recorded in the run manifest). Override per run with `--interpretive-model`.
 
 2. Make sure Ollama is running (`ollama serve`, or it's already running as a service).
 
@@ -33,19 +34,38 @@ already-computed facts and asked to interpret them.
    Also set `SEC_USER_AGENT` to something identifying you/your app with a contact
    email — SEC EDGAR (used for segment data) requires this on every request.
 
+5. Pin the models by digest. Run `python -m agent models` and paste the two
+   `..._DIGEST=` lines it prints into `.env`. A narrated run refuses an unpinned
+   or changed model; `--allow-unpinned` overrides that for development runs.
+
 ## Usage
 
 ```bash
 python -m agent AAPL
 python -m agent AAPL --model llama3.1:8b-instruct-q4_K_M
-python -m agent AAPL --no-browser
-python -m agent AAPL --no-llm          # raw computed facts only, no Ollama needed
-python -m agent AAPL --pdf             # also export reports/<TICKER>_<date>.pdf
+python -m agent AAPL --no-browser --no-pdf
+python -m agent AAPL --no-llm          # computed facts only, no Ollama needed
+python -m agent AAPL --refresh         # ignore a cached snapshot younger than SNAPSHOT_TTL_HOURS
+
+python -m agent batch AAPL MSFT JPM TSLA --workers 4
+python -m agent regenerate <run_id> [--narrate]   # rebuild a past run, check the numbers match
+python -m agent golden capture|approve|diff|review [TICKERS]
+python -m agent runs stats --since 1d    # failure rates, latency, alert thresholds
+python -m agent prune [--dry-run]        # delete snapshots past 400 days
+python -m agent models                   # pulled models and the .env digest lines
+python -m agent schemas                  # re-export schemas/*.json
 ```
 
-Each run prints a Markdown report to the terminal and writes an interactive HTML
-report (same visual style as the Fundamentals Lab — real charts, not text) to
-`reports/<TICKER>_<date>.html`, opened in your browser automatically.
+Each run goes through ingest, analyze, narrate (with a grounding check) and render,
+and writes a manifest to `runs/<run_id>/`. A run ends in one of three states:
+
+- **ok**: every number in the narrative traced to a computed figure. MD, HTML and PDF
+  are written to `reports/<run_id>.*` and the HTML opens in your browser.
+- **held**: a section failed the grounding check twice. Nothing is released; a draft
+  and the violations go to `reports/held/<run_id>/` for a reviewer.
+- **failed**: no data could be fetched and none was cached, or the model was unavailable.
+
+The exit code is 0, 2 and 1 respectively.
 
 ## What's new since the first pass
 
@@ -76,7 +96,28 @@ is addressed now:
 - **Narration is fact-checked** (`agent/llm/guard.py`) against the same computed
   facts it was given — catching a model calling an actual year "projected," an
   incomplete score "perfect," or a number that isn't in the facts — with one
-  retry, then a withheld placeholder, rather than showing an unverified claim.
+  retry. A second failure now holds the whole report instead of shipping it.
+
+## Enterprise Phase 1 (from the system design)
+
+`Fundamental Analysis Agent Enterprise System Design.md` describes the target
+architecture. Phase 1 is implemented:
+
+- **Snapshots** (`agent/data/snapshot_store.py`): immutable, SHA-256-hashed raw data per
+  ticker and fetch time under `snapshots/`, reused within `SNAPSHOT_TTL_HOURS`. If Yahoo
+  fails, the newest cached snapshot is used and the report carries a stale-data banner.
+- **Analysis record** (`agent/analysis/record.py`): every figure with a unit, formula ID
+  (`agent/analysis/formulas.py`) and its snapshot inputs. The same snapshot always gives
+  the same record hash.
+- **Grounding** (`agent/llm/guard.py`): every number in the narrative must trace to a
+  figure in the record, or the run is held.
+- **Contracts** (`agent/contracts/`): `snapshot.v1`, `analysis.v1`, `manifest.v1`, exported
+  as JSON Schema to `schemas/`.
+- **Golden set** (`tests/golden/`): frozen snapshots whose records must not change.
+
+Two documented deviations from the design: the business summary still reaches the
+model, fenced as untrusted text whose numbers can't be cited; and the three renderers
+share one report object rather than one Markdown source, so the HTML charts survive.
 
 ## Limitations, honestly
 
@@ -110,19 +151,27 @@ is addressed now:
 ```
 agent/
   config.py              # .env-driven settings
+  orchestrator.py        # runs the stages, writes the manifest
+  regenerate.py, golden.py, ops.py   # reproducibility, golden set, stats/prune
+  contracts/             # snapshot.v1, analysis.v1, manifest.v1 + hashing
   data/
-    fetch.py              # yfinance fetch (years, quarters, TTM, peer/historical P/E)
+    fetch.py              # yfinance fetch (years, quarters, TTM, peer/historical P/E, splits)
     segments.py            # SEC EDGAR 10-K inline-XBRL segment revenue
+    sources.py             # DataSource seam (licensed feed in Phase 2)
+    snapshot_store.py, ingest.py   # immutable snapshots, TTL, stale fallback
     schemas.py             # Pydantic schemas
-  analysis/               # pure Python: metrics, flags, valuation (no LLM)
+  analysis/               # pure Python: metrics, flags, valuation, formulas, record (no LLM)
   llm/
-    client.py              # Ollama wrapper + fact-checked generation
-    guard.py                # deterministic narration fact-checking
-    narrate.py              # per-section prompt filling
+    client.py              # Ollama wrapper + grounded generation
+    guard.py                # deterministic fact-check and grounding
+    models.py               # digest pinning, no silent fallback
+    narrate.py              # per-section prompt filling from the record
+    untrusted.py            # fencing for the business summary
     prompts/                 # per-section prompt templates
-  report/                 # assembles the report, renders Markdown + HTML
+  report/                 # report object, renders Markdown + HTML + PDF
   __main__.py              # CLI entrypoint
+schemas/                  # exported JSON Schemas
 tests/
-  test_metrics.py, test_flags.py, test_ttm.py, test_valuation.py,
-  test_guard.py, test_segments.py   # known-input/known-output + rule-trigger checks
+  golden/                 # frozen snapshots + approved records
+  test_*.py               # known-input/known-output, rule-trigger and pipeline checks
 ```

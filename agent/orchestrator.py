@@ -1,0 +1,278 @@
+"""Runs one report end to end and records it in a run manifest.
+
+Stages, in order: ingest -> analyze -> narrate (with grounding) -> render. Every stage is
+timed and written to runs/<run_id>/manifest.json, whatever the outcome:
+
+- ok:     every narrated section passed the grounding check; MD, HTML and PDF are
+          written to reports/<run_id>.*
+- held:   a section failed grounding twice. Nothing goes to reports/; a review bundle
+          goes to reports/held/<run_id>/ (design runbook: "hold report, route to reviewer").
+- failed: ingestion failed with no cached snapshot, or the model wasn't usable
+          (design runbook: "do not fall back to a different model silently").
+
+`run()` takes plain options and returns a plain result, so a Phase 2 API worker can call
+it directly.
+"""
+from __future__ import annotations
+
+import json
+import time
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Optional
+
+from agent import __version__
+from agent.analysis.record import build_record
+from agent.config import settings
+from agent.contracts.hashing import file_hash
+from agent.contracts.manifest import ManifestV1, SectionResult, StageTiming, ValidatorResult
+from agent.contracts.record import AnalysisRecordV1
+from agent.data import snapshot_store
+from agent.data.ingest import IngestResult, ingest
+from agent.data.sources import DataSource
+from agent.llm import narrate
+from agent.llm.client import CheckedResult
+from agent.llm.models import ModelError, resolve
+from agent.report import RENDERER_VERSION
+from agent.report.builder import SKIPPED, assemble_report
+
+
+@dataclass
+class RunOptions:
+    ticker: str
+    use_llm: bool = True
+    model: Optional[str] = None
+    interpretive_model: Optional[str] = None
+    pdf: bool = True
+    refresh: bool = False
+    allow_model_fallback: bool = False
+    allow_unpinned: bool = False
+    snapshot_sha256: Optional[str] = None  # regenerate from this exact snapshot instead of ingesting
+    source: Optional[DataSource] = None  # injected in tests; defaults to yfinance
+    reports_dir: Optional[Path] = None
+    runs_dir: Optional[Path] = None
+    snapshots_dir: Optional[Path] = None
+
+
+@dataclass
+class RunResult:
+    manifest: ManifestV1
+    run_dir: Optional[Path] = None
+    record: Optional[AnalysisRecordV1] = None
+    report: Optional[dict] = None
+    outputs: dict[str, Path] = field(default_factory=dict)
+    held_dir: Optional[Path] = None
+
+    @property
+    def status(self) -> str:
+        return self.manifest.status
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _peak_memory_mb() -> Optional[float]:
+    try:
+        import psutil
+
+        info = psutil.Process().memory_info()
+        peak = getattr(info, "peak_wset", None) or getattr(info, "rss", None)
+        return round(peak / 1e6, 1) if peak else None
+    except Exception:
+        return None
+
+
+class _Stages:
+    def __init__(self, manifest: ManifestV1):
+        self.manifest = manifest
+
+    @contextmanager
+    def stage(self, name: str):
+        start = time.perf_counter()
+        timing = StageTiming(name=name, seconds=0.0)
+        try:
+            yield timing
+        except Exception as e:
+            timing.ok = False
+            timing.error = f"{type(e).__name__}: {e}"
+            raise
+        finally:
+            timing.seconds = round(time.perf_counter() - start, 3)
+            self.manifest.stages.append(timing)
+
+
+def _run_id(ticker: str, started: datetime, record_hash: Optional[str]) -> str:
+    stamp = started.strftime("%Y%m%dT%H%M%S") + f"{started.microsecond // 1000:03d}Z"
+    return f"{ticker}_{stamp}_{(record_hash or 'nohash')[:8]}"
+
+
+def _write_json(path: Path, obj) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    text = obj.model_dump_json(indent=2) if hasattr(obj, "model_dump_json") else json.dumps(obj, indent=2, default=str)
+    path.write_text(text, encoding="utf-8")
+
+
+def _section_result(section: str, model: str, r: CheckedResult) -> SectionResult:
+    g = r.grounding
+    return SectionResult(
+        section=section, model=model, passed=r.passed, attempts=r.attempts,
+        figures_checked=g.checked if g else 0, figures_unmatched=len(g.unmatched) if g else 0,
+        violations=r.violations, tokens_per_second=r.tokens_per_second,
+    )
+
+
+def _finish(result: RunResult, runs_root: Path) -> RunResult:
+    m = result.manifest
+    m.finished_at = _now().isoformat(timespec="seconds")
+    m.peak_memory_mb = _peak_memory_mb()
+    run_dir = runs_root / m.run_id
+    _write_json(run_dir / "manifest.json", m)
+    result.run_dir = run_dir
+    return result
+
+
+def _render_outputs(report: dict, base: Path) -> dict[str, Path]:
+    from agent.report.render_html import render_html
+    from agent.report.render_markdown import render_markdown
+
+    base.parent.mkdir(parents=True, exist_ok=True)
+    md_path, html_path = base.with_suffix(".md"), base.with_suffix(".html")
+    for path in (md_path, html_path):
+        if path.exists():
+            raise FileExistsError(f"{path} already exists; rendered reports are immutable")
+    md_path.write_text(render_markdown(report), encoding="utf-8")
+    html_path.write_text(render_html(report), encoding="utf-8")
+    return {"md": md_path, "html": html_path}
+
+
+def run(opts: RunOptions) -> RunResult:
+    ticker = opts.ticker.upper()
+    runs_root = Path(opts.runs_dir or settings.runs_dir)
+    reports_root = Path(opts.reports_dir or settings.reports_dir)
+    started = _now()
+    manifest = ManifestV1(
+        run_id=_run_id(ticker, started, None), ticker=ticker, status="failed",
+        started_at=started.isoformat(timespec="seconds"), tool_version=__version__,
+        renderer_version=RENDERER_VERSION, narration="llm" if opts.use_llm else "skipped",
+    )
+    result = RunResult(manifest=manifest)
+    stages = _Stages(manifest)
+
+    # --- ingest
+    try:
+        with stages.stage("ingest"):
+            if opts.snapshot_sha256:
+                snap = snapshot_store.load(opts.snapshot_sha256, ticker, root=opts.snapshots_dir)
+                ing = IngestResult(snapshot=snap, path=None, reused=True)
+            else:
+                ing = ingest(ticker, refresh=opts.refresh, source=opts.source, root=opts.snapshots_dir)
+    except Exception as e:
+        manifest.status_reason = f"ingestion failed: {type(e).__name__}: {e}"
+        return _finish(result, runs_root)
+    snap = ing.snapshot
+    manifest.stale = ing.stale
+    manifest.snapshot_sha256 = snap.sha256
+    manifest.snapshot_fetched_at = snap.fetched_at
+    manifest.snapshot_age_hours = round(snapshot_store.age_hours(snap), 2)
+    if ing.stale:
+        manifest.status_reason = f"stale: fetch failed ({ing.fetch_error}); using cached snapshot"
+
+    # --- analyze
+    try:
+        with stages.stage("analyze"):
+            record = build_record(snap)
+    except Exception as e:
+        manifest.status_reason = f"analysis failed: {type(e).__name__}: {e}"
+        return _finish(result, runs_root)
+    result.record = record
+    manifest.analysis_sha256 = record.sha256
+    manifest.run_id = _run_id(ticker, started, record.sha256)
+    run_dir = runs_root / manifest.run_id
+    _write_json(run_dir / "record.json", record)
+
+    # --- narrate + ground
+    narratives = {s: SKIPPED for s in narrate.SECTIONS}
+    audit: dict[str, list[str]] = {}
+    held = False
+    if opts.use_llm:
+        manifest.prompt_versions = narrate.prompt_versions()
+        try:
+            with stages.stage("resolve_models"):
+                models = resolve(opts.model, opts.interpretive_model,
+                                 allow_fallback=opts.allow_model_fallback, allow_unpinned=opts.allow_unpinned)
+        except ModelError as e:
+            manifest.status_reason = f"model unavailable: {e}"
+            return _finish(result, runs_root)
+        manifest.models = models.pins
+        manifest.model_fallback_used = models.fallback_used
+
+        with stages.stage("narrate"):
+            sections = narrate.narrate_all(record, models.base, models.interpretive)
+        section_results = [_section_result(name, model, r) for name, (model, r) in sections.items()]
+        manifest.retries = sum(r.retries for _, r in sections.values())
+        manifest.validator = ValidatorResult(
+            passed=all(s.passed for s in section_results),
+            figures_checked=sum(s.figures_checked for s in section_results),
+            figures_failed=sum(s.figures_unmatched for s in section_results),
+            sections=section_results,
+        )
+        narratives = {name: r.text for name, (_, r) in sections.items()}
+        audit = {name: r.first_violations for name, (_, r) in sections.items() if r.passed and r.first_violations}
+        held = not manifest.validator.passed
+        _write_json(run_dir / "narratives.json", {
+            name: {"model": model, "passed": r.passed, "attempts": r.attempts, "text": r.text,
+                   "violations": r.violations, "first_draft_violations": r.first_violations,
+                   "grounded_figures": [vars(g) for g in (r.grounding.matched if r.grounding else [])]}
+            for name, (model, r) in sections.items()
+        })
+    else:
+        manifest.validator = ValidatorResult(passed=True)
+
+    manifest.status = "held" if held else "ok"
+    if held:
+        failed = [s.section for s in manifest.validator.sections if not s.passed]
+        manifest.status_reason = f"held: grounding check failed for {', '.join(failed)}"
+
+    # --- render
+    report = assemble_report(record, narratives, manifest, audit)
+    result.report = report
+    try:
+        with stages.stage("render"):
+            if held:
+                held_dir = reports_root / "held" / manifest.run_id
+                from agent.report.render_markdown import render_markdown
+
+                held_dir.mkdir(parents=True, exist_ok=True)
+                (held_dir / "draft.md").write_text(render_markdown(report), encoding="utf-8")
+                _write_json(held_dir / "review.json", {
+                    "run_id": manifest.run_id,
+                    "reason": manifest.status_reason,
+                    "sections": [s.model_dump() for s in manifest.validator.sections if not s.passed],
+                })
+                result.held_dir = held_dir
+                outputs = {"draft_md": held_dir / "draft.md", "review": held_dir / "review.json"}
+            else:
+                outputs = _render_outputs(report, reports_root / manifest.run_id)
+    except Exception as e:
+        manifest.status = "failed"
+        manifest.status_reason = f"render failed: {type(e).__name__}: {e}"
+        return _finish(result, runs_root)
+
+    # PDF is its own stage: a missing browser costs the PDF, not the MD and HTML.
+    if not held and opts.pdf:
+        try:
+            with stages.stage("render_pdf"):
+                from agent.report.render_pdf import render_pdf
+
+                pdf_path = outputs["html"].with_suffix(".pdf")
+                render_pdf(outputs["html"], pdf_path)
+                outputs["pdf"] = pdf_path
+        except Exception as e:
+            note = f"PDF export failed: {type(e).__name__}: {e}"
+            manifest.status_reason = f"{manifest.status_reason}; {note}" if manifest.status_reason else note
+    result.outputs = outputs
+    manifest.outputs = {str(p): file_hash(p) for p in outputs.values()}
+    return _finish(result, runs_root)

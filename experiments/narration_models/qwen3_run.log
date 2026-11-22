@@ -1,0 +1,3 @@
+qwen3:4b: placement {'qwen3:4b': {'load_seconds': 11.22, 'warm_error': None, 'loaded_gb': 3.88, 'vram_gb': 3.88, 'gpu_pct': 100}}
+  AAPL: 0/5 passed in 322.2s
+QWEN DONE

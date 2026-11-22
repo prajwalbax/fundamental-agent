@@ -8,3 +8,7 @@ reports/*.pdf
 !reports/.gitkeep
 .cache/
 .pytest_cache/
+snapshots/
+runs/
+reports/held/
+ntc.txt
