@@ -30,13 +30,14 @@ COMMANDS = ("batch", "regenerate", "golden", "runs", "prune", "models", "schemas
 def _add_run_flags(p: argparse.ArgumentParser) -> None:
     p.add_argument("--no-pdf", action="store_true", help="Skip the PDF export (MD and HTML are always written).")
     p.add_argument("--pdf", action="store_true", help=argparse.SUPPRESS)  # PDF is now the default; kept for old scripts
-    p.add_argument("--no-llm", action="store_true", help="Skip Ollama narration; computed facts only.")
-    p.add_argument("--model", default=None, help="Override the base Ollama model for this run.")
+    p.add_argument("--no-llm", action="store_true", help="Skip narration; computed facts only.")
+    p.add_argument("--model", default=None,
+                   help="Narration model for this run: groq:<id> or an Ollama tag. Never falls back.")
     p.add_argument("--interpretive-model", default=None,
-                   help="Override the larger model used for the business, moat and verdict stages.")
+                   help="Separate model for the business, moat and verdict stages (default: same as --model).")
     p.add_argument("--refresh", action="store_true", help="Ignore a cached snapshot younger than SNAPSHOT_TTL_HOURS.")
-    p.add_argument("--allow-model-fallback", action="store_true",
-                   help="If the interpretive model isn't pulled, use the base model (recorded in the manifest).")
+    p.add_argument("--no-model-fallback", action="store_true",
+                   help="Fail instead of switching to the local fallback model when the primary is unusable.")
     p.add_argument("--allow-unpinned", action="store_true",
                    help="Run models with no pinned digest in .env (development only; recorded in the manifest).")
 
@@ -46,7 +47,7 @@ def _options(args, ticker: str):
 
     return RunOptions(
         ticker=ticker, use_llm=not args.no_llm, model=args.model, interpretive_model=args.interpretive_model,
-        pdf=not args.no_pdf, refresh=args.refresh, allow_model_fallback=args.allow_model_fallback,
+        pdf=not args.no_pdf, refresh=args.refresh, allow_model_fallback=not args.no_model_fallback,
         allow_unpinned=args.allow_unpinned,
     )
 
@@ -225,8 +226,14 @@ def cmd_prune(argv: list[str]) -> int:
 
 def cmd_models(argv: list[str]) -> int:
     argparse.ArgumentParser(prog="python -m agent models",
-                            description="Show pulled Ollama models and the .env lines that pin them.").parse_args(argv)
-    from agent.llm.client import installed_models
+                            description="Show the narration models and the .env line that pins the local fallback.").parse_args(argv)
+    from agent.llm.client import groq_problem, installed_models, is_groq
+
+    console.print(f"Primary:  {settings.primary_model}")
+    if is_groq(settings.primary_model):
+        problem = groq_problem(settings.primary_model)
+        console.print("  [green]available[/green]" if problem is None else f"  [red]{problem}[/red]")
+    console.print(f"Fallback: {settings.fallback_model} (local Ollama)\n")
 
     models = installed_models()
     if not models:
@@ -236,10 +243,9 @@ def cmd_models(argv: list[str]) -> int:
     for tag, digest in sorted(models.items()):
         table.add_row(tag, digest)
     console.print(table)
-    console.print("\nAdd to .env to pin the configured models:")
-    for env, tag in (("OLLAMA_MODEL_DIGEST", settings.ollama_model),
-                     ("OLLAMA_INTERPRETIVE_MODEL_DIGEST", settings.ollama_interpretive_model)):
-        console.print(f"{env}={models[tag]}" if tag in models else f"# {env}: '{tag}' is not pulled")
+    console.print("\nAdd to .env to pin the local fallback model:")
+    tag = settings.fallback_model
+    console.print(f"FALLBACK_MODEL_DIGEST={models[tag]}" if tag in models else f"# FALLBACK_MODEL_DIGEST: '{tag}' is not pulled")
     return 0
 
 

@@ -21,6 +21,15 @@ def _non_none(values: list[Optional[float]]) -> list[float]:
     return [v for v in values if v is not None]
 
 
+def _by_year(labels: list[str], values: list[Optional[float]], money: bool = False) -> str:
+    """"FY2023 29.8%, FY2024 31.5%" rather than two raw Python lists."""
+    parts = []
+    for label, v in zip(labels, values):
+        shown = "n/a" if v is None else (fmt_money(v) if money else f"{v}%")
+        parts.append(f"{label} {shown}")
+    return ", ".join(parts)
+
+
 def _trend(values: list[Optional[float]]) -> Optional[str]:
     clean = _non_none(values)
     if len(clean) < 2:
@@ -45,22 +54,22 @@ def build_flags(data: CompanyData, metrics: dict) -> list[dict]:
         add(
             "Operating margin has expanded over the period",
             "green", 80, 85,
-            f"Operating margin moved {metrics['operating_margin_pct']} across {metrics['labels']}.",
+            f"Operating margin by year: {_by_year(metrics['labels'], metrics['operating_margin_pct'])}.",
         )
     elif op_margin_trend == "down":
         add(
             "Operating margin has contracted over the period",
             "red", 75, 85,
-            f"Operating margin moved {metrics['operating_margin_pct']} across {metrics['labels']}.",
+            f"Operating margin by year: {_by_year(metrics['labels'], metrics['operating_margin_pct'])}.",
         )
 
     fcf = metrics["free_cash_flow"]
     fcf_clean = _non_none(fcf)
     if fcf_clean:
         if all(v > 0 for v in fcf_clean) and _trend(fcf) == "up":
-            add("Free cash flow is positive and growing", "green", 75, 80, f"FCF series: {fcf}")
+            add("Free cash flow is positive and growing", "green", 75, 80, f"Free cash flow by year: {_by_year(metrics['labels'], fcf, money=True)}.")
         elif any(v < 0 for v in fcf_clean):
-            add("Free cash flow has been negative in at least one recent year", "red", 60, 75, f"FCF series: {fcf}")
+            add("Free cash flow has been negative in at least one recent year", "red", 60, 75, f"Free cash flow by year: {_by_year(metrics['labels'], fcf, money=True)}.")
 
     sbc_pct = metrics["sbc_pct_of_operating_income"]
     if sbc_pct is not None:
@@ -78,7 +87,7 @@ def build_flags(data: CompanyData, metrics: dict) -> list[dict]:
             )
 
     nd = metrics.get("net_debt")
-    nd_ebit = net_debt_to_ebit(latest)
+    nd_ebit = metrics.get("net_debt_to_ebit")
     if nd is not None and nd < 0:
         add(
             "Net cash position", "green", 55, 45,
@@ -176,7 +185,7 @@ def build_flags(data: CompanyData, metrics: dict) -> list[dict]:
         add(
             "Stock-based comp is rising as a share of operating income",
             "red", 55, 60,
-            f"SBC-as-%-of-operating-income moved {sbc_series} across {metrics['labels']} — "
+            f"SBC as a share of operating income by year: {_by_year(metrics['labels'], sbc_series)} — "
             "a static end-of-period ratio would understate how fast this is accelerating.",
         )
 

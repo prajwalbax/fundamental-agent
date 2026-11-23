@@ -6,7 +6,7 @@ import pytest
 from agent import golden, ops
 from agent.analysis.record import build_record
 from agent.contracts.manifest import ManifestV1
-from agent.llm import client
+from agent.llm import client, narrate
 from agent.llm.client import GenerationResult
 from agent.llm.models import ModelError, ResolvedModels
 from agent.orchestrator import RunOptions, run
@@ -46,7 +46,7 @@ def test_grounded_run_is_ok_and_writes_md_html_and_manifest(dirs, models, monkey
     assert set(r.outputs) == {"md", "html"}
     assert all(p.exists() for p in r.outputs.values())
     m = ManifestV1.model_validate_json((r.run_dir / "manifest.json").read_text(encoding="utf-8"))
-    assert m.validator.passed and m.validator.figures_checked == 5 and m.validator.figures_failed == 0
+    assert m.validator.passed and m.validator.figures_checked == len(narrate.SECTIONS) and m.validator.figures_failed == 0
     assert m.snapshot_sha256 and m.analysis_sha256 and m.prompt_versions
     assert set(m.outputs.values()) and all(len(h) == 64 for h in m.outputs.values())
     assert [s.name for s in m.stages] == ["ingest", "analyze", "resolve_models", "narrate", "render"]
@@ -62,7 +62,7 @@ def test_invented_number_holds_the_run_and_renders_nothing(dirs, models, monkeyp
     assert not list(dirs["reports_dir"].glob("*.html"))
     assert (r.held_dir / "draft.md").exists() and (r.held_dir / "review.json").exists()
     assert "HELD FOR REVIEW" in (r.held_dir / "draft.md").read_text(encoding="utf-8")
-    assert r.manifest.validator.figures_failed > 0 and r.manifest.retries == 5
+    assert r.manifest.validator.figures_failed > 0 and r.manifest.retries == len(narrate.SECTIONS)
 
 
 def test_no_llm_run_is_ok(dirs):

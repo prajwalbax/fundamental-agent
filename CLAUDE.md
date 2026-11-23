@@ -6,8 +6,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A local CLI that runs a company through a six-step fundamental-analysis method
 (business model, moat, financial trends, red/green flags, valuation, verdict),
-using free `yfinance` data for the numbers and a locally-run Ollama model only
-for narrative prose. No data leaves the machine; no API cost.
+using free `yfinance` data for the numbers and an LLM only for narrative prose:
+Groq `qwen/qwen3.8-27b` by default, with local Ollama `gemma3:4b` as the fallback.
+The default path sends the analysis record (public market data plus the scraped
+business summary) to Groq, which departs from the design's "no data leaves the
+machine" rule and is a release-gate item in the design doc. `--model gemma3:4b` keeps
+everything local.
 
 **Core design principle: the LLM never invents a number.** Every financial
 figure, ratio, and flag is computed in plain Python first (`agent/analysis/`);
@@ -46,16 +50,23 @@ pytest tests/test_metrics.py
 pytest tests/test_metrics.py::test_cagr_basic
 ```
 
-Ollama must be running locally (`ollama serve`) with the configured model
-pulled for `--no-llm`-less runs; `.env` (copy from `.env.example`) sets
-`OLLAMA_HOST` / `OLLAMA_MODEL` / `OLLAMA_INTERPRETIVE_MODEL` / `REPORTS_DIR` /
+`.env` (copy from `.env.example`) sets `GROQ_API_KEY` / `PRIMARY_MODEL` /
+`FALLBACK_MODEL` / `FALLBACK_MODEL_DIGEST` / `OLLAMA_HOST` / `REPORTS_DIR` /
 `SEC_USER_AGENT` / `SEC_CACHE_DIR` (see `agent/config.py`). `SEC_USER_AGENT`
 must identify you/your app with a contact email — SEC EDGAR requires this on
-every request (`agent/data/segments.py`). `OLLAMA_INTERPRETIVE_MODEL` (default
-`llama3.1:8b-instruct-q4_K_M`, override per run with `--interpretive-model`)
-writes the business, moat and verdict stages. A missing interpretive model stops the run
-unless `--allow-model-fallback`; an empty or changed `OLLAMA_*_DIGEST` stops it unless
-`--allow-unpinned` (both recorded in the manifest). Never add a silent fallback.
+every request (`agent/data/segments.py`).
+
+Models are `groq:<id>` tags or plain Ollama tags. `PRIMARY_MODEL` (default
+`groq:qwen/qwen3.8-27b`) writes all five sections. The one allowed model swap is the
+configured fallback, `FALLBACK_MODEL` (default `gemma3:4b`, an Ollama tag): it replaces the
+primary for the whole report when the primary can't be used at resolve time (no key, Groq
+unreachable, model missing) or when it returns no output at all mid-run. A grounding
+failure never triggers it. It is recorded in the manifest (`model_fallback_used`,
+`model_fallback_reason`, each section's model) and printed. A model chosen with
+`--model` / `--interpretive-model` never falls back, and `--no-model-fallback` turns it
+off. A local model with an empty or changed digest stops the run unless
+`--allow-unpinned`; a hosted model can't be pinned. Never add any other silent fallback.
+Ollama is contacted only when a local model is in play.
 
 ## Architecture
 
@@ -167,10 +178,13 @@ Steps 1-5 below are the stages it calls:
      is only set when no reverse DCF applies — it duplicates the DCF and the
      small model kept inverting it.
 
-4. **`agent/llm/`** — narration only, via a local Ollama server. Narration receives
-   only the analysis record, never the snapshot.
-   - `client.py` — `generate()` returns a `GenerationResult` (one transport retry,
-     fixed seed, tokens/sec) instead of raising. Calls use `think=False` because
+4. **`agent/llm/`** — narration only, via Groq or a local Ollama server. Narration
+   receives only the analysis record, never the snapshot.
+   - `client.py` — `generate()` dispatches on the tag: `groq:` goes to Groq's
+     chat-completions API (reasoning hidden per model family, `<think>` blocks stripped,
+     short 429 waits honoured, a wait over `GROQ_MAX_RATE_WAIT_S` treated as a daily
+     quota and failed); anything else goes to Ollama. Both return a `GenerationResult`
+     (one transport retry, fixed seed, tokens/sec) instead of raising. Ollama calls use `think=False` because
      reasoning models (Qwen3.x and similar) default to a hidden chain-of-thought
      that can take minutes and leave `content` empty for a narration task that
      doesn't need it. `generate_checked()` fact-checks and grounds the draft,
@@ -214,9 +228,10 @@ Steps 1-5 below are the stages it calls:
    - `narrate_all()` order is sequential, not parallel: the verdict
      stage is handed the already-written moat and flags narratives so it can
      stay consistent with them. Business, moat and verdict go to the
-     interpretive model (the 4B model failed the moat fact-check twice and the
-     section came out blank, and mislabeled revenue share as gross-profit share
-     in the business stage); flags and valuation use the base model.
+     interpretive model and flags and valuation to the base model. Both default to the
+     same primary model; `PRIMARY_INTERPRETIVE_MODEL` can split them (the old local setup
+     needed a larger model for those stages because the 4B model failed the moat
+     fact-check twice and mislabeled revenue share as gross-profit share).
 
 5. **`agent/report/`** — `builder.py: assemble_report()` builds the one report object
    (record + narratives + manifest summary: as-of time, stale/held banners,

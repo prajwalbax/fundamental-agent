@@ -21,3 +21,5 @@ If a segment revenue mix is given, use it to discuss which part of the business 
 Compare the first and last values of `sbc_pct_of_operating_income_by_year` before describing it: only if the last is clearly higher than the first, say stock-based compensation is taking a growing share of operating profit; if it is flat or lower, say so instead.
 
 "CAGR" means only `revenue_cagr_pct` or `revenue_cagr_ex_latest_year_pct`. A single year's growth from `revenue_growth_pct_by_year` is a year-over-year growth rate — never call it a CAGR.
+
+Length: 220-320 words in 3 paragraphs. End with a one-sentence plain-language conclusion on how strong the moat looks from this evidence: strong, moderate, narrow or unproven.

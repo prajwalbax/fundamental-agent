@@ -30,13 +30,37 @@ def _launch(playwright):
     ) from last_err
 
 
-def render_pdf(html_path: Path, pdf_path: Path) -> None:
+_HEADER = """<div style="width:100%;font-family:Arial,sans-serif;font-size:8px;color:#6b675e;padding:0 15mm;
+display:flex;justify-content:space-between"><span>{title}</span><span>{right}</span></div>"""
+_FOOTER = """<div style="width:100%;font-family:Arial,sans-serif;font-size:8px;color:#6b675e;padding:0 15mm;
+display:flex;justify-content:space-between"><span>{left}</span>
+<span>Page <span class="pageNumber"></span> of <span class="totalPages"></span></span></div>"""
+
+
+def _esc(text: str) -> str:
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def render_pdf(html_path: Path, pdf_path: Path, header_title: str = "", header_right: str = "",
+               footer_left: str = "Educational research. Not investment advice.") -> None:
     with sync_playwright() as p:
         browser = _launch(p)
         try:
-            page = browser.new_page()
-            page.goto(html_path.resolve().as_uri())
-            page.wait_for_timeout(300)  # let the chart-drawing script finish
-            page.pdf(path=str(pdf_path), format="A4", print_background=True)
+            page = browser.new_page(viewport={"width": 900, "height": 1200})
+            page.emulate_media(media="print", color_scheme="light")
+            page.goto(html_path.resolve().as_uri(), wait_until="load")
+            # Charts are drawn by inline JS; webfonts change text metrics. Wait for both
+            # (bounded, so an offline machine still gets a PDF with fallback fonts).
+            try:
+                page.wait_for_function("window.__chartsDone === true", timeout=10_000)
+                page.evaluate("document.fonts ? document.fonts.ready.then(() => true) : true")
+            except Exception:
+                pass
+            page.pdf(
+                path=str(pdf_path), format="A4", print_background=True, prefer_css_page_size=True,
+                display_header_footer=True,
+                header_template=_HEADER.format(title=_esc(header_title), right=_esc(header_right)),
+                footer_template=_FOOTER.format(left=_esc(footer_left)),
+            )
         finally:
             browser.close()

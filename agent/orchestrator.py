@@ -34,7 +34,8 @@ from agent.data.ingest import IngestResult, ingest
 from agent.data.sources import DataSource
 from agent.llm import narrate
 from agent.llm.client import CheckedResult
-from agent.llm.models import ModelError, resolve
+from agent.llm import client
+from agent.llm.models import ModelError, fallback, resolve
 from agent.report import RENDERER_VERSION
 from agent.report.builder import SKIPPED, assemble_report
 
@@ -47,7 +48,7 @@ class RunOptions:
     interpretive_model: Optional[str] = None
     pdf: bool = True
     refresh: bool = False
-    allow_model_fallback: bool = False
+    allow_model_fallback: bool = True  # False: never switch to settings.fallback_model
     allow_unpinned: bool = False
     snapshot_sha256: Optional[str] = None  # regenerate from this exact snapshot instead of ingesting
     source: Optional[DataSource] = None  # injected in tests; defaults to yfinance
@@ -206,11 +207,26 @@ def run(opts: RunOptions) -> RunResult:
         except ModelError as e:
             manifest.status_reason = f"model unavailable: {e}"
             return _finish(result, runs_root)
-        manifest.models = models.pins
-        manifest.model_fallback_used = models.fallback_used
 
         with stages.stage("narrate"):
             sections = narrate.narrate_all(record, models.base, models.interpretive)
+            # The primary model answered nothing at all (outage or exhausted quota). Redo the
+            # whole report with the fallback so it isn't a mix of two models.
+            if models.can_fallback and any(client.transport_failed(r) for _, r in sections.values()):
+                try:
+                    models = fallback("the primary model stopped answering during the run",
+                                      allow_unpinned=opts.allow_unpinned)
+                except ModelError as e:
+                    manifest.status_reason = f"model unavailable: {e}"
+                    manifest.models = models.pins
+                    return _finish(result, runs_root)
+                sections = narrate.narrate_all(record, models.base, models.interpretive)
+        manifest.models = models.pins
+        manifest.model_fallback_used = models.fallback_used
+        manifest.model_fallback_reason = models.fallback_reason
+        if models.fallback_used:
+            note = f"fallback model {models.base} used: {models.fallback_reason}"
+            manifest.status_reason = f"{manifest.status_reason}; {note}" if manifest.status_reason else note
         section_results = [_section_result(name, model, r) for name, (model, r) in sections.items()]
         manifest.retries = sum(r.retries for _, r in sections.values())
         manifest.validator = ValidatorResult(
@@ -219,9 +235,12 @@ def run(opts: RunOptions) -> RunResult:
             figures_failed=sum(s.figures_unmatched for s in section_results),
             sections=section_results,
         )
-        narratives = {name: r.text for name, (_, r) in sections.items()}
+        # A failed non-blocking section (the glossary) is dropped, never shown, and the report
+        # falls back to deterministic text for it; any other failed section holds the run.
+        narratives = {name: (r.text if r.passed or name not in narrate.NON_BLOCKING else "")
+                      for name, (_, r) in sections.items()}
         audit = {name: r.first_violations for name, (_, r) in sections.items() if r.passed and r.first_violations}
-        held = not manifest.validator.passed
+        held = any(not r.passed for name, (_, r) in sections.items() if name not in narrate.NON_BLOCKING)
         _write_json(run_dir / "narratives.json", {
             name: {"model": model, "passed": r.passed, "attempts": r.attempts, "text": r.text,
                    "violations": r.violations, "first_draft_violations": r.first_violations,
@@ -233,7 +252,8 @@ def run(opts: RunOptions) -> RunResult:
 
     manifest.status = "held" if held else "ok"
     if held:
-        failed = [s.section for s in manifest.validator.sections if not s.passed]
+        failed = [s.section for s in manifest.validator.sections
+                  if not s.passed and s.section not in narrate.NON_BLOCKING]
         manifest.status_reason = f"held: grounding check failed for {', '.join(failed)}"
 
     # --- render
@@ -268,7 +288,11 @@ def run(opts: RunOptions) -> RunResult:
                 from agent.report.render_pdf import render_pdf
 
                 pdf_path = outputs["html"].with_suffix(".pdf")
-                render_pdf(outputs["html"], pdf_path)
+                prof = report["profile"]
+                render_pdf(outputs["html"], pdf_path,
+                           header_title=f"{prof.name} ({prof.ticker}) · Fundamental analysis",
+                           header_right=f"Data as of {report.get('as_of') or 'unknown'}",
+                           footer_left=report.get("watermark") or "Not investment advice.")
                 outputs["pdf"] = pdf_path
         except Exception as e:
             note = f"PDF export failed: {type(e).__name__}: {e}"

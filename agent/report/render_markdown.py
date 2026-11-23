@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from agent.analysis.metrics import fmt_money
+from agent.report.render_html import fmt
 
 
 def _money(v) -> str:
@@ -78,29 +79,70 @@ def render_markdown(report: dict) -> str:
                      "This draft is not a released report.")
     lines.append("")
 
-    lines.append("## 1. The business")
+    skipped = report.get("skipped_text")
+
+    def learn(name: str, title: str) -> None:
+        t = n.get(name)
+        if t and t != skipped:
+            lines.append(f"> **Learn the concept: {title}**")
+            lines.append(">")
+            for para in t.split("\n\n"):
+                lines.append("> " + para.strip().replace("\n", " "))
+                lines.append(">")
+            lines.pop()
+            lines.append("")
+
+    def table(rows, with_ttm: bool) -> None:
+        head = ["USD"] + list(m["labels"]) + (["TTM"] if with_ttm else [])
+        lines.append("| " + " | ".join(head) + " |")
+        lines.append("|---" * len(head) + "|")
+        for row in rows:
+            cells = [fmt(x, row["kind"]) for x in row["values"]]
+            if with_ttm:
+                cells.append(fmt(row.get("ttm"), row["kind"]))
+            lines.append(f"| {row['label']} | " + " | ".join(cells) + " |")
+        lines.append("")
+
+    chapter_titles = dict(report.get("chapters") or ())
+
+    def heading(key: str) -> None:
+        keys = [k for k, _ in report.get("chapters") or ()]
+        num = keys.index(key) + 1 if key in keys else 0
+        lines.append(f"## {num}. {chapter_titles.get(key, key)}")
+        lines.append("")
+
+    heading("business")
+    learn("learn_business", "revenue, segments and gross margin")
     lines.append(n["business"])
     lines.append("")
     lines.extend(_segments_lines(report.get("segments")))
     lines.append("")
 
-    lines.append("## 2. The moat")
+    heading("moat")
+    learn("learn_moat", "economic moats")
+    for r in report.get("moat_evidence") or []:
+        first = fmt(r["first"], r["kind"]) if r["first"] is not None else "—"
+        lines.append(f"- {r['name']} ({r['span']}): {first} → {fmt(r['last'], r['kind'])}. {r['meaning']}")
+    lines.append("")
     lines.append(n["moat"])
     lines.append("")
 
-    lines.append("## 3. The numbers")
-    lines.append(f"- Revenue by year ({', '.join(m['labels'])}): {_money_list(m['revenue'])}")
-    lines.append(f"- Revenue YoY growth %: {m['revenue_growth_pct']}")
-    lines.append(f"- Gross margin %: {m['gross_margin_pct']}")
-    lines.append(f"- Operating margin %: {m['operating_margin_pct']}")
-    lines.append(f"- Operating income before stock-based comp: {_money_list(m['operating_income_before_sbc'])}")
-    lines.append(f"- Free cash flow: {_money_list(m['free_cash_flow'])}")
-    lines.append(f"- Revenue CAGR: {m['revenue_cagr_pct']}%  (ex-latest-year: {m['revenue_cagr_ex_latest_year_pct']}%)")
-    if m["ttm"]:
-        t = m["ttm"]
-        lines.append(f"- TTM ({t['label']}): revenue {_money(t['revenue'])}, gross margin {t['gross_margin_pct']}%, operating margin {t['operating_margin_pct']}%, FCF {_money(t['free_cash_flow'])}")
-    else:
-        lines.append("- TTM: unavailable (fewer than 4 reported quarters) — fiscal-year figures above may lag the current period.")
+    heading("financials")
+    learn("learn_financials", "from revenue to free cash flow")
+    table(report.get("financial_rows") or [], bool(m.get("ttm")))
+    if m.get("ttm"):
+        lines.append(f"_TTM = {m['ttm']['label']}: the last four reported quarters summed._")
+        lines.append("")
+    for note in m.get("verified_against_filing", []):
+        lines.append(f"- ✓ {note}")
+    for note in m.get("data_quality_notes", []):
+        lines.append(f"- ⚠ Data quality: {note}")
+    lines.append("")
+    lines.append(n["financials"])
+    lines.append("")
+
+    heading("strength")
+    learn("learn_strength", "balance sheets and capital allocation")
     if m["altman_z"] is not None:
         lines.append(f"- Altman Z-score: {m['altman_z']}")
     else:
@@ -109,20 +151,28 @@ def render_markdown(report: dict) -> str:
         pz = m["piotroski"]
         lines.append(f"- Piotroski F-score: {pz['score']} / {pz['evaluable']} evaluable ({pz['not_evaluable']} of the standard 9 criteria not evaluable)")
     nd = m["net_debt"]
-    if nd is None:
+    if m.get("net_debt_note"):
+        leverage = f"Net debt: n/a — {m['net_debt_note']}"
+    elif nd is None:
         leverage = "Net debt: n/a"
     elif nd < 0:
         leverage = f"Net cash: {_money(-nd)}"
     else:
         leverage = f"Net debt: {_money(nd)}  |  Net debt/EBIT: {m['net_debt_to_ebit']}"
     lines.append(f"- Current ratio: {m['current_ratio']}  |  {leverage}  |  Interest coverage: {m['interest_coverage']}")
-    for note in m.get("verified_against_filing", []):
-        lines.append(f"- ✓ {note}")
-    for note in m.get("data_quality_notes", []):
-        lines.append(f"- ⚠ Data quality: {note}")
+    b = m.get("owner_cash_bridge")
+    if b:
+        lines.append(f"- Owner-cash bridge ({b['label']}): operating cash flow {_money(b['operating_cash_flow'])} − capex {_money(b['capex'])} "
+                     f"= free cash flow {_money(b['free_cash_flow'])}"
+                     + (f" − stock-based comp {_money(b['stock_based_comp'])} = owner cash {_money(b['owner_cash'])}" if b.get("stock_based_comp") is not None else ""))
+    lines.append("")
+    if report.get("ownership_rows"):
+        table(report["ownership_rows"], False)
+    lines.append(n["strength"])
     lines.append("")
 
-    lines.append("## 4. The flags")
+    heading("flags")
+    learn("learn_flags", "red and green flags")
     for f in flags:
         lines.append(f"- **[{f['tag'].upper()}]** {f['title']} _(durability {f['durability']}, impact {f['impact']})_ — {f['basis']}")
     if not flags:
@@ -131,8 +181,9 @@ def render_markdown(report: dict) -> str:
     lines.append(n["flags"])
     lines.append("")
 
-    lines.append("## 5. The price")
-    lines.append(f"- Trailing P/E: {v['trailing_pe']}  |  Forward P/E: {v['forward_pe']}  |  EV/EBITDA: {v['ev_to_ebitda']}  |  PEG: {v['peg_ratio']}")
+    heading("valuation")
+    learn("learn_valuation", "price, value and discounted cash flow")
+    lines.append(f"- Trailing P/E: {v['trailing_pe']}  |  Forward P/E: {v['forward_pe']}  |  EV/EBITDA: {v['ev_to_ebitda']}  |  PEG: {v['peg_ratio']}  |  P/B: {v['price_to_book']}")
     lines.extend(_dcf_lines(v))
     if v.get("historical_pe_range"):
         hr = v["historical_pe_range"]
@@ -143,15 +194,24 @@ def render_markdown(report: dict) -> str:
         lines.append(f"- {v['peer_note']}")
     if v.get("earnings_yield_pct") is not None:
         lines.append(f"- Earnings yield: {v['earnings_yield_pct']}%" + (f"  |  Shareholder yield (buybacks+dividends): {v['shareholder_yield_pct']}%" if v.get("shareholder_yield_pct") else ""))
+    if m.get("fcf_yield_pct") is not None:
+        lines.append(f"- Free-cash-flow yield: {m['fcf_yield_pct']}%")
     if v.get("payback_years_note"):
         lines.append(f"- {v['payback_years_note']}")
     lines.append("")
     lines.append(n["valuation"])
     lines.append("")
 
-    lines.append("## 6. Verdict")
+    heading("verdict")
     lines.append(n["verdict"])
     lines.append("")
+
+    gloss = report.get("glossary") or []
+    if gloss:
+        heading("glossary")
+        for g in gloss:
+            lines.append(f"- **{g['term']}**: {g['definition']}")
+        lines.append("")
 
     audit = report.get("narration_audit")
     if audit:
@@ -178,7 +238,7 @@ def render_markdown(report: dict) -> str:
 
     lines.append("---")
     lines.append(
-        "_This report is generated analysis for educational purposes, produced by a locally-run LLM "
+        "_This report is generated analysis for educational purposes, produced by a language model "
         "narrating deterministically-computed numbers. It is not investment advice. Data sources: "
         f"{report['data_sources']}; Yahoo's figures may lag or differ from official filings._"
     )

@@ -197,6 +197,18 @@
       "default": null,
       "title": "Finished At"
     },
+    "model_fallback_reason": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Model Fallback Reason"
+    },
     "model_fallback_used": {
       "default": false,
       "title": "Model Fallback Used",

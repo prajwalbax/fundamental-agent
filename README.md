@@ -3,8 +3,10 @@
 A local CLI that runs a real company through the same six-step fundamental-analysis
 method as [The Fundamentals Lab](../) teaching artifact — business model, moat,
 financial trends, red/green flags, valuation, verdict — using free `yfinance` data
-and a locally-run Ollama model for the narrative, so no data leaves your machine
-and there's no API cost.
+and a hosted model (Groq qwen/qwen3.8-27b) for the narrative, with a local Ollama model
+(gemma3:4b) as the fallback. Only the computed analysis record (public market data and
+the company business summary) is sent to Groq. Use --model gemma3:4b to keep
+everything on your machine.
 
 **Design principle:** the LLM never invents a number. Every financial figure,
 ratio, and flag is computed in plain Python first; the LLM is only ever handed
@@ -12,16 +14,18 @@ already-computed facts and asked to interpret them.
 
 ## Setup
 
-1. Install [Ollama](https://ollama.com) and pull a model:
-   ```bash
-   ollama pull qwen3.5:4b
-   ```
-   The business, moat and verdict stages use a larger model, `llama3.1:8b-instruct-q4_K_M` by
-   default (`ollama pull llama3.1:8b-instruct-q4_K_M`). If it isn't pulled the run stops
-   rather than silently switching models; pass `--allow-model-fallback` to use the base
-   model instead (recorded in the run manifest). Override per run with `--interpretive-model`.
+1. Put a Groq API key in `.env` as `GROQ_API_KEY`. The default model is
+   `groq:qwen/qwen3.8-27b`; it writes all five sections.
 
-2. Make sure Ollama is running (`ollama serve`, or it's already running as a service).
+2. Install [Ollama](https://ollama.com) for the fallback and pull its model:
+   ```bash
+   ollama pull gemma3:4b
+   ```
+   If Groq cannot be used (no key, unreachable, model missing) or stops answering during a
+   run, the whole report is re-narrated with `gemma3:4b`. The manifest records the
+   fallback and why, and the run prints it. Pass `--no-model-fallback` to fail instead.
+   A model chosen with `--model` never falls back. Ollama is only contacted when a local
+   model is needed, and must be running (`ollama serve`) then.
 
 3. Install Python dependencies:
    ```bash
@@ -162,9 +166,9 @@ agent/
     schemas.py             # Pydantic schemas
   analysis/               # pure Python: metrics, flags, valuation, formulas, record (no LLM)
   llm/
-    client.py              # Ollama wrapper + grounded generation
+    client.py              # Groq + Ollama wrapper + grounded generation
     guard.py                # deterministic fact-check and grounding
-    models.py               # digest pinning, no silent fallback
+    models.py               # model resolution, digest pinning, recorded fallback
     narrate.py              # per-section prompt filling from the record
     untrusted.py            # fencing for the business summary
     prompts/                 # per-section prompt templates

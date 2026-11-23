@@ -3,15 +3,22 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     ollama_host: str = "http://127.0.0.1:11434"
-    ollama_model: str = "qwen3.5:4b"
-    # Larger model for the stages that interpret numbers (business, moat, verdict); the
-    # small model couldn't pass the fact-check on these reliably. If it isn't pulled the
-    # run aborts, unless --allow-model-fallback is passed (recorded in the manifest).
-    ollama_interpretive_model: str = "llama3.1:8b-instruct-q4_K_M"
-    # Model digests (from `python -m agent models`). A mismatch aborts before narration;
-    # leaving them empty is refused unless --allow-unpinned is passed.
-    ollama_model_digest: str = ""
-    ollama_interpretive_model_digest: str = ""
+    # Narration models are named "groq:<id>" for the Groq API or by a plain Ollama tag.
+    # The primary model writes all five sections. If it can't be used (no key, Groq
+    # unreachable, model missing, or it stops answering mid-run) the whole report is
+    # re-narrated with the local fallback model, and the manifest records that it happened.
+    # A model passed with --model / --interpretive-model never falls back.
+    primary_model: str = "groq:qwen/qwen3.8-27b"
+    primary_interpretive_model: str = ""  # empty: the primary model writes every section
+    fallback_model: str = "gemma3:4b"  # an Ollama tag, pulled locally
+    # Digest of the fallback model (from `python -m agent models`). A mismatch aborts before
+    # narration; empty is refused unless --allow-unpinned. Cloud models can't be pinned.
+    fallback_model_digest: str = ""
+    # Groq API. The key is read from .env and never logged or written to a manifest.
+    groq_api_key: str = ""
+    groq_base_url: str = "https://api.groq.com/openai/v1"
+    # A rate-limit wait longer than this means a daily quota, so the call fails instead.
+    groq_max_rate_wait_s: int = 120
     ollama_seed: int = 42
     # Context window per call. Ollama's default (4,096) is too small for the verdict prompt
     # once it carries the earlier narratives. Larger values use more GPU memory.
@@ -19,6 +26,9 @@ class Settings(BaseSettings):
     # How many narration calls may hit Ollama at once across a batch. Match the server's
     # OLLAMA_NUM_PARALLEL.
     ollama_num_parallel: int = 1
+    # Output cap per narration call (Groq max_tokens / Ollama num_predict): a guard against a
+    # runaway answer, set well above the longest section (the glossary, about 1,000 words).
+    narration_max_tokens: int = 2500
 
     reports_dir: str = "reports"
     runs_dir: str = "runs"

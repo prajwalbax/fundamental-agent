@@ -54,6 +54,7 @@ class ManifestV1(BaseModel):
     narration: Literal["llm", "skipped"] = "llm"
     models: list[ModelPin] = Field(default_factory=list)
     model_fallback_used: bool = False
+    model_fallback_reason: Optional[str] = None  # why the primary model wasn't used
     prompt_versions: dict[str, str] = Field(default_factory=dict)
     validator: Optional[ValidatorResult] = None
     renderer_version: Optional[str] = None

@@ -14,3 +14,5 @@ Notes on using these facts correctly:
 - If `shareholder_yield_pct` is present, mention that buybacks/dividends return some value to shareholders directly.
 
 Explain what the price implies the market is already betting on, and what would have to be true about the company's future for today's price to make sense.
+
+Length: 240-340 words in 3 paragraphs, in plain language a beginner can follow.

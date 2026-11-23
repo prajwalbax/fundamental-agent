@@ -64,12 +64,19 @@ def _project_violations(text: str) -> list[str]:
     return violations
 
 
+_NEGATION_BEFORE_RE = re.compile(r"\b(?:not|never|isn't|is not|wasn't|no|far from)\b(?:\s+(?:a|an|the|quite|really|truly))?\s*$")
+
+
 def _perfection_violations(text: str, facts: dict) -> list[str]:
     violations = []
     lower = text.lower()
     piotroski = facts.get("piotroski") if isinstance(facts, dict) else None
     for word in _PERFECTION_WORDS:
-        if word in lower:
+        hits = [m.start() for m in re.finditer(re.escape(word), lower)]
+        # "it is not a perfect score" says the right thing; only an affirmative use overstates.
+        if hits and all(_NEGATION_BEFORE_RE.search(lower[max(0, i - 25):i]) for i in hits):
+            continue
+        if hits:
             if piotroski and piotroski.get("score") == piotroski.get("evaluable") and piotroski.get("not_evaluable", 0) == 0:
                 continue  # genuinely perfect on every evaluable criterion with nothing left unevaluated
             violations.append(f"Narration uses '{word}', which overstates a score that is not actually perfect/complete.")
@@ -299,6 +306,16 @@ def _mask_labels(text: str, labels) -> str:
     return text
 
 
+# "$100" and "$1,000" as a base amount in a beginner example ("for every $100 of sales...").
+# Only with a dollar sign and no scale word after it: "$100 billion" is still a claim to check.
+_TEACHING_ANCHOR_RE = re.compile(r"\$(?:100|1,?000)(?![\d.,]*\d)(?!\s*(?:k\b|m\b|b\b|bn\b|t\b|thousand|million|billion|trillion))",
+                                 re.IGNORECASE)
+
+
+def _is_teaching_anchor(text: str, start: int) -> bool:
+    return start > 0 and bool(_TEACHING_ANCHOR_RE.match(text, start - 1))
+
+
 def ground(text: str, figures: list, labels=None) -> GroundingResult:
     """Trace every number in `text` to at least one analysis-record figure.
 
@@ -317,7 +334,7 @@ def ground(text: str, figures: list, labels=None) -> GroundingResult:
             n = float(raw)
         except ValueError:
             continue
-        if _ordinal_or_year_like(n):
+        if _ordinal_or_year_like(n) or _is_teaching_anchor(text, m.start()):
             continue
         result.checked += 1
         tol_abs = 0.5 * 10 ** -_decimals(raw)

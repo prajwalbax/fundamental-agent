@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, model_serializer
 
 
 class CompanyProfile(BaseModel):
@@ -42,6 +42,30 @@ class YearFinancials(BaseModel):
     total_assets: Optional[float] = None
     total_liabilities: Optional[float] = None
     retained_earnings: Optional[float] = None
+    # Added for report v2 (ROE, dilution, tax). Left out of the serialized form while None
+    # (see _drop_unset_v2_fields) so snapshots fetched before they existed keep their hash.
+    stockholders_equity: Optional[float] = None
+    diluted_average_shares: Optional[float] = None
+    net_common_stock_issuance: Optional[float] = None  # negative = net buyback
+    ebitda: Optional[float] = None
+    pretax_income: Optional[float] = None
+    tax_provision: Optional[float] = None
+
+    @model_serializer(mode="wrap")
+    def _drop_unset_v2_fields(self, handler):
+        data = handler(self)
+        for key in V2_FIELDS:
+            if data.get(key, 0) is None:
+                data.pop(key, None)
+        return data
+
+
+# Fields added after snapshot.v1 shipped. A None value is omitted when serialized, so the
+# canonical hash of an older snapshot (which never had them) doesn't change.
+V2_FIELDS = (
+    "stockholders_equity", "diluted_average_shares", "net_common_stock_issuance",
+    "ebitda", "pretax_income", "tax_provision",
+)
 
 
 class HoldersInfo(BaseModel):

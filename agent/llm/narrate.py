@@ -1,5 +1,5 @@
 """Fills the per-section prompt templates with facts from the analysis record and calls
-the local LLM.
+the narration model.
 
 Design rule: narration receives only the analysis record (agent/contracts/record.py),
 never the raw snapshot, so the numbers it can cite are bounded. The one piece of free
@@ -24,7 +24,7 @@ from agent.llm.client import PLACEHOLDER_FAILED_CHECK, CheckedResult, generate_c
 from agent.llm.untrusted import UNTRUSTED_NOTE, fence
 
 PROMPTS_DIR = Path(__file__).parent / "prompts"
-SECTIONS = ("business", "moat", "flags", "valuation", "verdict")
+
 
 # Gauge drawing internals and the payback framing (superseded by the reverse DCF) are kept
 # out of what the model sees, so it doesn't narrate them.
@@ -133,6 +133,78 @@ def narrate_moat(record: AnalysisRecordV1, model: Optional[str] = None) -> Check
     return _generate(record, prompt, facts, model)
 
 
+def _by_year(m: dict, key: str) -> dict:
+    return dict(zip(m["labels"], m.get(key) or []))
+
+
+def financials_facts(record: AnalysisRecordV1) -> dict:
+    m = record.metrics
+    return {
+        "fiscal_years": m["labels"],
+        "revenue_by_year": _by_year(m, "revenue"),
+        "revenue_growth_pct_by_year": _by_year(m, "revenue_growth_pct"),
+        "revenue_cagr_pct": m["revenue_cagr_pct"],
+        "revenue_cagr_ex_latest_year_pct": m["revenue_cagr_ex_latest_year_pct"],
+        "growth_concentrated_in_latest_year": m["growth_concentrated_in_latest_year"],
+        "operating_income_by_year": _by_year(m, "operating_income"),
+        "net_income_by_year": _by_year(m, "net_income"),
+        "eps_diluted_by_year": _by_year(m, "eps_diluted"),
+        "gross_margin_pct_by_year": _by_year(m, "gross_margin_pct"),
+        "operating_margin_pct_by_year": _by_year(m, "operating_margin_pct"),
+        "net_margin_pct_by_year": _by_year(m, "net_margin_pct"),
+        "operating_cash_flow_by_year": _by_year(m, "operating_cash_flow"),
+        "capex_by_year": _by_year(m, "capex"),
+        "capex_pct_of_revenue_by_year": _by_year(m, "capex_pct_of_revenue"),
+        "free_cash_flow_by_year": _by_year(m, "free_cash_flow"),
+        "fcf_conversion_pct_by_year": _by_year(m, "fcf_conversion_pct"),
+        "stock_based_comp_by_year": _by_year(m, "stock_based_comp"),
+        "trailing_twelve_months": m.get("ttm"),
+        "data_quality_notes": m.get("data_quality_notes") or [],
+        "per_dollar_examples": {k: v for k, v in (m.get("teach") or {}).items() if "revenue_dollar" in k},
+    }
+
+
+def strength_facts(record: AnalysisRecordV1) -> dict:
+    m = record.metrics
+    return {
+        "current_ratio": m.get("current_ratio"),
+        "net_debt": m.get("net_debt"),
+        "net_debt_to_ebit": m.get("net_debt_to_ebit"),
+        "net_debt_note": m.get("net_debt_note"),
+        "interest_coverage": m.get("interest_coverage"),
+        "altman_z": m.get("altman_z"),
+        "altman_z_note": m.get("altman_z_note"),
+        "piotroski": {k: v for k, v in (m.get("piotroski") or {}).items() if k != "criteria"} or None,
+        "roe_pct_by_year": _by_year(m, "roe_pct"),
+        "shareholders_equity_by_year": _by_year(m, "stockholders_equity"),
+        "owner_cash_bridge": m.get("owner_cash_bridge"),
+        "capital_returns_latest_year": m.get("capital_returns"),
+        "dividends_paid_by_year": _by_year(m, "dividends_paid"),
+        "buybacks_by_year": _by_year(m, "buybacks"),
+        "share_count_change_pct": m.get("share_count_change_pct"),
+        "sbc_pct_of_operating_income": m.get("sbc_pct_of_operating_income"),
+    }
+
+
+def learn_valuation_facts(record: AnalysisRecordV1) -> dict:
+    m = record.metrics
+    teach = m.get("teach") or {}
+    return {
+        **valuation_facts(record.valuation),
+        "fcf_yield_pct": m.get("fcf_yield_pct"),
+        "per_dollar_examples": {k: teach.get(k) for k in ("earnings_per_price_dollar", "fcf_per_price_dollar", "price_to_fcf")},
+        "current_price": record.profile.current_price,
+        "market_cap": record.profile.market_cap,
+    }
+
+
+def _simple(record: AnalysisRecordV1, template: str, facts: dict, model: Optional[str]) -> CheckedResult:
+    p = record.profile
+    prompt = _fill(_load(template), name=p.name, ticker=p.ticker, sector=p.sector or "unknown",
+                   industry=p.industry or "unknown", facts_json=_facts_json(facts))
+    return _generate(record, prompt, facts, model)
+
+
 def narrate_flags(record: AnalysisRecordV1, model: Optional[str] = None) -> CheckedResult:
     p = record.profile
     facts = {"flags": record.flags}
@@ -147,40 +219,132 @@ def narrate_valuation(record: AnalysisRecordV1, model: Optional[str] = None) -> 
     return _generate(record, prompt, facts, model)
 
 
-def narrate_verdict(record: AnalysisRecordV1, moat: CheckedResult, flags: CheckedResult,
-                    model: Optional[str] = None) -> CheckedResult:
-    p = record.profile
-    all_facts = {
-        "metrics": {k: v for k, v in record.metrics.items() if k != "piotroski"},
+# The analysis sections the verdict is handed, so it stays consistent with them.
+VERDICT_INPUTS = ("business", "moat", "financials", "strength", "flags", "valuation")
+
+
+_VERDICT_METRICS = (
+    "labels", "revenue", "revenue_cagr_pct", "revenue_cagr_ex_latest_year_pct", "growth_concentrated_in_latest_year",
+    "gross_margin_pct", "operating_margin_pct", "net_margin_pct", "free_cash_flow", "fcf_conversion_pct", "roe_pct",
+    "sbc_pct_of_operating_income", "net_debt", "net_debt_note", "current_ratio", "interest_coverage", "altman_z",
+    "altman_z_note", "ttm", "capital_returns", "share_count_change_pct", "fcf_yield_pct",
+)
+
+
+def verdict_facts(record: AnalysisRecordV1) -> dict:
+    return {
+        # Headline metrics only: the verdict prompt also carries six earlier narratives and
+        # must fit an 8k-token local context.
+        "metrics": {k: v for k, v in record.metrics.items() if k in _VERDICT_METRICS},
         "piotroski": record.metrics.get("piotroski"),
         "flags": record.flags,
         "valuation": valuation_facts(record.valuation),
         **segment_facts(record),
     }
 
-    def prior(result: CheckedResult) -> str:
-        return result.text if result.passed else PLACEHOLDER_FAILED_CHECK
+
+def narrate_verdict(record: AnalysisRecordV1, prior: dict[str, CheckedResult],
+                    model: Optional[str] = None) -> CheckedResult:
+    p = record.profile
+    all_facts = verdict_facts(record)
+
+    def text(name: str) -> str:
+        r = prior.get(name)
+        if r is None:
+            return "(not available)"
+        return r.text if r.passed else PLACEHOLDER_FAILED_CHECK
 
     prompt = _fill(
         _load("verdict.md"),
         name=p.name, ticker=p.ticker,
         facts_json=_facts_json(all_facts),
-        moat_narrative=prior(moat),
-        flags_narrative=prior(flags),
+        **{f"{n}_narrative": text(n) for n in VERDICT_INPUTS},
     )
     return _generate(record, prompt, all_facts, model)
 
 
-def narrate_all(record: AnalysisRecordV1, base_model: str, interpretive_model: str) -> dict[str, tuple[str, CheckedResult]]:
-    """Sequential, not parallel: the verdict is handed the moat and flags narratives it
-    must stay consistent with. Business, moat and verdict go to the interpretive model.
-    Returns section -> (model used, result)."""
-    moat = narrate_moat(record, interpretive_model)
-    flags = narrate_flags(record, base_model)
-    return {
-        "business": (interpretive_model, narrate_business(record, interpretive_model)),
-        "moat": (interpretive_model, moat),
-        "flags": (base_model, flags),
-        "valuation": (base_model, narrate_valuation(record, base_model)),
-        "verdict": (interpretive_model, narrate_verdict(record, moat, flags, interpretive_model)),
+GLOSSARY_TERMS = (
+    "Revenue", "Gross margin", "Operating margin", "Net income", "Earnings per share (EPS)",
+    "Operating cash flow", "Capital expenditure (capex)", "Free cash flow (FCF)",
+    "Stock-based compensation (SBC)", "Owner cash", "Fiscal year (FY)", "Trailing twelve months (TTM)",
+    "CAGR", "Segment", "Moat", "Net debt / net cash", "Current ratio", "Interest coverage",
+    "Return on equity (ROE)", "Shareholders' equity (book value)", "Dividend", "Share buyback",
+    "Dilution", "Market capitalization", "Enterprise value", "P/E ratio", "Forward P/E", "EV/EBITDA",
+    "PEG ratio", "Price-to-book", "Earnings yield", "Free-cash-flow yield", "Discounted cash flow (DCF)",
+    "Reverse DCF", "Discount rate", "Terminal value", "Sensitivity table", "Piotroski F-score",
+    "Altman Z-score", "Margin of safety",
+)
+
+
+def narrate_glossary(record: AnalysisRecordV1, model: Optional[str] = None) -> CheckedResult:
+    p = record.profile
+    prompt = _fill(_load("glossary.md"), name=p.name, ticker=p.ticker, terms="\n".join(GLOSSARY_TERMS))
+    return _generate(record, prompt, {}, model)
+
+
+def parse_glossary(text: str) -> list[dict]:
+    """'Term: definition' lines -> [{term, definition}]; any other line is ignored."""
+    out = []
+    for line in (text or "").splitlines():
+        line = line.strip().lstrip("-*• ").replace("**", "")
+        term, sep, definition = line.partition(":")
+        if sep and term.strip() and definition.strip() and len(term) <= 60:
+            out.append({"term": term.strip(), "definition": definition.strip()})
+    return out
+
+
+def _plan(record: AnalysisRecordV1) -> list:
+    """(section, role, narrator) in run order. "interpretive" sections go to the
+    interpretive model, the rest to the base model."""
+    seg = segment_facts(record)
+    p = record.profile
+    m = record.metrics
+    teach = m.get("teach") or {}
+    business_learn = {
+        "sector": p.sector, "industry": p.industry, **seg,
+        "revenue_by_year": _by_year(m, "revenue"),
+        "gross_margin_pct_by_year": _by_year(m, "gross_margin_pct"),
+        "gross_profit_per_revenue_dollar": teach.get("gross_profit_per_revenue_dollar"),
     }
+    moat_learn = {**moat_facts(record), "operating_profit_per_revenue_dollar": teach.get("operating_profit_per_revenue_dollar")}
+    fin = financials_facts(record)
+    strength = strength_facts(record)
+    return [
+        ("learn_business", "base", lambda mdl: _simple(record, "learn_business.md", business_learn, mdl)),
+        ("business", "interpretive", lambda mdl: narrate_business(record, mdl)),
+        ("learn_moat", "base", lambda mdl: _simple(record, "learn_moat.md", moat_learn, mdl)),
+        ("moat", "interpretive", lambda mdl: narrate_moat(record, mdl)),
+        ("learn_financials", "base", lambda mdl: _simple(record, "learn_financials.md", fin, mdl)),
+        ("financials", "interpretive", lambda mdl: _simple(record, "financials.md", fin, mdl)),
+        ("learn_strength", "base", lambda mdl: _simple(record, "learn_strength.md", strength, mdl)),
+        ("strength", "interpretive", lambda mdl: _simple(record, "strength.md", strength, mdl)),
+        ("learn_flags", "base", lambda mdl: _simple(record, "learn_flags.md", {"flags": record.flags}, mdl)),
+        ("flags", "base", lambda mdl: narrate_flags(record, mdl)),
+        ("learn_valuation", "base", lambda mdl: _simple(record, "learn_valuation.md", learn_valuation_facts(record), mdl)),
+        ("valuation", "base", lambda mdl: narrate_valuation(record, mdl)),
+    ]
+
+
+SECTIONS = (
+    "learn_business", "business", "learn_moat", "moat", "learn_financials", "financials",
+    "learn_strength", "strength", "learn_flags", "flags", "learn_valuation", "valuation",
+    "verdict", "glossary",
+)
+
+
+# Sections whose failure drops that section (with a deterministic fallback) instead of
+# holding the report: the glossary is reference text with no company figures in it.
+NON_BLOCKING = ("glossary",)
+
+
+def narrate_all(record: AnalysisRecordV1, base_model: str, interpretive_model: str) -> dict[str, tuple[str, CheckedResult]]:
+    """Sequential, not parallel: the verdict is handed the analysis narratives it must stay
+    consistent with. Returns section -> (model used, result), in SECTIONS order."""
+    out: dict[str, tuple[str, CheckedResult]] = {}
+    for name, role, narrator in _plan(record):
+        model = interpretive_model if role == "interpretive" else base_model
+        out[name] = (model, narrator(model))
+    prior = {name: r for name, (_, r) in out.items()}
+    out["verdict"] = (interpretive_model, narrate_verdict(record, prior, interpretive_model))
+    out["glossary"] = (base_model, narrate_glossary(record, base_model))
+    return out

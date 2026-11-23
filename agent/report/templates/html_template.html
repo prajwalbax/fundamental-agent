@@ -3,266 +3,473 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ profile.name }} ({{ profile.ticker }}) — Fundamentals Report</title>
+<title>{{ profile.name }} ({{ profile.ticker }}) — Fundamental Analysis</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
+/* Light is the primary theme: this report is read as a printed/PDF document. Series colours
+   are the dataviz reference palette's first three categorical slots (validated light and
+   dark); good/bad are status colours and always ship with a label. */
 :root{
-  --bg:#15130f; --surface:#1f1c17; --ink:#efe9dc; --muted:#a79e8c;
-  --accent:#e2884f; --accent2:#5fb98a; --good:#5fb98a; --bad:#e17060; --line:#3a352b;
-  --mono-bg:#272219; --grid:#423c30;
-  color-scheme: dark;
+  --bg:#fcfcfb; --surface:#ffffff; --surface2:#f4f2ee; --ink:#14130f; --ink2:#3d3a33; --muted:#6b675e;
+  --line:#dedad2; --grid:#e9e6df; --accent:#b4532a;
+  --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --good:#008300; --bad:#c93b3a;
+  --learn-bg:#eef4fc; --learn-line:#2a78d6;
+  color-scheme: light;
+}
+@media screen and (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#15130f; --surface:#1f1c17; --surface2:#272219; --ink:#efe9dc; --ink2:#d6cfbf; --muted:#a79e8c;
+    --line:#3a352b; --grid:#423c30; --accent:#e2884f;
+    --s1:#3987e5; --s2:#d95926; --s3:#199e70; --good:#0ca30c; --bad:#e66767;
+    --learn-bg:#1b2533; --learn-line:#3987e5;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#15130f; --surface:#1f1c17; --surface2:#272219; --ink:#efe9dc; --ink2:#d6cfbf; --muted:#a79e8c;
+  --line:#3a352b; --grid:#423c30; --accent:#e2884f;
+  --s1:#3987e5; --s2:#d95926; --s3:#199e70; --good:#0ca30c; --bad:#e66767;
+  --learn-bg:#1b2533; --learn-line:#3987e5; color-scheme: dark;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif}
-h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:14px;line-height:1.6}
+h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif;line-height:1.15}
 .mono,.num{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums}
 svg text{font-family:'JetBrains Mono',monospace;fill:var(--muted)}
-.wrap{max-width:900px;margin:0 auto;padding:0 16px 64px}
-.masthead{padding:36px 0 18px;border-bottom:2px solid var(--ink)}
-.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
-.masthead h1{font-size:clamp(26px,6vw,40px);margin:8px 0 6px;line-height:1.05}
-.masthead .sub{color:var(--muted);font-size:14px}
-.statrow{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px}
-.stat{min-width:110px}
-.stat .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
-.stat .v{font-size:17px;font-weight:700;font-family:'JetBrains Mono',monospace}
-.stage{padding:28px 0;border-bottom:1px solid var(--line)}
-.stage:last-of-type{border-bottom:none}
-.stage-num{font-family:'JetBrains Mono',monospace;color:var(--muted);font-size:12.5px;margin-bottom:4px}
-.stage h2{font-size:clamp(20px,4vw,26px);margin:0 0 10px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
-.card h3{margin:0 0 8px;font-size:15px}
-.card p{line-height:1.6;font-size:14px;margin:0}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 64px}
+p{margin:0 0 10px}
+.kicker{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
+
+/* cover */
+.cover{padding:40px 0 20px}
+.cover h1{font-size:clamp(30px,7vw,46px);margin:10px 0 6px}
+.cover .sub{color:var(--muted);font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:22px 0}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.tile .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.tile .v{font-size:21px;font-weight:700;font-family:'JetBrains Mono',monospace;margin-top:2px}
+.tile .h{font-size:11.5px;color:var(--muted);line-height:1.4;margin-top:4px}
+.toc{columns:2;column-gap:28px;font-size:13.5px;padding:0;margin:8px 0 0;list-style:none}
+.toc li{padding:5px 0;border-bottom:1px dotted var(--line);break-inside:avoid}
+.toc .n{font-family:'JetBrains Mono',monospace;color:var(--muted);margin-right:8px}
+
+/* chapters */
+.chapter{padding:34px 0 10px;border-top:2px solid var(--ink)}
+.chapter-num{font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:12px;letter-spacing:.08em}
+.chapter h2{font-size:clamp(22px,4.5vw,30px);margin:4px 0 6px}
+.chapter .lede{color:var(--ink2);font-size:15px;margin:0 0 18px}
+h3{font-size:16px;margin:22px 0 8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:14px}
+.card h3:first-child{margin-top:0}
+.narr p{font-size:14.5px}
+.learn{background:var(--learn-bg);border-left:4px solid var(--learn-line);border-radius:6px 12px 12px 6px;padding:14px 18px;margin:0 0 18px}
+.learn .label{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--learn-line);margin-bottom:6px}
+.learn p{font-size:14px}
+.note{font-size:12.5px;color:var(--muted);line-height:1.55}
+.ok{color:var(--good)} .warn{color:var(--bad)}
 .chart{width:100%;height:auto;display:block}
-.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--muted)}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
-.movegrid{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
-.radarwrap,.scatter-svg{flex:1 1 280px;min-width:240px}
-.sidepanel{flex:1 1 220px;min-width:220px;background:var(--mono-bg);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:640px){.grid2{grid-template-columns:1fr}.toc{columns:1}}
+
+/* tables */
+.tablewrap{overflow-x:auto}
+table.data{width:100%;border-collapse:collapse;font-size:12.8px}
+table.data th,table.data td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+table.data th:first-child,table.data td:first-child{text-align:left}
+table.data thead th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;border-bottom:1.5px solid var(--ink2)}
+table.data td.num,table.data td.mono{font-family:'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.data td.ttm,table.data th.ttm{background:var(--surface2)}
+table.data td.text{text-align:left;color:var(--ink2)}
+table.data tr.strong td{font-weight:700}
+
 .flagline{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
-.flagline:last-child{border-bottom:none}
-.tag{flex:0 0 auto;font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.03em;margin-top:2px}
-.tag.green{background:color-mix(in srgb, var(--good) 20%, transparent);color:var(--good)}
-.tag.red{background:color-mix(in srgb, var(--bad) 20%, transparent);color:var(--bad)}
-.footnote{font-size:12px;color:var(--muted);line-height:1.6;margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
-.disclaimer{background:var(--mono-bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:16px}
-.banner{border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.5;margin-top:14px;border:1px solid var(--line);background:var(--mono-bg)}
+.tag{flex:0 0 auto;font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.03em}
+.tag.green{background:color-mix(in srgb, var(--good) 14%, transparent);color:var(--good)}
+.tag.red{background:color-mix(in srgb, var(--bad) 14%, transparent);color:var(--bad)}
+.movegrid{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.scatter-svg{flex:1 1 300px;min-width:240px}
+.sidepanel{flex:1 1 220px;min-width:220px;background:var(--surface2);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.5}
+.banner{border-radius:10px;padding:10px 14px;font-size:13px;line-height:1.5;margin-top:12px;border:1px solid var(--line);background:var(--surface2)}
 .banner.warn{border-color:var(--accent);color:var(--accent)}
 .banner.held{border-color:var(--bad);color:var(--bad);font-weight:600}
-.watermark{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:0;
-  font-family:'Space Grotesk',system-ui,sans-serif;font-size:clamp(22px,5vw,46px);font-weight:700;color:var(--ink);opacity:.045;transform:rotate(-24deg);text-align:center;padding:0 16px}
-.wrap{position:relative;z-index:1}
-table.method{width:100%;border-collapse:collapse;font-size:12.5px}
-table.method td,table.method th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
-table.method th{color:var(--muted);font-weight:600}
-table.method td.mono{white-space:nowrap}
-.tablewrap{overflow-x:auto}
+.disclaimer{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:16px}
+.footnote{font-size:12px;color:var(--muted);line-height:1.6;margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+dl.gloss{margin:0;columns:2;column-gap:28px}
+dl.gloss div{break-inside:avoid;margin-bottom:10px}
+dl.gloss dt{font-weight:700;font-size:13.5px}
+dl.gloss dd{margin:2px 0 0;font-size:13px;color:var(--ink2);line-height:1.5}
+@media (max-width:640px){dl.gloss{columns:1}}
+.howto{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.howto .card p{font-size:13.5px}
+.tooltip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);font-size:12px;padding:6px 9px;border-radius:6px;opacity:0;transition:opacity .1s;z-index:10;font-family:'JetBrains Mono',monospace}
+.print-only{display:none}
+
+@page{size:A4;margin:20mm 15mm 18mm}
+@media print{
+  body{background:#fff;font-size:12.5px}
+  .wrap{max-width:none;padding:0}
+  .cover{padding-top:10mm}
+  .chapter{break-before:page;border-top:none;padding-top:0}
+  .card,.learn,table.data tr,figure,.tile,.flagline,dl.gloss div,.howto .card{break-inside:avoid}
+  .narr p,.learn p{orphans:3;widows:3}
+  h2,h3{break-after:avoid}
+  thead{display:table-header-group}
+  .screen-only,.tooltip{display:none!important}
+  .print-only{display:block}
+  .card{box-shadow:none}
+  #method table.data{font-size:9.5px}
+  #method table.data td{padding:3px 6px}
+  dl.gloss dd{font-size:11.5px}
+  dl.gloss div{margin-bottom:6px}
+}
 </style>
 </head>
 <body>
-<div class="watermark" aria-hidden="true">{{ watermark }}</div>
+{% macro learn(name, title) -%}
+{% set t = narratives.get(name) %}
+{% if t and t != skipped_text %}
+<div class="learn"><div class="label">Learn the concept · {{ title }}</div>{{ t|paragraphs }}</div>
+{% endif %}
+{%- endmacro %}
+{% macro narr(name, heading=None) -%}
+<div class="card narr">{% if heading %}<h3>{{ heading }}</h3>{% endif %}{{ narratives.get(name)|paragraphs }}</div>
+{%- endmacro %}
+{% macro chapter_head(key) -%}
+{% for k, title in chapters %}{% if k == key %}<div class="chapter-num">CHAPTER {{ "%02d"|format(loop.index) }}</div><h2>{{ title }}</h2>{% endif %}{% endfor %}
+{%- endmacro %}
+<div class="tooltip" id="tip"></div>
 <div class="wrap">
 
-  <header class="masthead">
-    <div class="kicker">Fundamental Analysis · Generated Report</div>
-    <h1>{{ profile.name }} <span class="mono" style="color:var(--muted);font-size:0.6em">{{ profile.ticker }}</span></h1>
-    <div class="sub">{{ profile.sector or "Sector unknown" }} · {{ profile.industry or "Industry unknown" }}</div>
-    <div class="statrow">
-      <div class="stat"><div class="k">Price</div><div class="v">{{ "%.2f"|format(profile.current_price) if profile.current_price else "—" }}</div></div>
-      <div class="stat"><div class="k">Market cap</div><div class="v">{{ fmt_money(profile.market_cap) }}</div></div>
-      <div class="stat"><div class="k">Revenue CAGR</div><div class="v">{{ metrics.revenue_cagr_pct ~ "%" if metrics.revenue_cagr_pct is not none else "—" }}</div></div>
-      <div class="stat"><div class="k">Generated</div><div class="v" style="font-size:13px">{{ generated_at }}</div></div>
-      <div class="stat"><div class="k">Data as of</div><div class="v" style="font-size:13px">{{ as_of or "—" }}</div></div>
+  <!-- ===================== COVER ===================== -->
+  <header class="cover">
+    <div class="kicker">Fundamental analysis · beginner's edition</div>
+    <h1>{{ profile.name }} <span class="mono" style="color:var(--muted);font-size:.55em">{{ profile.ticker }}</span></h1>
+    <div class="sub">{{ profile.sector or "Sector unknown" }} · {{ profile.industry or "Industry unknown" }} · data as of {{ as_of or "—" }}</div>
+    {% set ttm = metrics.ttm or {} %}
+    <div class="tiles">
+      <div class="tile"><div class="k">Share price</div><div class="v">{{ "$%.2f"|format(profile.current_price) if profile.current_price else "—" }}</div><div class="h">Last price at fetch time.</div></div>
+      <div class="tile"><div class="k">Market cap</div><div class="v">{{ fmt_money(profile.market_cap) }}</div><div class="h">Price of the whole company.</div></div>
+      <div class="tile"><div class="k">Trailing P/E</div><div class="v">{{ valuation.trailing_pe|x }}</div><div class="h">Price paid per $1 of last year's profit.</div></div>
+      <div class="tile"><div class="k">FCF yield</div><div class="v">{{ (ttm.get('fcf_yield_pct') if ttm.get('fcf_yield_pct') is not none else metrics.fcf_yield_pct)|pct }}</div><div class="h">Free cash flow ÷ market cap{% if ttm.get('fcf_yield_pct') is not none %}, trailing 12 months{% endif %}.</div></div>
+      <div class="tile"><div class="k">Revenue CAGR</div><div class="v">{{ metrics.revenue_cagr_pct|pct }}</div><div class="h">Average yearly sales growth, {{ metrics.labels[0] }}–{{ metrics.labels[-1] }}.</div></div>
+      <div class="tile"><div class="k">Operating margin</div><div class="v">{{ (ttm.get('operating_margin_pct') if ttm.get('operating_margin_pct') is not none else metrics.operating_margin_pct[-1])|pct }}</div><div class="h">Profit from operations per $100 of sales.</div></div>
+      {% set roe = (metrics.roe_pct or [])|select("ne", none)|list %}
+      <div class="tile"><div class="k">Return on equity</div><div class="v">{{ (roe[-1] if roe else none)|pct }}</div><div class="h">Profit earned on shareholders' money, latest year.</div></div>
+      <div class="tile"><div class="k">{% if metrics.net_debt is not none and metrics.net_debt < 0 %}Net cash{% else %}Net debt{% endif %}</div><div class="v">{% if metrics.net_debt is none %}n/a{% else %}{{ fmt_money(metrics.net_debt|abs) }}{% endif %}</div><div class="h">{% if metrics.net_debt_note %}Not meaningful for a lender.{% else %}Debt minus cash and investments.{% endif %}</div></div>
     </div>
-    <div class="banner"><b>{{ watermark }}</b>{% if run_id %} Run <span class="mono">{{ run_id }}</span>.{% endif %}</div>
+    <div class="banner"><b>{{ watermark }}</b> Generated {{ generated_at }}.{% if run_id %} Run <span class="mono">{{ run_id }}</span>.{% endif %}</div>
     {% if stale %}<div class="banner warn">⚠ Stale data: the live fetch failed, so this report uses the newest cached snapshot (as of {{ as_of }}).</div>{% endif %}
     {% if status == "held" %}<div class="banner held">⛔ HELD FOR REVIEW: at least one narrative section failed the grounding check. This draft is not a released report.</div>{% endif %}
+    <h3>Contents</h3>
+    <ol class="toc">{% for k, title in chapters %}<li><span class="n">{{ "%02d"|format(loop.index) }}</span>{{ title }}</li>{% endfor %}</ol>
   </header>
 
-  <section class="stage">
-    <div class="stage-num">STAGE 1</div>
-    <h2>The business</h2>
-    <div class="card"><p>{{ narratives.business }}</p></div>
+  <!-- ===================== 01 HOW TO READ ===================== -->
+  <section class="chapter" id="read">
+    {{ chapter_head("read") }}
+    <p class="lede">This report walks through {{ profile.name }} the way a fundamental analyst would, one question per chapter. Every number in it was calculated by code from public data; the writing only explains those numbers.</p>
+    <div class="howto">
+      <div class="card"><h3>Six questions, in order</h3><p>What does the company do? Is it protected from competitors? Are its results growing and turning into cash? Is it financially safe, and does it use its money well? What are the warning signs? And what does today's price already assume?</p></div>
+      <div class="card"><h3>Blue boxes teach</h3><p>Each chapter opens with a blue <b>Learn the concept</b> box that explains the idea from scratch, using this company's own figures as the example. If you already know the idea, skip straight to the analysis below it.</p></div>
+      <div class="card"><h3>Tables are the record</h3><p>Columns run oldest to newest fiscal year (FY). The shaded <b>TTM</b> column is the trailing twelve months, the most recent full year of results, which can be newer than the last fiscal year.</p></div>
+      <div class="card"><h3>Flags are prompts, not verdicts</h3><p>Green flags are signs of strength and red flags are things to check. Each has a durability score (will it last?) and an impact score (how much should it matter?), both from 0 to 100.</p></div>
+      <div class="card"><h3>Valuation is a range</h3><p>No one knows a company's exact value. The valuation chapter shows what growth today's price already assumes, and how much that answer changes with the assumptions. A wide range is honest, not a flaw.</p></div>
+      <div class="card"><h3>Use it as a starting point</h3><p>This is educational research, not advice. Before deciding anything, check the latest filing, think about what could go wrong, and size any position so that one mistake is survivable.</p></div>
+    </div>
+    <h3>Where the numbers come from</h3>
+    <p class="note">{{ data_sources }}. Fiscal-year figures are actual reported results. Figures marked ✓ were cross-checked against the company's own 10-K filing. The Methodology chapter lists how every figure is computed.</p>
+    {% if metrics.verified_against_filing %}{% for note in metrics.verified_against_filing %}<p class="note ok">✓ {{ note }}</p>{% endfor %}{% endif %}
+    {% for note in metrics.data_quality_notes %}<p class="note warn">⚠ {{ note }}</p>{% endfor %}
+  </section>
+
+  <!-- ===================== 02 BUSINESS ===================== -->
+  <section class="chapter" id="business">
+    {{ chapter_head("business") }}
+    <p class="lede">Before any numbers: who are the customers, what do they pay for, and which products bring in the money?</p>
+    {{ learn("learn_business", "revenue, segments and gross margin") }}
+    {{ narr("business", "How " ~ profile.name ~ " makes money") }}
     <div class="card">
-      <h3>Segments</h3>
+      <h3>Revenue by segment</h3>
       {% if segments and segments.lines %}
-      <p style="color:var(--muted);font-size:12.5px;margin:0 0 8px">Source: {{ segments.source }}, {{ segments.fiscal_year_label }}</p>
-      {% for line in segments.lines %}
-      <p style="margin:4px 0">{{ line.name }}: <b class="mono">{{ fmt_money(line.revenue.get(segments.fiscal_year_label)) }}</b> ({{ line.pct_of_revenue_latest }}% of revenue)</p>
-      {% endfor %}
+      <svg id="segSvg" class="chart" viewBox="0 0 640 200" role="img" aria-label="Revenue by segment"></svg>
+      <div class="tablewrap"><table class="data">
+        <thead><tr><th>Segment ({{ segments.fiscal_year_label }})</th><th>Revenue</th><th>Share of revenue</th></tr></thead>
+        <tbody>
+        {% for line in segments.lines %}<tr><td>{{ line.name }}</td><td class="num">{{ fmt_money(line.revenue.get(segments.fiscal_year_label)) }}</td><td class="num">{{ line.pct_of_revenue_latest|pct }}</td></tr>{% endfor %}
+        {% if segments.total_revenue %}<tr class="strong"><td>Reported revenue</td><td class="num">{{ fmt_money(segments.total_revenue) }}</td><td class="num"></td></tr>{% endif %}
+        </tbody>
+      </table></div>
       {% if segments.total_revenue %}
-      <p style="margin-top:8px;font-size:12.5px;color:{{ 'var(--muted)' if segments.reconciles else 'var(--bad)' }}">
-        {{ "✓" if segments.reconciles else "⚠" }} Segments sum to {{ fmt_money(segments.segment_sum) }} vs reported revenue of {{ fmt_money(segments.total_revenue) }}{% if not segments.reconciles %} — the filing's members overlap or are incomplete, so treat this split as approximate{% endif %}.
-      </p>
+      <p class="note {{ 'ok' if segments.reconciles else 'warn' }}" style="margin-top:8px">{{ "✓" if segments.reconciles else "⚠" }} Segments sum to {{ fmt_money(segments.segment_sum) }} vs reported revenue of {{ fmt_money(segments.total_revenue) }}{% if not segments.reconciles %}: the filing's members overlap or are incomplete, so treat this split as approximate{% endif %}. Source: {{ segments.source }}.</p>
       {% endif %}
       {% if segments.gross_split %}
-      <h3 style="margin-top:14px">Gross profit split</h3>
-      <table class="mono" style="width:100%;font-size:13px;border-collapse:collapse">
-        <tr style="color:var(--muted);text-align:left"><th>Line</th><th>Gross margin</th><th>Share of revenue</th><th>Share of gross profit</th></tr>
-        {% for s in segments.gross_split %}
-        <tr><td>{{ s.name }}</td><td>{{ s.gross_margin_pct }}%</td><td>{{ s.pct_of_revenue }}%</td><td>{{ s.pct_of_gross_profit }}%</td></tr>
-        {% endfor %}
-      </table>
+      <h3>Where the gross profit comes from</h3>
+      <div class="tablewrap"><table class="data">
+        <thead><tr><th>Line</th><th>Gross margin</th><th>Share of revenue</th><th>Share of gross profit</th></tr></thead>
+        <tbody>{% for s in segments.gross_split %}<tr><td>{{ s.name }}</td><td class="num">{{ s.gross_margin_pct|pct }}</td><td class="num">{{ s.pct_of_revenue|pct }}</td><td class="num">{{ s.pct_of_gross_profit|pct }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+      <p class="note" style="margin-top:8px">When a line's share of gross profit is much bigger than its share of revenue, that line carries the company's profitability.</p>
       {% endif %}
       {% else %}
-      <p style="color:var(--muted)">Segment revenue split unavailable from this data source — this stage can't see how revenue breaks down across product/service lines.</p>
+      <p class="note">Segment revenue split unavailable from this data source, so this chapter can't see how revenue breaks down across product or service lines.</p>
       {% endif %}
     </div>
   </section>
 
-  <section class="stage">
-    <div class="stage-num">STAGE 2</div>
-    <h2>The moat</h2>
-    <div class="card"><p>{{ narratives.moat }}</p></div>
+  <!-- ===================== 03 MOAT ===================== -->
+  <section class="chapter" id="moat">
+    {{ chapter_head("moat") }}
+    <p class="lede">A good business attracts competitors. What, if anything, stops them from taking {{ profile.name }}'s customers and profits?</p>
+    {{ learn("learn_moat", "economic moats") }}
+    {% if moat_evidence %}
+    <div class="card">
+      <h3>The evidence a moat would leave in the numbers</h3>
+      <div class="tablewrap"><table class="data">
+        <thead><tr><th>Measure</th><th>Period</th><th>Earlier</th><th>Latest</th><th style="text-align:left">What it shows</th></tr></thead>
+        <tbody>{% for r in moat_evidence %}<tr><td>{{ r.name }}</td><td class="mono" style="text-align:left">{{ r.span }}</td><td class="num">{% if r.first is not none %}{{ fmt(r.first, r.kind) }}{% if r.first_label %} <span class="note">({{ r.first_label }})</span>{% endif %}{% else %}—{% endif %}</td><td class="num">{{ fmt(r.last, r.kind) }}</td><td class="text">{{ r.meaning }}</td></tr>{% endfor %}</tbody>
+      </table></div>
+    </div>
+    {% endif %}
+    <div class="card">
+      <h3>Margins over time</h3>
+      <svg id="lineSvg1" class="chart" viewBox="0 0 640 220" role="img" aria-label="Gross and operating margin by year"></svg>
+      <div class="legend" id="leg2"></div>
+    </div>
+    {{ narr("moat", "Does " ~ profile.name ~ " have a moat?") }}
   </section>
 
-  <section class="stage">
-    <div class="stage-num">STAGE 3</div>
-    <h2>The numbers</h2>
-
+  <!-- ===================== 04 FINANCIALS ===================== -->
+  <section class="chapter" id="financials">
+    {{ chapter_head("financials") }}
+    <p class="lede">Is the company growing, is it profitable, and do its profits arrive as cash?</p>
+    {{ learn("learn_financials", "from revenue to free cash flow") }}
+    <div class="card">
+      <h3>Financial record</h3>
+      <div class="tablewrap"><table class="data">
+        <thead><tr><th>USD</th>{% for l in metrics.labels %}<th>{{ l }}</th>{% endfor %}{% if metrics.ttm %}<th class="ttm">TTM</th>{% endif %}</tr></thead>
+        <tbody>
+        {% for row in financial_rows %}
+        <tr{% if row.label in ("Revenue", "Free cash flow") %} class="strong"{% endif %}><td>{{ row.label }}</td>{% for v in row["values"] %}<td class="num">{{ fmt(v, row.kind) }}</td>{% endfor %}{% if metrics.ttm %}<td class="num ttm">{{ fmt(row.ttm, row.kind) }}</td>{% endif %}</tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      <p class="note" style="margin-top:8px">{% if metrics.ttm %}TTM = {{ metrics.ttm.label }}: the last four reported quarters summed (balances from the latest quarter). {% endif %}Fiscal years are actual reported results. Free cash flow = operating cash flow − capital expenditure.</p>
+    </div>
     <div class="card">
       <h3>Revenue → gross profit → operating income</h3>
-      <svg id="barSvg1" class="chart" viewBox="0 0 640 260"></svg>
+      <svg id="barSvg1" class="chart" viewBox="0 0 640 260" role="img" aria-label="Revenue, gross profit and operating income by year"></svg>
       <div class="legend" id="leg1"></div>
     </div>
     <div class="card">
-      <h3>Margins, as a percent of revenue</h3>
-      <svg id="lineSvg1" class="chart" viewBox="0 0 640 220"></svg>
-      <div class="legend" id="leg2"></div>
+      <h3>Do profits turn into cash? Net income vs free cash flow</h3>
+      <svg id="barSvgCash" class="chart" viewBox="0 0 640 240" role="img" aria-label="Net income and free cash flow by year"></svg>
+      <div class="legend" id="legCash"></div>
+      <p class="note" style="margin-top:6px">When free cash flow keeps up with net income, reported profit is backed by real cash.</p>
     </div>
     <div class="card">
-      <h3>Reported operating income vs. before stock-based comp</h3>
-      <svg id="barSvg2" class="chart" viewBox="0 0 640 230"></svg>
+      <h3>Operating income before and after stock-based pay</h3>
+      <svg id="barSvg2" class="chart" viewBox="0 0 640 230" role="img" aria-label="Operating income before and after stock-based compensation"></svg>
       <div class="legend" id="leg3"></div>
     </div>
-    <div class="card">
-      <h3>Free cash flow</h3>
-      <svg id="lineSvg2" class="chart" viewBox="0 0 640 220"></svg>
-      <div class="legend" id="leg4"></div>
-    </div>
-    {% if metrics.ttm %}
-    <div class="card">
-      <h3>Trailing twelve months ({{ metrics.ttm.label }})</h3>
-      <p>
-        Revenue <b class="mono">{{ fmt_money(metrics.ttm.revenue) }}</b> ·
-        Gross margin <b class="mono">{{ metrics.ttm.gross_margin_pct }}%</b> ·
-        Operating margin <b class="mono">{{ metrics.ttm.operating_margin_pct }}%</b> ·
-        FCF <b class="mono">{{ fmt_money(metrics.ttm.free_cash_flow) }}</b>
-      </p>
-    </div>
-    {% else %}
-    <div class="card"><p style="color:var(--muted)">TTM figures unavailable (fewer than 4 reported quarters) — the fiscal-year figures above may lag the current period; check the valuation stage's P/E against this gap.</p></div>
-    {% endif %}
-    <div class="card">
-      <h3>Quality checks</h3>
-      <p>
-        Altman Z-score: <b class="mono">{{ metrics.altman_z if metrics.altman_z is not none else "n/a" }}</b>
-        {% if metrics.altman_z is none %}({{ metrics.altman_z_note or "insufficient data" }}){% else %}(below 1.81 = distress zone, above 2.99 = safe zone){% endif %}.
-        Piotroski F-score: <b class="mono">{{ (metrics.piotroski.score ~ " / " ~ metrics.piotroski.evaluable) if metrics.piotroski else "n/a" }}</b> evaluable criteria met{% if metrics.piotroski %} ({{ metrics.piotroski.not_evaluable }} of the standard 9 criteria not evaluable from this data source){% endif %}.
-        Current ratio: <b class="mono">{{ metrics.current_ratio if metrics.current_ratio is not none else "n/a" }}</b>.
-        {% if metrics.net_debt is none %}
-        Net debt: <b class="mono">n/a</b>.
-        {% elif metrics.net_debt < 0 %}
-        Net cash: <b class="mono">{{ fmt_money(-metrics.net_debt) }}</b> (cash and marketable securities exceed total debt).
-        {% else %}
-        Net debt: <b class="mono">{{ fmt_money(metrics.net_debt) }}</b> · Net debt / EBIT: <b class="mono">{{ metrics.net_debt_to_ebit if metrics.net_debt_to_ebit is not none else "n/a" }}</b>.
-        {% endif %}
-      </p>
-      {% for note in metrics.verified_against_filing %}
-      <p style="color:var(--good);font-size:12.5px;margin-top:8px">✓ {{ note }}</p>
-      {% endfor %}
-      {% for note in metrics.data_quality_notes %}
-      <p style="color:var(--bad);font-size:12.5px;margin-top:8px">⚠ {{ note }}</p>
-      {% endfor %}
-    </div>
+    {{ narr("financials", "What the record says") }}
   </section>
 
-  <section class="stage">
-    <div class="stage-num">STAGE 4</div>
-    <h2>The flags</h2>
-    <p style="color:var(--muted);font-size:13.5px;margin:-4px 0 14px">X-axis: durability of the trend. Y-axis: how much it should move the decision. Click a dot.</p>
+  <!-- ===================== 05 STRENGTH ===================== -->
+  <section class="chapter" id="strength">
+    {{ chapter_head("strength") }}
+    <p class="lede">Could the company survive a bad year, and what does management do with the cash it generates?</p>
+    {{ learn("learn_strength", "balance sheets and capital allocation") }}
+    <div class="card">
+      <h3>Balance-sheet safety, latest fiscal year</h3>
+      <div class="tablewrap"><table class="data">
+        <thead><tr><th>Measure</th><th>Value</th><th style="text-align:left">How to read it</th></tr></thead>
+        <tbody>
+        {% if metrics.net_debt_note %}
+        <tr><td>Net debt / net cash</td><td class="num">n/a</td><td class="text">{{ metrics.net_debt_note }}</td></tr>
+        {% elif metrics.net_debt is not none %}
+        <tr><td>{{ "Net cash" if metrics.net_debt < 0 else "Net debt" }}</td><td class="num">{{ fmt_money(metrics.net_debt|abs) }}</td><td class="text">{{ "More cash and investments than debt." if metrics.net_debt < 0 else "Debt left after subtracting cash and investments." }}</td></tr>
+        {% endif %}
+        {% if metrics.net_debt_to_ebit is not none %}<tr><td>Net debt ÷ EBIT</td><td class="num">{{ metrics.net_debt_to_ebit|x }}</td><td class="text">Years of operating profit needed to repay net debt. Under 1× is low; over 3× is high.</td></tr>{% endif %}
+        <tr><td>Current ratio</td><td class="num">{{ metrics.current_ratio|x }}</td><td class="text">Short-term assets ÷ bills due within a year. Below 1× means relying on incoming cash to pay them.</td></tr>
+        <tr><td>Interest coverage</td><td class="num">{{ metrics.interest_coverage|x }}</td><td class="text">Operating profit ÷ interest expense. Above 10× is comfortable; below 3× is thin.</td></tr>
+        <tr><td>Altman Z-score</td><td class="num">{{ metrics.altman_z if metrics.altman_z is not none else "n/a" }}</td><td class="text">{% if metrics.altman_z is none %}{{ metrics.altman_z_note or "Insufficient data." }}{% else %}Bankruptcy-risk score: below 1.81 is the distress zone, above 2.99 the safe zone.{% endif %}</td></tr>
+        <tr><td>Piotroski F-score</td><td class="num">{% if metrics.piotroski %}{{ metrics.piotroski.score }} / {{ metrics.piotroski.evaluable }}{% else %}n/a{% endif %}</td><td class="text">{% if metrics.piotroski %}Quality checklist: criteria met out of {{ metrics.piotroski.evaluable }} that could be evaluated ({{ metrics.piotroski.not_evaluable }} of the standard 9 could not be, from this data).{% endif %}</td></tr>
+        </tbody>
+      </table></div>
+      {% if metrics.piotroski %}
+      <h3>Piotroski checklist</h3>
+      <div class="tablewrap"><table class="data"><tbody>
+        {% for c in metrics.piotroski.criteria %}<tr><td>{{ c.name }}</td><td class="num {{ 'ok' if c.met else ('warn' if c.met is not none else '') }}">{{ "✓ met" if c.met else ("✗ not met" if c.met is not none else "not evaluable") }}</td></tr>{% endfor %}
+      </tbody></table></div>
+      {% endif %}
+    </div>
+    {% set b = metrics.owner_cash_bridge %}
+    {% if b %}
+    <div class="card">
+      <h3>Owner-cash bridge, {{ b.label }}</h3>
+      <svg id="bridgeSvg" class="chart" viewBox="0 0 640 240" role="img" aria-label="Owner cash bridge"></svg>
+      <div class="tablewrap"><table class="data"><tbody>
+        <tr><td>Operating cash flow</td><td class="num">{{ fmt_money(b.operating_cash_flow) }}</td></tr>
+        <tr><td>− Capital expenditure</td><td class="num">{{ fmt_money(-b.capex) }}</td></tr>
+        <tr class="strong"><td>= Free cash flow</td><td class="num">{{ fmt_money(b.free_cash_flow) }}</td></tr>
+        {% if b.stock_based_comp is not none %}<tr><td>− Stock-based compensation (an economic cost paid in shares)</td><td class="num">{{ fmt_money(-b.stock_based_comp) }}</td></tr>
+        <tr class="strong"><td>= Owner cash</td><td class="num">{{ fmt_money(b.owner_cash) }}</td></tr>{% endif %}
+      </tbody></table></div>
+    </div>
+    {% endif %}
+    {% set cr = metrics.capital_returns %}
+    <div class="card">
+      <h3>Returns to shareholders and ownership, by year</h3>
+      {% if ownership_rows %}
+      <div class="tablewrap"><table class="data">
+        <thead><tr><th>USD</th>{% for l in metrics.labels %}<th>{{ l }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for row in ownership_rows %}<tr><td>{{ row.label }}</td>{% for v in row["values"] %}<td class="num">{{ fmt(v, row.kind) }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table></div>
+      {% endif %}
+      {% if cr %}
+      <p class="note" style="margin-top:8px">{{ cr.label }}: dividend yield {{ cr.dividend_yield_pct|pct }}, buyback yield {{ cr.buyback_yield_pct|pct }}, dividend payout ratio {{ cr.payout_ratio_pct|pct }} of net income, and dividends plus buybacks equal to {{ cr.fcf_payout_pct|pct }} of free cash flow.{% if metrics.share_count_change_pct is not none %} Diluted share count changed {{ metrics.share_count_change_pct|pct }} over {{ metrics.labels[0] }}–{{ metrics.labels[-1] }}.{% endif %}</p>
+      {% endif %}
+    </div>
+    {% if (metrics.roe_pct or [])|select("ne", none)|list %}
+    <div class="card">
+      <h3>Return on equity</h3>
+      <svg id="roeSvg" class="chart" viewBox="0 0 640 200" role="img" aria-label="Return on equity by year"></svg>
+    </div>
+    {% endif %}
+    {{ narr("strength", "How strong, and how well run?") }}
+  </section>
+
+  <!-- ===================== 06 FLAGS ===================== -->
+  <section class="chapter" id="flags">
+    {{ chapter_head("flags") }}
+    <p class="lede">Rule-based checks that surface what deserves attention, scored by how lasting and how important each one is.</p>
+    {{ learn("learn_flags", "red and green flags") }}
     <div class="card">
       <div class="movegrid">
-        <svg id="scatterSvg" class="chart scatter-svg" viewBox="0 0 400 320"></svg>
-        <div class="sidepanel" id="flagDetail"><b>Tap a dot</b><br>Top-right dots matter most and are built to last.</div>
-      </div>
-      <div class="card" style="margin-top:14px;background:transparent;border:none;padding:0">
-        <p>{{ narratives.flags }}</p>
+        <svg id="scatterSvg" class="chart scatter-svg" viewBox="0 0 400 320" role="img" aria-label="Flags by durability and impact"></svg>
+        <div class="sidepanel screen-only" id="flagDetail"><b>Hover or tap a dot</b><br>Top-right dots matter most and are built to last.</div>
+        <div class="sidepanel print-only"><b>Reading the chart</b><br>Right = more durable. Up = more impact. Green = strength, red = check this. Numbers match the table below.</div>
       </div>
     </div>
+    <div class="card">
+      <h3>Every flag, with its basis</h3>
+      {% for f in flags %}
+      <div class="flagline"><span class="mono note" style="min-width:18px">{{ loop.index }}</span><span class="tag {{ f.tag }}">{{ "Green" if f.tag == "green" else "Red" }}</span><div><b>{{ f.title }}</b> <span class="note mono">durability {{ f.durability }} · impact {{ f.impact }}</span><br><span class="note">{{ f.basis }}</span></div></div>
+      {% else %}
+      <p class="note">No flags triggered from the available data.</p>
+      {% endfor %}
+    </div>
+    {{ narr("flags", "How the flags fit together") }}
   </section>
 
-  <section class="stage">
-    <div class="stage-num">STAGE 5</div>
-    <h2>The price</h2>
+  <!-- ===================== 07 VALUATION ===================== -->
+  <section class="chapter" id="valuation">
+    {{ chapter_head("valuation") }}
+    <p class="lede">A great business can still be a poor investment at the wrong price. What is today's price already betting on?</p>
+    {{ learn("learn_valuation", "price, value and discounted cash flow") }}
     <div class="card">
-      <div style="display:flex;justify-content:center"><svg id="gaugeSvg" class="chart" viewBox="0 0 400 230" style="max-width:420px"></svg></div>
-      {% if valuation.peer_median_pe %}
-      <p style="color:var(--muted);font-size:12.5px;text-align:center">Peer median trailing P/E: {{ valuation.peer_median_pe }} ({{ valuation.peer_pes|length }} peers: {{ valuation.peer_pes.keys()|join(", ") }})</p>
-      {% elif valuation.peer_note %}
-      <p style="color:var(--muted);font-size:12.5px;text-align:center">{{ valuation.peer_note }} The gauge uses broad-market zones instead.</p>
-      {% endif %}
-      <p>{{ narratives.valuation }}</p>
+      <h3>Valuation multiples</h3>
+      <div class="tablewrap"><table class="data">
+        <thead><tr><th>Measure</th><th>Value</th><th style="text-align:left">What it means</th></tr></thead>
+        <tbody>
+        <tr><td>Trailing P/E</td><td class="num">{{ valuation.trailing_pe|x }}</td><td class="text">Price ÷ last twelve months' earnings per share.</td></tr>
+        <tr><td>Forward P/E</td><td class="num">{{ valuation.forward_pe|x }}</td><td class="text">Price ÷ analysts' expected earnings for next year (Yahoo consensus).</td></tr>
+        <tr><td>Earnings yield</td><td class="num">{{ valuation.earnings_yield_pct|pct }}</td><td class="text">1 ÷ P/E: profit per $100 of share price.</td></tr>
+        <tr><td>Free-cash-flow yield</td><td class="num">{{ ((metrics.ttm or {}).get('fcf_yield_pct') if (metrics.ttm or {}).get('fcf_yield_pct') is not none else metrics.fcf_yield_pct)|pct }}</td><td class="text">Free cash flow ÷ market cap.</td></tr>
+        <tr><td>Price ÷ free cash flow</td><td class="num">{{ (metrics.teach or {}).price_to_fcf|x }}</td><td class="text">Market cap ÷ latest fiscal year's free cash flow.</td></tr>
+        <tr><td>EV / EBITDA</td><td class="num">{{ valuation.ev_to_ebitda|x }}</td><td class="text">Whole-company value including debt ÷ operating earnings before depreciation.</td></tr>
+        <tr><td>PEG ratio</td><td class="num">{{ valuation.peg_ratio|x }}</td><td class="text">P/E ÷ expected growth; around 1 is often called fair for the growth.</td></tr>
+        <tr><td>Price-to-book</td><td class="num">{{ valuation.price_to_book|x }}</td><td class="text">Price ÷ accounting book value per share.</td></tr>
+        <tr><td>Shareholder yield</td><td class="num">{{ valuation.shareholder_yield_pct|pct }}</td><td class="text">Dividends plus buybacks ÷ market cap.</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h3>P/E gauge</h3>
+        <svg id="gaugeSvg" class="chart" viewBox="0 0 400 230" role="img" aria-label="P/E gauge"></svg>
+        {% if valuation.peer_median_pe %}
+        <p class="note">Peer median trailing P/E: {{ valuation.peer_median_pe }} ({{ valuation.peer_pes|length }} peers: {{ valuation.peer_pes.keys()|join(", ") }}).</p>
+        {% elif valuation.peer_note %}
+        <p class="note">{{ valuation.peer_note }} The gauge uses broad-market zones instead.</p>
+        {% endif %}
+      </div>
+      <div class="card">
+        <h3>Its own P/E history</h3>
+        {% if valuation.historical_pe_range %}
+        <div class="tablewrap"><table class="data">
+          <thead><tr><th>Fiscal year end</th><th>P/E</th></tr></thead>
+          <tbody>{% for y, pe in valuation.historical_pe_range.by_year.items() %}<tr><td>{{ y }}</td><td class="num">{{ "%.1f×"|format(pe) }}</td></tr>{% endfor %}
+          <tr class="strong"><td>Today (trailing)</td><td class="num">{{ valuation.trailing_pe|x }}</td></tr></tbody>
+        </table></div>
+        <p class="note" style="margin-top:6px">Range {{ valuation.historical_pe_range.min|x }}–{{ valuation.historical_pe_range.max|x }}, median {{ valuation.historical_pe_range.median|x }}.</p>
+        {% else %}<p class="note">Historical P/E unavailable.</p>{% endif %}
+      </div>
+    </div>
+    <div class="card">
+      <h3>Reverse DCF: the growth today's price assumes</h3>
       {% if valuation.reverse_dcf and valuation.reverse_dcf.implied_growth_pct is not none %}
       {% set a = valuation.dcf_assumptions %}
-      <h3 style="margin-top:14px">Reverse DCF</h3>
-      <p class="mono" style="font-size:13px">Today's {{ a.valued_against }} implies ~<b>{{ valuation.reverse_dcf.implied_growth_pct }}%/yr</b> FCF growth for {{ a.years }} years, at a {{ a.discount_rate_pct }}% discount rate and {{ a.terminal_growth_pct }}% terminal growth. The terminal value is <b>{{ valuation.reverse_dcf.terminal_value_share_pct }}%</b> of that valuation.</p>
-      {% if valuation.reverse_dcf.note %}<p style="color:var(--muted);font-size:12.5px">{{ valuation.reverse_dcf.note }}</p>{% endif %}
+      <p>Starting from {{ fmt_money(a.starting_fcf) }} of free cash flow, today's {{ a.valued_against }} implies about <b>{{ valuation.reverse_dcf.implied_growth_pct }}% a year</b> of free-cash-flow growth for {{ a.years }} years, discounted at {{ a.discount_rate_pct }}% with {{ a.terminal_growth_pct }}% growth afterwards. The years after the forecast (the terminal value) make up <b>{{ valuation.reverse_dcf.terminal_value_share_pct }}%</b> of that value.</p>
+      {% if valuation.reverse_dcf.note %}<p class="note">{{ valuation.reverse_dcf.note }}</p>{% endif %}
       {% if valuation.dcf_sensitivity %}
       {% set grid = valuation.dcf_sensitivity %}
-      <table class="mono" style="width:100%;font-size:13px;border-collapse:collapse;margin-top:8px">
-        <tr style="color:var(--muted);text-align:left"><th>Implied growth</th>{% for t in grid.terminal_growth_pct %}<th>terminal {{ t }}%</th>{% endfor %}</tr>
-        {% for row in grid.implied_growth_pct %}
-        <tr><td style="color:var(--muted)">discount {{ grid.discount_rates_pct[loop.index0] }}%</td>{% for g in row %}<td>{{ (g ~ "%") if g is not none else "—" }}</td>{% endfor %}</tr>
-        {% endfor %}
-      </table>
+      <h3>How the answer moves with the assumptions</h3>
+      <div class="tablewrap"><table class="data">
+        <thead><tr><th>Implied yearly growth</th>{% for t in grid.terminal_growth_pct %}<th>terminal {{ t }}%</th>{% endfor %}</tr></thead>
+        <tbody>{% for row in grid.implied_growth_pct %}<tr><td>discount rate {{ grid.discount_rates_pct[loop.index0] }}%</td>{% for g in row %}<td class="num">{{ (g ~ "%") if g is not none else "—" }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table></div>
+      <p class="note" style="margin-top:6px">A higher discount rate (demanding a higher return) means the company must grow faster to justify today's price.</p>
       {% endif %}
       {% elif valuation.reverse_dcf and valuation.reverse_dcf.note %}
-      <p style="color:var(--muted);font-size:12.5px">{{ valuation.reverse_dcf.note }}</p>
+      <p class="note">{{ valuation.reverse_dcf.note }}</p>
+      {% else %}
+      <p class="note">A reverse DCF needs positive free cash flow, which isn't available here, so it isn't computed.</p>
       {% endif %}
-      {% if valuation.payback_years_note %}
-      <p style="color:var(--muted);font-size:12.5px">{{ valuation.payback_years_note }}</p>
-      {% endif %}
-      {% if valuation.historical_pe_range %}
-      <p style="color:var(--muted);font-size:12.5px">Own historical P/E range: {{ valuation.historical_pe_range.min }}–{{ valuation.historical_pe_range.max }} (median {{ valuation.historical_pe_range.median }}).</p>
-      {% endif %}
-      {% if valuation.shareholder_yield_pct %}
-      <p style="color:var(--muted);font-size:12.5px">Shareholder yield (buybacks + dividends / market cap): {{ valuation.shareholder_yield_pct }}%.</p>
-      {% endif %}
+      {% if valuation.payback_years_note %}<p class="note">{{ valuation.payback_years_note }}</p>{% endif %}
     </div>
+    {{ narr("valuation", "What the price implies") }}
   </section>
 
-  <section class="stage">
-    <div class="stage-num">STAGE 6</div>
-    <h2>Verdict</h2>
-    <div class="card"><p>{{ narratives.verdict }}</p></div>
+  <!-- ===================== 08 VERDICT ===================== -->
+  <section class="chapter" id="verdict">
+    {{ chapter_head("verdict") }}
+    <p class="lede">Putting it together: the quality of the business against the price.</p>
+    {{ narr("verdict") }}
     <div class="disclaimer">
-      This report is generated analysis for educational purposes, produced by a locally-run LLM narrating deterministically-computed numbers. It is not investment advice, not a recommendation to buy or sell any security, and may contain data errors or omissions from the underlying data sources ({{ data_sources }}). Verify any figure that matters against the company's own SEC filings before acting on it.
+      This report is generated analysis for educational purposes. A language model wrote the explanations around numbers that were computed by code. It is not investment advice, not a recommendation to buy or sell any security, and it may contain data errors or omissions from the underlying sources ({{ data_sources }}). Verify any figure that matters against the company's own filings before acting on it.
     </div>
   </section>
 
-  {% if methodology %}
-  <section class="stage">
-    <div class="stage-num">APPENDIX</div>
-    <h2>Methodology</h2>
-    <p style="font-size:13.5px;line-height:1.6;color:var(--muted)">Every figure in this report is computed in Python from the data snapshot. The model only narrates those figures, and every number in the narrative was traced to one of them before release.</p>
-    <div class="tablewrap"><table class="method">
-      <tr><th>Formula</th><th>Unit</th><th>How it is computed</th></tr>
-      {% for row in methodology %}<tr><td class="mono">{{ row.formula_id }}</td><td>{{ row.unit }}</td><td>{{ row.description }}</td></tr>{% endfor %}
-    </table></div>
-    {% if snapshot_sha256 %}<div class="footnote">Snapshot <span class="mono">{{ snapshot_sha256[:12] }}</span> · analysis record <span class="mono">{{ analysis_sha256[:12] }}</span></div>{% endif %}
+  <!-- ===================== 09 GLOSSARY ===================== -->
+  <section class="chapter" id="glossary">
+    {{ chapter_head("glossary") }}
+    {% if glossary %}
+    <dl class="gloss">{% for g in glossary %}<div><dt>{{ g.term }}</dt><dd>{{ g.definition }}</dd></div>{% endfor %}</dl>
+    {% else %}
+    <p class="note">The glossary wasn't generated for this run. The Methodology chapter that follows defines every figure used in this report.</p>
+    {% endif %}
   </section>
-  {% endif %}
 
-  {% if narration_audit %}
-  <div class="footnote">
-    <b>Narration audit:</b> an automated fact-check flagged the first draft of
-    {% for section in narration_audit %}{{ section }}{% if not loop.last %}, {% endif %}{% endfor %}
-    — the corrected version shown above passed on the retry.
-  </div>
-  {% endif %}
-  <div class="footnote">Generated locally by the Fundamentals Agent using {{ model_name }} via Ollama. Data sources: {{ data_sources }}. Yahoo's figures may lag or differ from official filings.</div>
+  <!-- ===================== 10 METHODOLOGY ===================== -->
+  <section class="chapter" id="method">
+    {{ chapter_head("method") }}
+    <p class="note" style="font-size:13px">Every figure in this report is computed in Python from one immutable data snapshot. The language model only explains those figures, and every number in its writing was automatically traced back to one of them before release.</p>
+    {% if methodology %}
+    <div class="tablewrap"><table class="data">
+      <thead><tr><th>Formula</th><th style="text-align:left">Unit</th><th style="text-align:left">How it is computed</th></tr></thead>
+      <tbody>{% for row in methodology %}<tr><td class="mono">{{ row.formula_id }}</td><td class="text">{{ row.unit }}</td><td class="text">{{ row.description }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% endif %}
+    <div class="footnote">
+      Data sources: {{ data_sources }}. Yahoo's figures may lag or differ from official filings. Narration model: {{ model_name }}.
+      {% if snapshot_sha256 %}Snapshot <span class="mono">{{ snapshot_sha256[:12] }}</span> · analysis record <span class="mono">{{ analysis_sha256[:12] }}</span>.{% endif %}
+      {% if narration_audit %}<br><b>Narration audit:</b> an automated fact-check flagged the first draft of {% for section in narration_audit %}{{ section }}{% if not loop.last %}, {% endif %}{% endfor %}; the corrected version shown passed on the retry.{% endif %}
+    </div>
+  </section>
 </div>
 
 <script id="report-data" type="application/json">{{ report_json }}</script>
@@ -273,164 +480,200 @@ var DATA = JSON.parse(document.getElementById('report-data').textContent);
 var NS='http://www.w3.org/2000/svg';
 function E(tag,attrs){ var e=document.createElementNS(NS,tag); for(var k in attrs){ e.setAttribute(k, attrs[k]); } return e; }
 var cssVar = function(name){ return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); };
-var good=cssVar('--good'), bad=cssVar('--bad'), accent=cssVar('--accent'), accent2=cssVar('--accent2'), muted=cssVar('--muted'), ink=cssVar('--ink'), grid=cssVar('--grid');
+var s1=cssVar('--s1'), s2=cssVar('--s2'), s3=cssVar('--s3'), good=cssVar('--good'), bad=cssVar('--bad'),
+    muted=cssVar('--muted'), ink=cssVar('--ink'), grid=cssVar('--grid'), surface=cssVar('--surface');
+var tip=document.getElementById('tip');
+function hover(el, text){
+  el.addEventListener('mousemove', function(ev){ tip.textContent=text; tip.style.opacity=1; tip.style.left=(ev.clientX+12)+'px'; tip.style.top=(ev.clientY+12)+'px'; });
+  el.addEventListener('mouseleave', function(){ tip.style.opacity=0; });
+  var t=E('title',{}); t.textContent=text; el.appendChild(t);
+}
+function money(v){ if(v===null||v===undefined) return '—'; var a=Math.abs(v), sg=v<0?'−':''; return a>=1e12? sg+'$'+(a/1e12).toFixed(2)+'T' : a>=1e9? sg+'$'+(a/1e9).toFixed(1)+'B' : a>=1e6? sg+'$'+(a/1e6).toFixed(1)+'M' : sg+'$'+a.toFixed(0); }
+function pctFmt(v){ return v===null||v===undefined ? '—' : v+'%'; }
+function legendFor(el, series){ if(!el) return; el.innerHTML=''; series.forEach(function(s){ var span=document.createElement('span'); span.innerHTML='<i style="background:'+s.color+'"></i>'+s.name; el.appendChild(span); }); }
 
 function barChart(svg, opts){
-  var w=640,h=opts.h||260, padL=52,padR=10,padT=18,padB=28;
+  if(!svg) return;
+  var w=640,h=opts.h||260, padL=12,padR=12,padT=20,padB=28;
   var plotW=w-padL-padR, plotH=h-padT-padB;
-  var allVals=[]; opts.series.forEach(function(s){ allVals=allVals.concat(s.values.filter(function(v){return v!==null;})); });
+  var allVals=[]; opts.series.forEach(function(s){ allVals=allVals.concat(s.values.filter(function(v){return v!==null&&v!==undefined;})); });
   if(!allVals.length){ allVals=[0]; }
   var yMax=Math.max.apply(null,allVals.concat([0])), yMin=Math.min.apply(null,allVals.concat([0]));
-  yMax=yMax*1.15 || 1; if(yMin<0) yMin*=1.15;
+  yMax=yMax*1.15 || 1; if(yMin<0) yMin*=1.25;
   var yScale=function(v){ return padT + plotH*(1-(v-yMin)/((yMax-yMin)||1)); };
-  var zeroY = yScale(0);
   svg.setAttribute('viewBox','0 0 '+w+' '+h);
-  [0,0.5,1].forEach(function(f){ var val=yMin+(yMax-yMin)*f; var y=yScale(val); svg.appendChild(E('line',{x1:padL,x2:w-padR,y1:y,y2:y,stroke:grid,'stroke-width':1})); });
-  svg.appendChild(E('line',{x1:padL,x2:w-padR,y1:zeroY,y2:zeroY,stroke:muted,'stroke-width':1}));
-  var n=opts.labels.length, groupW=plotW/n, barW=groupW/(opts.series.length+1);
+  [0.5,1].forEach(function(f){ var y=yScale(yMin+(yMax-yMin)*f); svg.appendChild(E('line',{x1:padL,x2:w-padR,y1:y,y2:y,stroke:grid,'stroke-width':1})); });
+  var n=opts.labels.length, groupW=plotW/n, barW=Math.min(groupW/(opts.series.length+0.8), 46);
   opts.labels.forEach(function(lab,i){
     var gx = padL + i*groupW;
     opts.series.forEach(function(s,si){
       var v=s.values[i];
       if(v===null || v===undefined) return;
-      var bx = gx + groupW/2 - (opts.series.length*barW)/2 + si*barW + 3;
+      var bx = gx + groupW/2 - (opts.series.length*barW)/2 + si*barW + 1;
       var y0 = yScale(0), y1 = yScale(v);
-      var top = Math.min(y0,y1), hgt=Math.abs(y1-y0);
-      svg.appendChild(E('rect',{x:bx,y:top,width:barW-6,height:Math.max(hgt,1.5),rx:3,fill:s.color}));
-      var vt = E('text',{x:bx+(barW-6)/2,y: v>=0? top-5 : top+hgt+13,'text-anchor':'middle','font-size':10.5,fill:ink,'font-weight':600});
-      vt.textContent = opts.yFormat(v);
-      svg.appendChild(vt);
+      var top = Math.min(y0,y1), hgt=Math.max(Math.abs(y1-y0),1.5);
+      var r=E('rect',{x:bx,y:top,width:barW-2,height:hgt,rx:3,fill:s.color});
+      hover(r, s.name+' '+lab+': '+opts.yFormat(v)); svg.appendChild(r);
+      if(opts.labelSeries===undefined || opts.labelSeries===si){
+        var vt = E('text',{x:bx+(barW-2)/2,y: v>=0? top-5 : top+hgt+12,'text-anchor':'middle','font-size':10,fill:ink,'font-weight':600});
+        vt.textContent = opts.yFormat(v); svg.appendChild(vt);
+      }
     });
-    var lt = E('text',{x:gx+groupW/2,y:h-8,'text-anchor':'middle','font-size':11,fill:muted});
-    lt.textContent = lab; svg.appendChild(lt);
+    var lt = E('text',{x:gx+groupW/2,y:h-8,'text-anchor':'middle','font-size':11,fill:muted}); lt.textContent = lab; svg.appendChild(lt);
   });
+  svg.appendChild(E('line',{x1:padL,x2:w-padR,y1:yScale(0),y2:yScale(0),stroke:muted,'stroke-width':1}));
 }
 
 function lineChart(svg, opts){
-  // padL/padR leave room for a centred value label on the first/last point (e.g. "$136.1B")
-  var w=640,h=opts.h||220, padL=48,padR=48,padT=18,padB=26;
+  if(!svg) return;
+  var w=640,h=opts.h||220, padL=48,padR=48,padT=22,padB=26;
   var plotW=w-padL-padR, plotH=h-padT-padB;
-  var allVals=[]; opts.series.forEach(function(s){ allVals=allVals.concat(s.values.filter(function(v){return v!==null;})); });
+  var allVals=[]; opts.series.forEach(function(s){ allVals=allVals.concat(s.values.filter(function(v){return v!==null&&v!==undefined;})); });
   if(!allVals.length){ allVals=[0,1]; }
   var yMax=Math.max.apply(null,allVals), yMin=Math.min.apply(null,allVals);
-  var pad=(yMax-yMin)*0.2||5; yMax+=pad; yMin-=pad;
+  var pad=(yMax-yMin)*0.25||5; yMax+=pad; yMin-=pad;
   var n=opts.labels.length;
   var xScale=function(i){ return padL + plotW*(i/Math.max(n-1,1)); };
   var yScale=function(v){ return padT + plotH*(1-(v-yMin)/((yMax-yMin)||1)); };
   svg.setAttribute('viewBox','0 0 '+w+' '+h);
   [0,0.5,1].forEach(function(f){ var y=padT+plotH*f; svg.appendChild(E('line',{x1:padL,x2:w-padR,y1:y,y2:y,stroke:grid,'stroke-width':1})); });
   opts.labels.forEach(function(lab,i){ var lt=E('text',{x:xScale(i),y:h-6,'text-anchor':'middle','font-size':11,fill:muted}); lt.textContent=lab; svg.appendChild(lt); });
-  opts.series.forEach(function(s){
-    var pts = s.values.map(function(v,i){ return v===null ? null : [xScale(i), yScale(v)]; }).filter(Boolean);
+  opts.series.forEach(function(s, si){
+    var pts = s.values.map(function(v,i){ return v===null||v===undefined ? null : [xScale(i), yScale(v)]; }).filter(Boolean);
     var d=''; pts.forEach(function(p,i){ d += (i===0?'M':'L')+p[0]+','+p[1]+' '; });
-    svg.appendChild(E('path',{d:d,fill:'none',stroke:s.color,'stroke-width':2.5,'stroke-linejoin':'round','stroke-linecap':'round'}));
+    svg.appendChild(E('path',{d:d,fill:'none',stroke:s.color,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'}));
     s.values.forEach(function(v,i){
-      if(v===null) return;
-      svg.appendChild(E('circle',{cx:xScale(i),cy:yScale(v),r:4,fill:s.color}));
-      var vt=E('text',{x:xScale(i),y:yScale(v)-10,'text-anchor':'middle','font-size':10.5,'font-weight':600,fill:ink});
+      if(v===null||v===undefined) return;
+      var c=E('circle',{cx:xScale(i),cy:yScale(v),r:4.5,fill:s.color,stroke:surface,'stroke-width':2});
+      hover(c, s.name+' '+opts.labels[i]+': '+opts.yFormat(v)); svg.appendChild(c);
+      var vt=E('text',{x:xScale(i),y:yScale(v)+(si%2? 18:-10),'text-anchor':'middle','font-size':10,'font-weight':600,fill:ink});
       vt.textContent=opts.yFormat(v); svg.appendChild(vt);
     });
   });
 }
 
-function legendFor(el, series){ el.innerHTML=''; series.forEach(function(s){ var span=document.createElement('span'); span.innerHTML='<i style="background:'+s.color+'"></i>'+s.name; el.appendChild(span); }); }
+var M = DATA.metrics, labels = M.labels;
 
-var labels = DATA.metrics.labels;
-function money(v){ if(v===null||v===undefined) return '—'; var abs=Math.abs(v); var s = abs>=1e12? '$'+(v/1e12).toFixed(2)+'T' : abs>=1e9? '$'+(v/1e9).toFixed(1)+'B' : abs>=1e6? '$'+(v/1e6).toFixed(1)+'M' : '$'+v.toFixed(0); return s; }
-function pctFmt(v){ return v===null||v===undefined ? '—' : v+'%'; }
-
-barChart(document.getElementById('barSvg1'), {
-  labels: labels,
-  series: [
-    {name:'Revenue', color:accent, values:DATA.metrics.revenue},
-    {name:'Gross profit', color:accent2, values:DATA.metrics.gross_profit},
-    {name:'Operating income', color:bad, values:DATA.metrics.operating_income}
-  ],
-  yFormat: money
-});
-legendFor(document.getElementById('leg1'), [{name:'Revenue',color:accent},{name:'Gross profit',color:accent2},{name:'Operating income',color:bad}]);
-
-lineChart(document.getElementById('lineSvg1'), {
-  labels: labels,
-  series: [
-    {name:'Gross margin %', color:accent2, values:DATA.metrics.gross_margin_pct},
-    {name:'Operating margin %', color:accent, values:DATA.metrics.operating_margin_pct}
-  ],
-  yFormat: pctFmt
-});
-legendFor(document.getElementById('leg2'), [{name:'Gross margin %',color:accent2},{name:'Operating margin %',color:accent}]);
-
-barChart(document.getElementById('barSvg2'), {
-  labels: labels, h:230,
-  series: [
-    {name:'Before SBC', color:muted, values:DATA.metrics.operating_income_before_sbc},
-    {name:'Reported (after SBC)', color:accent, values:DATA.metrics.operating_income}
-  ],
-  yFormat: money
-});
-legendFor(document.getElementById('leg3'), [{name:'Operating income before SBC',color:muted},{name:'Reported operating income',color:accent}]);
-
-lineChart(document.getElementById('lineSvg2'), {
-  labels: labels,
-  series: [ {name:'Free cash flow', color:good, values:DATA.metrics.free_cash_flow} ],
-  yFormat: money
-});
-legendFor(document.getElementById('leg4'), [{name:'Free cash flow',color:good}]);
-
-/* flags scatter */
+/* segments: horizontal bars, largest first */
 (function(){
-  var svg = document.getElementById('scatterSvg');
+  var svg=document.getElementById('segSvg'); var seg=DATA.segments;
+  if(!svg || !seg || !seg.lines) return;
+  var lines=seg.lines.slice().sort(function(a,b){ return (b.pct_of_revenue_latest||0)-(a.pct_of_revenue_latest||0); });
+  var rowH=26, w=640, h=lines.length*rowH+10, labW=230, maxP=Math.max.apply(null, lines.map(function(l){return l.pct_of_revenue_latest||0;}).concat([1]));
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  lines.forEach(function(l,i){
+    var y=6+i*rowH, p=l.pct_of_revenue_latest||0, bw=(w-labW-70)*(p/maxP);
+    var t=E('text',{x:labW-8,y:y+15,'text-anchor':'end','font-size':11,fill:ink}); t.textContent=l.name.length>32? l.name.slice(0,31)+'…' : l.name; svg.appendChild(t);
+    var r=E('rect',{x:labW,y:y+3,width:Math.max(bw,2),height:rowH-8,rx:3,fill:s1}); hover(r, l.name+': '+p+'% of revenue'); svg.appendChild(r);
+    var v=E('text',{x:labW+bw+6,y:y+15,'font-size':10.5,'font-weight':600,fill:ink}); v.textContent=p+'%'; svg.appendChild(v);
+  });
+})();
+
+lineChart(document.getElementById('lineSvg1'), { labels: labels, series: [
+  {name:'Gross margin', color:s1, values:M.gross_margin_pct},
+  {name:'Operating margin', color:s2, values:M.operating_margin_pct}], yFormat: pctFmt });
+legendFor(document.getElementById('leg2'), [{name:'Gross margin %',color:s1},{name:'Operating margin %',color:s2}]);
+
+barChart(document.getElementById('barSvg1'), { labels: labels, series: [
+  {name:'Revenue', color:s1, values:M.revenue},
+  {name:'Gross profit', color:s2, values:M.gross_profit},
+  {name:'Operating income', color:s3, values:M.operating_income}], yFormat: money });
+legendFor(document.getElementById('leg1'), [{name:'Revenue',color:s1},{name:'Gross profit',color:s2},{name:'Operating income',color:s3}]);
+
+barChart(document.getElementById('barSvgCash'), { labels: labels, h:240, series: [
+  {name:'Net income', color:s1, values:M.net_income},
+  {name:'Free cash flow', color:s3, values:M.free_cash_flow}], yFormat: money });
+legendFor(document.getElementById('legCash'), [{name:'Net income',color:s1},{name:'Free cash flow',color:s3}]);
+
+barChart(document.getElementById('barSvg2'), { labels: labels, h:230, series: [
+  {name:'Before stock-based pay', color:muted, values:M.operating_income_before_sbc},
+  {name:'Reported', color:s2, values:M.operating_income}], yFormat: money });
+legendFor(document.getElementById('leg3'), [{name:'Operating income before stock-based pay',color:muted},{name:'Reported operating income',color:s2}]);
+
+lineChart(document.getElementById('roeSvg'), { labels: labels, h:200, series: [{name:'Return on equity', color:s1, values:M.roe_pct||[]}], yFormat: pctFmt });
+
+/* owner-cash waterfall */
+(function(){
+  var svg=document.getElementById('bridgeSvg'), b=M.owner_cash_bridge;
+  if(!svg || !b) return;
+  var steps=[{name:'Operating cash flow', v:b.operating_cash_flow, kind:'total'},
+             {name:'Capex', v:-b.capex, kind:'delta'},
+             {name:'Free cash flow', v:b.free_cash_flow, kind:'total'}];
+  if(b.stock_based_comp!==null && b.stock_based_comp!==undefined){
+    steps.push({name:'Stock-based pay', v:-b.stock_based_comp, kind:'delta'});
+    steps.push({name:'Owner cash', v:b.owner_cash, kind:'total'});
+  }
+  var w=640,h=240,padT=22,padB=30,padX=14, plotH=h-padT-padB;
+  var run=0, bars=[];
+  steps.forEach(function(s){ if(s.kind==='total'){ bars.push({s:s, lo:Math.min(0,s.v), hi:Math.max(0,s.v)}); run=s.v; } else { var nr=run+s.v; bars.push({s:s, lo:Math.min(run,nr), hi:Math.max(run,nr)}); run=nr; } });
+  var maxV=Math.max.apply(null, bars.map(function(b){return b.hi;}).concat([0]))*1.12||1, minV=Math.min.apply(null, bars.map(function(b){return b.lo;}).concat([0]));
+  if(minV<0) minV*=1.2;
+  var ys=function(v){ return padT+plotH*(1-(v-minV)/((maxV-minV)||1)); };
+  var gw=(w-2*padX)/bars.length, bw=Math.min(gw*0.6, 70);
+  svg.setAttribute('viewBox','0 0 '+w+' '+h);
+  bars.forEach(function(bar,i){
+    var x=padX+i*gw+(gw-bw)/2, color = bar.s.kind==='total' ? (bar.s.v>=0? s1 : bad) : s2;
+    var r=E('rect',{x:x,y:ys(bar.hi),width:bw,height:Math.max(ys(bar.lo)-ys(bar.hi),1.5),rx:3,fill:color});
+    hover(r, bar.s.name+': '+money(bar.s.v)); svg.appendChild(r);
+    var vt=E('text',{x:x+bw/2,y:ys(bar.hi)-6,'text-anchor':'middle','font-size':10.5,'font-weight':600,fill:ink}); vt.textContent=money(bar.s.v); svg.appendChild(vt);
+    var lt=E('text',{x:x+bw/2,y:h-10,'text-anchor':'middle','font-size':10.5,fill:muted}); lt.textContent=bar.s.name; svg.appendChild(lt);
+  });
+  svg.appendChild(E('line',{x1:padX,x2:w-padX,y1:ys(0),y2:ys(0),stroke:muted,'stroke-width':1}));
+})();
+
+/* flags scatter, numbered to match the table */
+(function(){
+  var svg = document.getElementById('scatterSvg'); if(!svg) return;
   var w=400,h=320, pad=36;
   svg.setAttribute('viewBox','0 0 '+w+' '+h);
   svg.appendChild(E('line',{x1:pad,x2:w-14,y1:h-pad,y2:h-pad,stroke:muted,'stroke-width':1}));
   svg.appendChild(E('line',{x1:pad,x2:pad,y1:14,y2:h-pad,stroke:muted,'stroke-width':1}));
+  var mid=E('line',{x1:pad+(w-pad-14)/2,x2:pad+(w-pad-14)/2,y1:14,y2:h-pad,stroke:grid,'stroke-dasharray':'4 4'}); svg.appendChild(mid);
+  var midy=E('line',{x1:pad,x2:w-14,y1:(h-pad)/2+7,y2:(h-pad)/2+7,stroke:grid,'stroke-dasharray':'4 4'}); svg.appendChild(midy);
   var xt=E('text',{x:w/2+10,y:h-8,'text-anchor':'middle','font-size':10.5,fill:muted}); xt.textContent='durability →'; svg.appendChild(xt);
-  var yt=E('text',{x:14,y:14,'text-anchor':'start','font-size':10.5,fill:muted}); yt.textContent='impact ↑'; svg.appendChild(yt);
+  var yt=E('text',{x:pad+4,y:12,'text-anchor':'start','font-size':10.5,fill:muted}); yt.textContent='impact ↑'; svg.appendChild(yt);
   function sx(v){ return pad + (w-pad-14)*(v/100); }
   function sy(v){ return (h-pad) - (h-pad-14)*(v/100); }
   var panel = document.getElementById('flagDetail');
-  (DATA.flags||[]).forEach(function(p){
-    var color = p.tag==='green' ? good : bad;
-    var dot=E('circle',{cx:sx(p.durability),cy:sy(p.impact),r:8,fill:color,'fill-opacity':0.85,stroke:ink,'stroke-width':1.2,style:'cursor:pointer'});
-    dot.addEventListener('click', function(){
-      panel.innerHTML = '<span class="tag '+p.tag+'">'+(p.tag==='green'?'Green flag':'Red flag')+'</span><br><b>'+p.title+'</b><br>'+p.basis;
-    });
-    svg.appendChild(dot);
+  var seen={};
+  (DATA.flags||[]).forEach(function(p, i){
+    var color = p.tag==='green' ? good : bad, key=p.durability+','+p.impact, off=(seen[key]||0)*13; seen[key]=(seen[key]||0)+1;
+    var g=E('g',{style:'cursor:pointer'});
+    g.appendChild(E('circle',{cx:sx(p.durability)+off,cy:sy(p.impact),r:9,fill:color,'fill-opacity':0.9,stroke:surface,'stroke-width':2}));
+    var t=E('text',{x:sx(p.durability)+off,y:sy(p.impact)+3.5,'text-anchor':'middle','font-size':9.5,'font-weight':700,style:'fill:#fff'}); t.textContent=i+1; g.appendChild(t);
+    hover(g, (i+1)+'. '+p.title+' (durability '+p.durability+', impact '+p.impact+')');
+    g.addEventListener('click', function(){ if(panel) panel.innerHTML = '<span class="tag '+p.tag+'">'+(p.tag==='green'?'Green flag':'Red flag')+'</span><br><b>'+p.title+'</b><br>'+p.basis; });
+    svg.appendChild(g);
   });
 })();
 
-/* gauge */
+/* P/E gauge */
 (function(){
-  var svg = document.getElementById('gaugeSvg');
+  var svg = document.getElementById('gaugeSvg'); if(!svg) return;
   var w=400,h=230, cx=200, cy=190, R=150;
-  // Extra horizontal margin so zone labels at the far left/right of the arc aren't clipped.
   svg.setAttribute('viewBox','-70 0 '+(w+140)+' '+h);
-  var v = DATA.valuation;
-  var max = v.gauge_max || 60;
-  var zoneColors = [good, accent, bad];
+  var v = DATA.valuation, max = v.gauge_max || 60, zoneColors = [s3, s1, s2];
   function ang(x){ return Math.PI - (x/max)*Math.PI; }
   (v.gauge_zones||[]).forEach(function(z, zi){
     var a0=ang(z.from), a1=ang(z.to);
-    var x0=cx+R*Math.cos(a0), y0=cy-R*Math.sin(a0);
-    var x1=cx+R*Math.cos(a1), y1=cy-R*Math.sin(a1);
-    svg.appendChild(E('path',{d:'M'+x0+','+y0+' A'+R+','+R+' 0 0 0 '+x1+','+y1,fill:'none',stroke:zoneColors[Math.min(zi,2)],'stroke-width':26}));
-    var mid=(z.from+z.to)/2, am=ang(mid);
-    var lx=cx+(R+30)*Math.cos(am), ly=cy-(R+30)*Math.sin(am);
+    var x0=cx+R*Math.cos(a0), y0=cy-R*Math.sin(a0), x1=cx+R*Math.cos(a1), y1=cy-R*Math.sin(a1);
+    svg.appendChild(E('path',{d:'M'+x0+','+y0+' A'+R+','+R+' 0 0 1 '+x1+','+y1,fill:'none',stroke:zoneColors[Math.min(zi,2)],'stroke-width':24}));
+    var am=ang((z.from+z.to)/2), lx=cx+(R+30)*Math.cos(am), ly=cy-(R+30)*Math.sin(am);
     var anchor = Math.cos(am) > 0.3 ? 'start' : Math.cos(am) < -0.3 ? 'end' : 'middle';
-    var t=E('text',{x:lx,y:ly,'text-anchor':anchor,'font-size':10.5,fill:muted}); t.textContent=z.label; svg.appendChild(t);
+    var t=E('text',{x:lx,y:ly,'text-anchor':anchor,'font-size':11,fill:ink}); t.textContent=z.label+' ('+z.from+'–'+z.to+')'; svg.appendChild(t);
   });
   if(v.gauge_value!==null && v.gauge_value!==undefined){
-    var av=ang(Math.min(v.gauge_value,max));
-    var nx=cx+(R-34)*Math.cos(av), ny=cy-(R-34)*Math.sin(av);
+    var av=ang(Math.min(v.gauge_value,max)), nx=cx+(R-34)*Math.cos(av), ny=cy-(R-34)*Math.sin(av);
     svg.appendChild(E('line',{x1:cx,y1:cy,x2:nx,y2:ny,stroke:ink,'stroke-width':4,'stroke-linecap':'round'}));
     svg.appendChild(E('circle',{cx:cx,cy:cy,r:8,fill:ink}));
-    var vt=E('text',{x:cx,y:cy+28,'text-anchor':'middle','font-size':20,'font-weight':700,fill:ink}); vt.textContent=v.gauge_value+'× P/E'; svg.appendChild(vt);
+    var vt=E('text',{x:cx,y:cy+30,'text-anchor':'middle','font-size':20,'font-weight':700,fill:ink}); vt.textContent=v.gauge_value+'× P/E'; svg.appendChild(vt);
   } else {
-    var nt=E('text',{x:cx,y:cy,'text-anchor':'middle','font-size':14,fill:muted}); nt.textContent='Gauge not applicable — see note below'; svg.appendChild(nt);
+    var nt=E('text',{x:cx,y:cy,'text-anchor':'middle','font-size':14,fill:muted}); nt.textContent='Not applicable: no positive P/E'; svg.appendChild(nt);
   }
 })();
 
 }catch(e){ console.error(e); document.body.insertAdjacentHTML('beforeend','<p style="color:red">Chart rendering error: '+e.message+'</p>'); }
+finally{ window.__chartsDone = true; }
 })();
 </script>
 </body>
