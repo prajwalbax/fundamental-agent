@@ -44,6 +44,18 @@ already-computed facts and asked to interpret them.
    `..._DIGEST=` lines it prints into `.env`. A narrated run refuses an unpinned
    or changed model; `--allow-unpinned` overrides that for development runs.
 
+## Web front end
+
+```bash
+python -m agent serve          # opens http://127.0.0.1:8000
+```
+
+Type a request in plain words ("I want a fundamental analysis report on Tesla"). Groq's
+`allam-2-7b` (`RESOLVER_MODEL`) picks out the company, Yahoo Finance search confirms the
+ticker, you confirm the match, and the same pipeline as the CLI builds the report while the
+page shows each stage. The finished HTML and PDF open from the page. The server listens on
+localhost only and has no login, so don't expose it to a network.
+
 ## Usage
 
 ```bash

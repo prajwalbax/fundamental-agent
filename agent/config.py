@@ -42,7 +42,14 @@ class Settings(BaseSettings):
     snapshot_ttl_hours: float = 24.0
     snapshot_retention_days: int = 400
 
-    sec_user_agent: str = "fundamentals-agent research-tool contact@example.com"
+    # Web front end (`python -m agent serve`). The resolver model turns a free-text request
+    # ("a report on Tesla") into a company and ticker; its answer is always checked against
+    # Yahoo Finance's search before a run starts, never used as given.
+    resolver_model: str = "groq:allam-2-7b"
+    web_host: str = "127.0.0.1"
+    web_port: int = 8000
+
+    sec_user_agent: str ="fundamentals-agent research-tool contact@example.com"
     sec_cache_dir: str = ".cache/sec"
 
     # extra="ignore": .env may hold keys for other tools; an unknown key must not stop the app.

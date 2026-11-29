@@ -25,7 +25,7 @@ from agent.report.themes import THEMES as THEME_NAMES
 
 console = Console()
 
-COMMANDS = ("batch", "regenerate", "golden", "runs", "prune", "models", "schemas", "themes")
+COMMANDS = ("batch", "regenerate", "golden", "runs", "prune", "models", "schemas", "themes", "serve")
 
 
 def _add_run_flags(p: argparse.ArgumentParser) -> None:
@@ -302,6 +302,27 @@ def cmd_themes(argv: list[str]) -> int:
         console.print(f"Folder: {folder.parent.resolve()}")
     console.print("Set the default with REPORT_THEME in .env, or pick per run with --theme.")
     return 0 if not any(pv.error for pv in previews) else 1
+
+
+def cmd_serve(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(prog="python -m agent serve",
+                                     description="Start the web front end: type a request, get a report.")
+    parser.add_argument("--host", default=None, help=f"Bind address (default: WEB_HOST, {settings.web_host}).")
+    parser.add_argument("--port", type=int, default=None, help=f"Port (default: WEB_PORT, {settings.web_port}).")
+    parser.add_argument("--no-browser", action="store_true", help="Don't open the page in the browser.")
+    args = parser.parse_args(argv)
+    from agent.web.server import serve
+
+    host, port = args.host or settings.web_host, args.port or settings.web_port
+    url = f"http://{'127.0.0.1' if host in ('0.0.0.0', '::') else host}:{port}"
+    console.print(f"[bold]fundanalyst.in[/bold] running at [cyan]{url}[/cyan]  (Ctrl+C to stop)")
+    console.print(f"Request resolver: {settings.resolver_model}, checked against Yahoo Finance search")
+    if not args.no_browser:
+        import threading
+
+        threading.Timer(1.2, lambda: webbrowser.open(url)).start()
+    serve(host, port)
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:

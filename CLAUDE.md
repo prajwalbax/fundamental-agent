@@ -43,6 +43,7 @@ python -m agent runs stats --since 1d
 python -m agent prune [--dry-run]
 python -m agent models             # prints the .env digest lines
 python -m agent schemas            # re-export schemas/*.json after a contract change
+python -m agent serve [--port 8000]   # web front end: type a request, get a report
 python -m agent themes [RUN|TICKER] [--only glass midnight]  # one run in every report theme
 python -m agent AAPL --theme research   # per-run theme; default REPORT_THEME
 
@@ -357,7 +358,26 @@ Steps 1-5 below are the stages it calls:
      emulates print media, waits for `window.__chartsDone` and webfonts, and adds
      a running header and a page-numbered footer.
 
-6. **`agent/__main__.py`** — CLI entrypoint (argparse). Forces UTF-8 on
+6. **`agent/web/`** — the web front end (`python -m agent serve`, FastAPI on localhost, no
+   auth, so never bind it publicly). One search page; nothing in it computes or narrates.
+   - `resolver.py` turns a typed request into a ticker. `RESOLVER_MODEL` (Groq
+     `allam-2-7b`) names the company and a guessed ticker, then Yahoo Finance search
+     (`yf.Search`, equities only) decides: the model's ticker is used only if Yahoo lists
+     it ("Reliance Industries" came back as `REJEL`). If the model is unusable the request's
+     own words are searched and the result says so in `note` (shown in the UI, never
+     silent). A typed ticker (`TSLA`, `$ko`) skips the model. Tickers become file paths, so
+     anything run must match `resolver.TICKER_RE`.
+   - `jobs.py` runs `orchestrator.run()` unchanged on one worker thread (requests queue)
+     and tracks the stage through `RunOptions.on_stage`. Jobs are in memory only.
+   - `server.py` routes: `/api/resolve`, `/api/reports` (start + poll), `/api/tape` (live
+     index/stock prices for the ticker strip, cached 5 min, hidden on failure, never
+     faked), `/reports/<file>` (confined to `REPORTS_DIR`).
+   - `static/`: `scene.js` is the Three.js background (candle lanes, price line, bloom);
+     its candles are a random walk and show no numbers. `app.js` drives the page.
+     Three.js loads from jsDelivr, so the 3D background needs internet; the page works
+     without it.
+
+7. **`agent/__main__.py`** — CLI entrypoint (argparse). Forces UTF-8 on
    stdout/stderr on Windows before Rich touches them, since the legacy cp1252
    console codepage can't represent characters that show up in business
    summaries or flag text (em dashes, "x" multipliers, etc).

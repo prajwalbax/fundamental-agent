@@ -21,7 +21,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Optional
+from typing import Callable, Optional
 
 from agent import __version__
 from agent.analysis.record import build_record
@@ -56,6 +56,8 @@ class RunOptions:
     reports_dir: Optional[Path] = None
     runs_dir: Optional[Path] = None
     snapshots_dir: Optional[Path] = None
+    # Called with each stage name as it starts (the web UI shows progress). Must not raise.
+    on_stage: Optional[Callable[[str], None]] = None
 
 
 @dataclass
@@ -88,11 +90,17 @@ def _peak_memory_mb() -> Optional[float]:
 
 
 class _Stages:
-    def __init__(self, manifest: ManifestV1):
+    def __init__(self, manifest: ManifestV1, on_stage: Optional[Callable[[str], None]] = None):
         self.manifest = manifest
+        self.on_stage = on_stage
 
     @contextmanager
     def stage(self, name: str):
+        if self.on_stage is not None:
+            try:
+                self.on_stage(name)
+            except Exception:
+                pass  # a progress display must never break a run
         start = time.perf_counter()
         timing = StageTiming(name=name, seconds=0.0)
         try:
@@ -162,7 +170,7 @@ def run(opts: RunOptions) -> RunResult:
         report_theme=opts.theme or settings.report_theme,
     )
     result = RunResult(manifest=manifest)
-    stages = _Stages(manifest)
+    stages = _Stages(manifest, opts.on_stage)
 
     # --- ingest
     try:
