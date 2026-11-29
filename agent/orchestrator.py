@@ -131,6 +131,9 @@ def _section_result(section: str, model: str, r: CheckedResult) -> SectionResult
         section=section, model=model, passed=r.passed, attempts=r.attempts,
         figures_checked=g.checked if g else 0, figures_unmatched=len(g.unmatched) if g else 0,
         violations=r.violations, tokens_per_second=r.tokens_per_second,
+        prompt_tokens=r.prompt_tokens, completion_tokens=r.completion_tokens,
+        reasoning_tokens=r.reasoning_tokens, rate_limit_wait_s=r.rate_limit_wait_s,
+        seconds=r.seconds, call_group=r.call_group,
     )
 
 

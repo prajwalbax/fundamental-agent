@@ -63,6 +63,13 @@ def _print_outcome(result) -> None:
         console.print(f"  {m.status_reason}")
     if m.validator and m.validator.sections:
         console.print(f"  Grounding: {m.validator.figures_checked} figures checked, {m.validator.figures_failed} unmatched")
+        secs = m.validator.sections
+        narrate_s = next((st.seconds for st in m.stages if st.name == "narrate"), None)
+        console.print(f"  Narration: {narrate_s}s, {sum(s.prompt_tokens or 0 for s in secs):,} prompt tokens, "
+                      f"{sum(s.completion_tokens or 0 for s in secs):,} output tokens, "
+                      f"{sum(s.rate_limit_wait_s or 0 for s in secs):.0f}s waiting on rate limits"
+                      + (f", {sum(s.reasoning_tokens or 0 for s in secs):,} reasoning tokens (should be 0)"
+                         if any(s.reasoning_tokens for s in secs) else ""))
     for label, path in result.outputs.items():
         console.print(f"  {label}: {path}")
     if result.run_dir:

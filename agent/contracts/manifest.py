@@ -29,6 +29,14 @@ class SectionResult(BaseModel):
     figures_unmatched: int = 0
     violations: list[str] = Field(default_factory=list)
     tokens_per_second: Optional[float] = None
+    # Narration cost, summed over attempts. Sections written by one grouped call
+    # (call_group) carry that call's usage on the first of them only.
+    prompt_tokens: Optional[int] = None
+    completion_tokens: Optional[int] = None
+    reasoning_tokens: Optional[int] = None
+    rate_limit_wait_s: Optional[float] = None
+    seconds: Optional[float] = None
+    call_group: Optional[str] = None
 
 
 class ValidatorResult(BaseModel):

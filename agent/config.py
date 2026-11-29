@@ -19,6 +19,10 @@ class Settings(BaseSettings):
     groq_base_url: str = "https://api.groq.com/openai/v1"
     # A rate-limit wait longer than this means a daily quota, so the call fails instead.
     groq_max_rate_wait_s: int = 120
+    # Longest a call may wait in the shared token-budget queue when narration runs in parallel
+    # (our own queue, not a quota). On an 8,000 tokens/min key a report needs about 2-3 minutes
+    # of budget, so the last call in line can legitimately wait that long.
+    groq_max_queue_wait_s: int = 600
     ollama_seed: int = 42
     # Context window per call. Ollama's default (4,096) is too small for the verdict prompt
     # once it carries the earlier narratives. Larger values use more GPU memory.
@@ -29,6 +33,13 @@ class Settings(BaseSettings):
     # Output cap per narration call (Groq max_tokens / Ollama num_predict): a guard against a
     # runaway answer, set well above the longest section (the glossary, about 1,000 words).
     narration_max_tokens: int = 2500
+    # Narration calls in flight at once. Only the verdict waits for other sections. On Groq
+    # the shared token-budget pacer keeps parallel calls inside the per-minute token limit,
+    # so on a low-limit key the limit, not this number, sets the pace.
+    narration_concurrency: int = 4
+    # Write the six "Learn the concept" boxes in one call (shared instructions sent once);
+    # each box is still checked, and re-prompted, on its own.
+    narration_group_concepts: bool = True
 
     reports_dir: str = "reports"
     # Look of the HTML/PDF report: one of agent/report/themes.py THEMES. Override per run

@@ -271,8 +271,31 @@ Steps 1-5 below are the stages it calls:
      pages; AAPL prints 17) depends on them, so add a bullet only with a cut elsewhere.
      The glossary is `NON_BLOCKING`: if it fails grounding it is dropped (never shown)
      instead of holding the run.
-   - `narrate_all()` order is sequential, not parallel: the verdict is handed the eight
-     analysis narratives so it can stay consistent with them. Its facts are headline
+   - `narrate_all()` runs every section except the verdict in parallel
+     (`NARRATION_CONCURRENCY`, default 4), then the verdict, which is handed the eight analysis
+     narratives so it can stay consistent with them. Each section is written and checked
+     exactly as it would be alone, so finishing order never changes a result. The six
+     `learn_*` boxes are written by one grouped call (`NARRATION_GROUP_CONCEPTS`): the shared
+     instructions go once instead of six times, each box is cut out at its `[[learn_x]]` marker
+     and checked on its own, a failing box gets its single re-prompt with its own prompt, and a
+     missing one is written alone. Concept boxes get latest-year example facts
+     (`learn_*_facts`), not the analysis sections' multi-year tables; facts JSON is compact.
+   - Speed is bound by the provider's tokens-per-minute limit, not generation (Groq Qwen
+     writes a section in ~0.2 s; on an 8,000 TPM key the old sequential narration spent 147 of
+     177 s sleeping on 429s). Every Groq call goes through `client._GroqPacer`, a process-wide
+     token bucket synced from the `x-ratelimit-*-tokens` headers: callers book tokens and sleep
+     their turn instead of bursting into 429s. It sends one probe until the limit is known,
+     recalibrates characters per token from real counts and the answer allowance from a 429's
+     "Requested N", and keeps bookings of callers still waiting across a server sync. A wait in
+     this queue is capped by `GROQ_MAX_QUEUE_WAIT_S` (600), separately from the 120 s
+     `GROQ_MAX_RATE_WAIT_S` that marks a 429 as a daily quota: a long queue is not a quota and
+     must never trigger the model fallback. The free Groq tier also caps tokens per day
+     (200,000 for Qwen, about seven reports). Each section's prompt/output/reasoning tokens,
+     rate-limit wait and seconds are in the manifest (`SectionResult`; a grouped call's usage
+     sits on its first section) and the CLI prints a narration summary. Reasoning tokens
+     should be 0 on Qwen; gpt-oss spends about two-thirds of its output on reasoning even at
+     "low".
+   - The verdict's facts are headline
      figures only (including the fair-value rating and scenario IRRs), to fit an 8k local
      context. Business, moat, financials, strength, scenarios and verdict go to the
      interpretive model, the rest to the base model. Both default to the

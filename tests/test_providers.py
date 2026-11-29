@@ -62,7 +62,7 @@ def test_groq_short_rate_limit_waits_then_succeeds(keyed, monkeypatch):
     monkeypatch.setattr(client.requests, "post", lambda *a, **k: replies.pop(0))
     monkeypatch.setattr(client.time, "sleep", slept.append)
     assert client.generate("hi", GROQ).ok
-    assert slept == [2.5]
+    assert slept == [pytest.approx(2.5, abs=0.05)]
 
 
 def test_groq_daily_quota_fails_without_waiting(keyed, monkeypatch):

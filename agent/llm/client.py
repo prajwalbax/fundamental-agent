@@ -74,6 +74,123 @@ _THINK_RE = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
 _SLOTS = threading.BoundedSemaphore(max(1, settings.ollama_num_parallel))
 
 
+# Starting guesses for the pacer's per-call estimate, both recalibrated as calls are made:
+# characters per prompt token (about 3 on these compact-JSON prompts), and the room Groq
+# books for the answer when it admits a request (a 429 states "Requested N", which came
+# out at the prompt plus about 1,070 tokens on an 8,000 tokens/min key).
+_CHARS_PER_TOKEN = 3.0
+_ANSWER_TOKEN_ALLOWANCE = 1000
+_REQUESTED_RE = re.compile(r"Requested (\d+)")
+
+
+class _GroqPacer:
+    """A token bucket shared by every Groq call in the process, so parallel narration waits
+    its turn for the per-minute token budget instead of firing requests that come back as
+    HTTP 429.
+
+    - Reservation style: `reserve()` books a call's estimated tokens at once (the bucket may
+      go into debt) and returns how long that caller must sleep, so concurrent callers queue
+      in order and nobody polls.
+    - Synced from each response's x-ratelimit-limit-tokens / x-ratelimit-remaining-tokens,
+      refilled at limit/60 per second in between.
+    - Until the limit is known, one call goes first as a probe and the rest wait for its
+      response, so a parallel start doesn't burst past the budget.
+    - The characters-per-token ratio is recalibrated from each response's prompt_tokens.
+
+    A 429 is still handled by _groq_post (back_off); this only makes it rare."""
+
+    PROBE_TIMEOUT_S = 30.0
+
+    def __init__(self, clock=time.monotonic):
+        self._lock = threading.Lock()
+        self._clock = clock
+        self.limit: Optional[float] = None
+        self.tokens = 0.0
+        self.at = 0.0
+        self.resume_at = 0.0
+        self.chars_per_token = _CHARS_PER_TOKEN
+        self.answer_allowance = float(_ANSWER_TOKEN_ALLOWANCE)
+        # Tokens booked by callers still sleeping before they send. The server's remaining
+        # count can't include them yet, so a sync must not wipe them out.
+        self.pending = 0.0
+        self._probe: Optional[threading.Event] = None  # set while a probe call is in flight
+
+    def estimate(self, prompt: str) -> int:
+        return int(len(prompt) / self.chars_per_token + self.answer_allowance)
+
+    def observe_requested(self, prompt_chars: int, requested: int) -> None:
+        """Learn the answer allowance from a 429's "Requested N" (prompt + booked answer)."""
+        with self._lock:
+            booked = max(0.0, requested - prompt_chars / self.chars_per_token)
+            self.answer_allowance = 0.5 * self.answer_allowance + 0.5 * booked
+
+    def _refill(self, now: float) -> None:
+        if self.limit:
+            self.tokens = min(self.limit, self.tokens + (now - self.at) * self.limit / 60.0)
+        self.at = now
+
+    def reserve(self, estimate: float, max_wait: float) -> Optional[float]:
+        """Book `estimate` tokens and return the seconds to sleep before sending, or None
+        (nothing booked) when the wait would exceed `max_wait`."""
+        while True:
+            with self._lock:
+                probe = self._probe
+                if self.limit is None and probe is None:
+                    self._probe = threading.Event()  # this caller is the probe
+                if self.limit is not None or probe is None:
+                    now = self._clock()
+                    self._refill(now)
+                    delay = max(0.0, self.resume_at - now)
+                    need = min(estimate, self.limit) if self.limit else 0.0
+                    if self.limit and self.tokens < need:
+                        delay = max(delay, (need - self.tokens) / (self.limit / 60.0))
+                    if delay > max_wait:
+                        return None
+                    self.tokens -= need
+                    self.pending += need
+                    return delay
+            # Another call is probing for the limit: wait for its response, outside the lock.
+            if not probe.wait(self.PROBE_TIMEOUT_S):
+                with self._lock:
+                    if self._probe is probe:
+                        self._probe = None  # the probe never answered; let the next caller try
+
+    def sent(self, estimate: float) -> None:
+        """The caller is sending now: from here on the server counts its tokens."""
+        with self._lock:
+            need = min(estimate, self.limit) if self.limit else 0.0
+            self.pending = max(0.0, self.pending - need)
+
+    def update(self, headers, prompt_chars: int = 0, prompt_tokens: int = 0) -> None:
+        """Sync from a response. Always ends a probe, even one without rate-limit headers."""
+        with self._lock:
+            if prompt_chars > 0 and prompt_tokens > 0:
+                self.chars_per_token = 0.7 * self.chars_per_token + 0.3 * (prompt_chars / prompt_tokens)
+            try:
+                limit = float(headers.get("x-ratelimit-limit-tokens"))
+                remaining = float(headers.get("x-ratelimit-remaining-tokens"))
+                self.limit, self.tokens, self.at = limit, remaining - self.pending, self._clock()
+            except (TypeError, ValueError, AttributeError):
+                pass
+            if self._probe is not None:
+                self._probe.set()
+                self._probe = None
+
+    def back_off(self, seconds: float) -> None:
+        """After a 429, hold every caller until the server's retry-after has passed."""
+        with self._lock:
+            now = self._clock()
+            self.resume_at = max(self.resume_at, now + seconds)
+            self.tokens, self.at = 0.0, now
+
+
+_PACER = _GroqPacer()
+
+
+def estimate_tokens(prompt: str) -> int:
+    return _PACER.estimate(prompt)
+
+
 @dataclass
 class GenerationResult:
     text: str
@@ -81,6 +198,9 @@ class GenerationResult:
     transport_retries: int = 0
     eval_count: int = 0
     eval_seconds: float = 0.0
+    prompt_tokens: int = 0
+    reasoning_tokens: int = 0  # hidden thinking billed as output; should stay 0 for narration
+    rate_limit_wait_s: float = 0.0  # time spent waiting on the provider's rate limit
 
     @property
     def tokens_per_second(self) -> Optional[float]:
@@ -97,6 +217,15 @@ class CheckedResult:
     grounding: Optional[guard.GroundingResult] = None
     retries: int = 0
     tokens_per_second: Optional[float] = None
+    # Usage summed over every attempt, for the manifest. A section written inside a grouped
+    # call (call_group set) carries the group call's usage on its first section only, so
+    # totals add up.
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    reasoning_tokens: int = 0
+    rate_limit_wait_s: float = 0.0
+    seconds: float = 0.0
+    call_group: Optional[str] = None
 
 
 def _client() -> ollama.Client:
@@ -179,36 +308,59 @@ def _groq_retry_after(resp: requests.Response) -> float:
     return 10.0
 
 
-def _groq_post(model_id: str, prompt: str) -> Optional[requests.Response]:
-    """POST one chat completion, waiting out short rate limits. None when a limit asks for
-    a wait longer than groq_max_rate_wait_s (a daily quota), so the caller can give up."""
+def _groq_post(model_id: str, prompt: str) -> tuple[Optional[requests.Response], float]:
+    """POST one chat completion, pacing to the shared token budget and waiting out short
+    rate limits. Returns (response, seconds waited). The response is None when a limit asks
+    for a wait longer than groq_max_rate_wait_s (a daily quota), so the caller can give up."""
     opts = _groq_opts(model_id)
     resp = None
+    waited = 0.0
+    estimate = estimate_tokens(prompt)
     for _ in range(8):
+        # A wait in our own queue is not a quota signal, so it has its own, longer cap.
+        delay = _PACER.reserve(estimate, settings.groq_max_queue_wait_s)
+        if delay is None:
+            return None, waited
+        if delay > 0:
+            time.sleep(delay)
+            waited += delay
+        _PACER.sent(estimate)
         payload = {"model": model_id, "messages": [{"role": "user", "content": prompt}],
                    "temperature": 0.2, "seed": settings.ollama_seed,
                    "max_tokens": settings.narration_max_tokens, **opts}
         resp = requests.post(f"{settings.groq_base_url}/chat/completions", headers=_groq_headers(),
                              json=payload, timeout=180)
+        usage = {}
+        if resp.status_code == 200:
+            try:
+                usage = resp.json().get("usage") or {}
+            except Exception:
+                pass
+        _PACER.update(resp.headers, len(prompt), int(usage.get("prompt_tokens") or 0))
         if resp.status_code == 429:
+            m = _REQUESTED_RE.search(resp.text or "")
+            if m:
+                _PACER.observe_requested(len(prompt), int(m.group(1)))
             wait = _groq_retry_after(resp)
             if wait > settings.groq_max_rate_wait_s:
-                return None
-            time.sleep(wait + 0.5)
-            continue
+                return None, waited
+            _PACER.back_off(wait + 0.5)  # holds every other caller too
+            continue  # the next reserve() makes this call wait out retry-after
         if resp.status_code == 400 and opts and any(k in resp.text for k in opts):
             opts = {}  # this model rejects a reasoning option; retry without it
             continue
-        return resp
-    return resp
+        return resp, waited
+    return resp, waited
 
 
 def _generate_groq(prompt: str, tag: str) -> GenerationResult:
     full_prompt = f"{prompt}\n\n{FACT_DISCIPLINE}"
     retries = 0
+    waited = 0.0
     for attempt in range(2):
         try:
-            resp = _groq_post(_groq_id(tag), full_prompt)
+            resp, w = _groq_post(_groq_id(tag), full_prompt)
+            waited += w
             if resp is None:
                 break  # quota exhausted: a second try would only wait again
             if resp.status_code == 200:
@@ -216,14 +368,18 @@ def _generate_groq(prompt: str, tag: str) -> GenerationResult:
                 text = _THINK_RE.sub("", body["choices"][0]["message"].get("content") or "").strip()
                 if text:
                     usage = body.get("usage") or {}
+                    details = usage.get("completion_tokens_details") or {}
                     return GenerationResult(text=text, ok=True, transport_retries=retries,
                                             eval_count=int(usage.get("completion_tokens") or 0),
-                                            eval_seconds=float(usage.get("completion_time") or 0.0))
+                                            eval_seconds=float(usage.get("completion_time") or 0.0),
+                                            prompt_tokens=int(usage.get("prompt_tokens") or 0),
+                                            reasoning_tokens=int(details.get("reasoning_tokens") or 0),
+                                            rate_limit_wait_s=round(waited, 2))
         except Exception:
             pass
         if attempt == 0:
             retries += 1
-    return GenerationResult(text="", ok=False, transport_retries=retries)
+    return GenerationResult(text="", ok=False, transport_retries=retries, rate_limit_wait_s=round(waited, 2))
 
 
 def _generate_ollama(prompt: str, use_model: str) -> GenerationResult:
@@ -249,7 +405,8 @@ def _generate_ollama(prompt: str, use_model: str) -> GenerationResult:
                 eval_count = _field(response, "eval_count") or 0
                 eval_ns = _field(response, "eval_duration") or 0
                 return GenerationResult(text=text, ok=True, transport_retries=retries,
-                                        eval_count=int(eval_count), eval_seconds=eval_ns / 1e9)
+                                        eval_count=int(eval_count), eval_seconds=eval_ns / 1e9,
+                                        prompt_tokens=int(_field(response, "prompt_eval_count") or 0))
         except Exception:
             pass
         if attempt == 0:
@@ -270,29 +427,50 @@ def transport_failed(result: "CheckedResult") -> bool:
     return NO_OUTPUT in result.violations
 
 
+def _usage(*results: GenerationResult) -> dict:
+    return {"prompt_tokens": sum(r.prompt_tokens for r in results),
+            "completion_tokens": sum(r.eval_count for r in results),
+            "reasoning_tokens": sum(r.reasoning_tokens for r in results),
+            "rate_limit_wait_s": round(sum(r.rate_limit_wait_s for r in results), 2)}
+
+
 def generate_checked(prompt: str, facts: dict, model: str | None = None,
-                     figures: Optional[list] = None, labels: Optional[list[str]] = None) -> CheckedResult:
+                     figures: Optional[list] = None, labels: Optional[list[str]] = None,
+                     first: Optional[GenerationResult] = None) -> CheckedResult:
     """generate(), then fact-check against `facts` and ground every number against the
     record's `figures` (numbers inside the record's `labels`, i.e. names, are exempt).
-    On a violation, re-prompt once with the violation list."""
-    first = generate(prompt, model)
+    On a violation, re-prompt once with the violation list.
+
+    `first` is a draft already written for this prompt (one section of a grouped call): it
+    is checked exactly like a fresh draft, and a failing one gets the same single re-prompt
+    with this section's own prompt. The grouped call's usage is counted by the caller."""
+    started = time.perf_counter()
+    counted: list[GenerationResult] = []
+    if first is None:
+        first = generate(prompt, model)
+        counted.append(first)
+
+    def done(**kw) -> CheckedResult:
+        return CheckedResult(**kw, **_usage(*counted), seconds=round(time.perf_counter() - started, 2))
+
     if not first.ok:
-        return CheckedResult(text="", passed=False, attempts=1, violations=[NO_OUTPUT],
-                             first_violations=[NO_OUTPUT], retries=first.transport_retries)
+        return done(text="", passed=False, attempts=1, violations=[NO_OUTPUT],
+                    first_violations=[NO_OUTPUT], retries=first.transport_retries)
     violations, grounding = guard.evaluate(first.text, facts, figures, labels)
     if not violations:
-        return CheckedResult(text=first.text, passed=True, attempts=1, grounding=grounding,
-                             retries=first.transport_retries, tokens_per_second=first.tokens_per_second)
+        return done(text=first.text, passed=True, attempts=1, grounding=grounding,
+                    retries=first.transport_retries, tokens_per_second=first.tokens_per_second)
 
     retry_prompt = RETRY_PREFIX.format(violations="\n".join(f"- {v}" for v in violations)) + prompt
     second = generate(retry_prompt, model)
+    counted.append(second)
     retries = first.transport_retries + second.transport_retries + 1
     if not second.ok:
-        return CheckedResult(text=first.text, passed=False, attempts=2, violations=violations + [NO_OUTPUT],
-                             first_violations=violations, grounding=grounding, retries=retries,
-                             tokens_per_second=first.tokens_per_second)
+        return done(text=first.text, passed=False, attempts=2, violations=violations + [NO_OUTPUT],
+                    first_violations=violations, grounding=grounding, retries=retries,
+                    tokens_per_second=first.tokens_per_second)
     retry_violations, retry_grounding = guard.evaluate(second.text, facts, figures, labels)
-    return CheckedResult(
+    return done(
         text=second.text, passed=not retry_violations, attempts=2, violations=retry_violations,
         first_violations=violations, grounding=retry_grounding, retries=retries,
         tokens_per_second=second.tokens_per_second or first.tokens_per_second,
