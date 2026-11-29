@@ -43,6 +43,8 @@ python -m agent runs stats --since 1d
 python -m agent prune [--dry-run]
 python -m agent models             # prints the .env digest lines
 python -m agent schemas            # re-export schemas/*.json after a contract change
+python -m agent themes [RUN|TICKER] [--only glass midnight]  # one run in every report theme
+python -m agent AAPL --theme research   # per-run theme; default REPORT_THEME
 
 # Tests
 pytest
@@ -51,13 +53,13 @@ pytest tests/test_metrics.py::test_cagr_basic
 ```
 
 `.env` (copy from `.env.example`) sets `GROQ_API_KEY` / `PRIMARY_MODEL` /
-`FALLBACK_MODEL` / `FALLBACK_MODEL_DIGEST` / `OLLAMA_HOST` / `REPORTS_DIR` /
+`FALLBACK_MODEL` / `FALLBACK_MODEL_DIGEST` / `OLLAMA_HOST` / `REPORTS_DIR` / `REPORT_THEME` /
 `SEC_USER_AGENT` / `SEC_CACHE_DIR` (see `agent/config.py`). `SEC_USER_AGENT`
 must identify you/your app with a contact email — SEC EDGAR requires this on
 every request (`agent/data/segments.py`).
 
 Models are `groq:<id>` tags or plain Ollama tags. `PRIMARY_MODEL` (default
-`groq:qwen/qwen3.8-27b`) writes all five sections. The one allowed model swap is the
+`groq:qwen/qwen3.8-27b`) writes every narrated section. The one allowed model swap is the
 configured fallback, `FALLBACK_MODEL` (default `gemma3:4b`, an Ollama tag): it replaces the
 primary for the whole report when the primary can't be used at resolve time (no key, Groq
 unreachable, model missing) or when it returns no output at all mid-run. A grounding
@@ -87,7 +89,11 @@ is implemented. Pipeline, driven by `agent/orchestrator.py: run(RunOptions)`:
      (`agent/data/sources.py`, the licensed-feed seam) and writes an immutable snapshot
      (`agent/data/snapshot_store.py`, `snapshots/<TICKER>/<ts>_<hash>.json`, never
      overwritten). A snapshot within `SNAPSHOT_TTL_HOURS` is reused; on a fetch failure
-     the newest cached one is used and the run is marked stale.
+     the newest cached one is used and the run is marked stale. Fields added to
+     `YearFinancials` after snapshot.v1 shipped are listed in `schemas.V2_FIELDS` and
+     left out of the serialized form while `None`, so older snapshots (and the golden
+     set) keep their hashes; add any future statement field the same way. A reused
+     snapshot predates new fields, so use `--refresh` to see them.
    - **Analysis record** (`agent/analysis/record.py: build_record(snapshot)`) runs the
      builders below unchanged and indexes every number into `figures` with a formula ID
      from `agent/analysis/formulas.py`. **A new metric must be registered there**, or
@@ -159,6 +165,14 @@ Steps 1-5 below are the stages it calls:
      issued" is never evaluable (needs multi-year shares-outstanding history
      yfinance doesn't provide) and `not_evaluable` must be surfaced, never
      silently dropped into a smaller denominator that reads as "perfect."
+     Report-v2 metrics: ROE (average equity; `None` when equity isn't positive), net
+     margin, EPS, owner cash (FCF minus SBC) and `owner_cash_bridge`, FCF conversion,
+     capex intensity, FCF per share and yield, `capital_returns` (dividend/buyback
+     yield, payout ratios), share-count change, and `teach` (per-$1 restatements so a
+     beginner example like "each $1 of revenue left $0.33" still grounds). Banks,
+     insurers and brokers (`is_balance_sheet_lender()`, by industry, so Visa-style
+     payment networks are excluded) get no net debt and a `net_debt_note` instead:
+     their deposits are raw material, not leverage.
    - `flags.py` — rule-based red/green flag detection from the metrics. Each
      flag carries `durability` (0-100, how likely the trend persists) and
      `impact` (0-100, how much it should move the thesis).
@@ -177,6 +191,22 @@ Steps 1-5 below are the stages it calls:
      must stay truthful). The "years to earn it back" `payback_years_note`
      is only set when no reverse DCF applies — it duplicates the DCF and the
      small model kept inverting it.
+   - `fair_value.py` — bear/base/bull value per share, stored in `valuation.fair_value`
+     with every assumption printed beside it. Operating companies: a 10-year DCF on
+     owner cash, growth fading linearly to the terminal rate, starting from the lower of
+     the revenue CAGR and the CAGR excluding the latest year (clamped 0–15%). Lenders get a
+     justified price-to-book instead. Also the earnings cross-check (EPS × own historical
+     P/E), the entry level (base × (1 − margin of safety): 15% for the higher-quality
+     tier, 25% otherwise) and the price-position `rating`. The rating has no buy/sell
+     wording: "Within entry zone", "Below base value", "Watchlist: above base value",
+     "Priced above bull case". `build_scenarios()` writes `valuation.scenarios`: five-year
+     EPS paths with exit P/E from the company's own history (capped at 40×, with a note),
+     plus the IRR against the 9% hurdle. No positive cash flow or equity means a `note`
+     and no number.
+   - `assessment.py` — the scorecard (six pass/mixed/fail checks with printed thresholds,
+     each the short answer to one of the eleven questions) and the risk monitor (current value vs a reassessment trigger), stored in
+     the record's optional `assessment` field. Text fields carry no digits; every number
+     is its own field, so the record indexes it.
 
 4. **`agent/llm/`** — narration only, via Groq or a local Ollama server. Narration
    receives only the analysis record, never the snapshot.
@@ -215,9 +245,15 @@ Steps 1-5 below are the stages it calls:
      ("rising from 9.5% to 8.7%"); a single year's growth called a "CAGR";
      quoted snake_case field names; "segments unavailable" when they were
      given; and any number not matching (within ~1%) a number in the facts.
+     "$100" / "$1,000" written as a teaching base amount ("for every $100 of sales")
+     is exempt from grounding; "$100 billion" is still checked. A negated perfection
+     phrase ("not a perfect score") passes.
      Known gap: it can't catch a real number attached to the wrong label
      (e.g. a revenue share described as a gross-profit share).
-   - `narrate.py` — fills the five per-section prompt templates in
+     Narration is written as labelled bullets ("- Label: text", required by
+     `FACT_DISCIPLINE`), so the direction, CAGR and projection rules treat a line break
+     as the end of a clause: a word in one bullet never governs numbers in the next.
+   - `narrate.py` — fills the per-section prompt templates in
      `agent/llm/prompts/*.md` with facts from the record (as JSON) and calls
      `client.generate_checked()` with that same facts dict and the record's
      figures. Uses plain string replacement, not `str.format`, and fills the
@@ -225,10 +261,20 @@ Steps 1-5 below are the stages it calls:
      name can never break template filling. Each section returns a
      `CheckedResult`; no module-level state, so batch threads are safe.
      `prompt_versions()` hashes the templates for the manifest.
-   - `narrate_all()` order is sequential, not parallel: the verdict
-     stage is handed the already-written moat and flags narratives so it can
-     stay consistent with them. Business, moat and verdict go to the
-     interpretive model and flags and valuation to the base model. Both default to the
+   - `SECTIONS` (16): six `learn_*` boxes that teach a concept with the company's own
+     figures; eight analysis sections (business, moat, financials, strength, flags,
+     valuation, scenarios, risks); the verdict; and the glossary. Every prompt fixes an
+     exact bullet count and a per-bullet word cap: three short bullets per section and per
+     concept box (20-26 words each), four for the verdict, so a beginner is never faced
+     with a wall of text; keep it that way. The report's page budget (under 20 A4
+     pages; AAPL prints 17) depends on them, so add a bullet only with a cut elsewhere.
+     The glossary is `NON_BLOCKING`: if it fails grounding it is dropped (never shown)
+     instead of holding the run.
+   - `narrate_all()` order is sequential, not parallel: the verdict is handed the eight
+     analysis narratives so it can stay consistent with them. Its facts are headline
+     figures only (including the fair-value rating and scenario IRRs), to fit an 8k local
+     context. Business, moat, financials, strength, scenarios and verdict go to the
+     interpretive model, the rest to the base model. Both default to the
      same primary model; `PRIMARY_INTERPRETIVE_MODEL` can split them (the old local setup
      needed a larger model for those stages because the 4B model failed the moat
      fact-check twice and mislabeled revenue share as gross-profit share).
@@ -241,10 +287,75 @@ Steps 1-5 below are the stages it calls:
    - `render_markdown.py` — printed to the terminal via Rich.
    - `render_html.py` — interactive HTML with inline-JS-drawn SVG charts,
      written to `reports/<TICKER>_<date>.html` and auto-opened in the browser.
+     Layout: the report is eleven questions, one printed page each, told as a story with a
+     clean start and a climax (`builder.QUESTIONS`, phases "The setup", "The evidence",
+     "The tension", "The climax"):
+     - the cover is the hook: metric tiles and the list of the eleven questions (no
+       verdict, so the story keeps its climax);
+     - questions 1-10 each open with "Question NN / 11", the phase, a tracker that
+       colours every earlier answer (green/amber/red), the question, why it matters and a
+       short answer, then the evidence and the narrative;
+     - question 11, "So, is it worth owning at this price?", is the climax: the fair-value
+       rating, the price-vs-value strip, the ten earlier answers and the verdict narrative;
+     - then the appendix: "The detail behind the answers" (segment table, Piotroski
+       checklist, valuation multiples, P/E gauge and history, five-year paths and their
+       returns, base-value sensitivity), the glossary and the methodology.
+
+     `builder.questions()` is deterministic and adds no model text: each answer comes from
+     the scorecard (`QUESTION_CHECKS`; all six checks are phrased so pass means "Yes"), the
+     segment split, the reverse DCF against revenue CAGR, the flag count, the risk monitor
+     or the fair-value rating. Print CSS gives every question `break-before: page`, so each
+     must fit one A4 page: a concept box sits beside a chart where a page is tight, and
+     secondary tables live in the appendix. Check the PDF page count after any change to
+     a question page; a question that spills leaves a near-empty page.
+
+     The `bullets` filter (`split_bullets()`, shared with Markdown) renders each narrative
+     as aligned cards in a grid (`ul.pts.n3`: three across; `n4`: two by two), each with its
+     label as a small heading. Charts use one visual language: blue is what is
+     kept, orange is what is taken out (the $100-of-sales waterfall, the cash-vs-debt and
+     owner-cash waterfalls).
+
+     Print CSS targets under 20 A4 pages at ~10pt:
+     - Text may split across pages.
+     - Charts, table rows and bullets (`.keep`) may not split.
+     - Charts sit two to a row in a 380-unit-wide box; full-width range charts use 760
+       units.
+     - A breakable block (the flag list) leads a chapter whose first chart is tall, so
+       no half page is left empty. Nothing may be wider than the printable
+     width: one unbreakable line (once, `nowrap` contents spans with no space between
+     them) makes Chrome shrink the whole PDF to fit.
+   - `themes.py` + `templates/themes/<name>.css` — visual themes (`classic`, `glass`,
+     `midnight`, `research`, `research-dark`, `editorial`). A theme only restyles: it overrides the CSS
+     custom properties (the chart script reads them with `getComputedStyle`, so every theme
+     must define the series/status colours; `tests/test_themes.py` checks) and is scoped
+     `:root.t-<name>` so it beats the base palette. `research-dark` is the default
+     (REPORT_THEME). The compact print density shared by every theme lives in the base
+     stylesheet (`@page` margins 15/13/14 mm). AAPL prints 17 pages in every theme (budget:
+     under 20). Branding: `builder.BRAND` ("fundanalyst.in") sits top right on the cover and
+     in every page's running header; `builder.WATERMARK` is the one-sentence disclaimer,
+     shown in a callout on the cover and in every page's footer (`render_pdf.labels()`).
+     The PDF must be vector-only: Chromium rasterises CSS it cannot express as PDF vectors
+     (a gradient in a rounded or clipped box, gradient text, a blurred shadow, a translucent
+     gradient layer) into image tiling patterns and soft masks, which bloat the file and which
+     Edge's Acrobat engine draws with hairlines. So `midnight` and `glass` redraw their effects
+     with flat fills under `@media print` (glass's orbs become opaque circular gradients in
+     separate boxes). `python -m agent themes` prints a Raster column (`preview.raster_objects`):
+     keep it at 0 for every theme. Separately, Edge's built-in viewer shows faint tile-gap
+     lines on any dark page zoomed above ~100%, even a hand-written one-rectangle PDF; that is
+     the viewer, not the file (Chrome and pdfium render it clean), so don't chase it in CSS. Chromium print facts the themes rely on: `@page`
+     background-color fills the whole sheet including margins, but a gradient there is
+     ignored; a `position:fixed` layer (`.bg-art`) repeats on every page but is clipped to
+     the content area, so glass orbs are inset and fade out before the edge. The theme is
+     recorded in the manifest (`report_theme`) and `regenerate` reuses it.
+     `preview.py` rebuilds a finished run's report from `runs/<id>/` (no fetch, no LLM)
+     and renders every theme into `theme-previews/<TICKER>_<theme>.pdf` (gitignored;
+     HTML copies in its `html/` subfolder), apart from released reports.
    - `render_pdf.py` — drives a real Chromium engine via Playwright (pointed
      at the user's installed Chrome/Edge via `channel=`) to export the HTML
      report to PDF pixel-for-pixel, since the charts are drawn by JS at load
-     time and a non-JS HTML->PDF converter would print empty chart boxes.
+     time and a non-JS HTML->PDF converter would print empty chart boxes. It
+     emulates print media, waits for `window.__chartsDone` and webfonts, and adds
+     a running header and a page-numbered footer.
 
 6. **`agent/__main__.py`** — CLI entrypoint (argparse). Forces UTF-8 on
    stdout/stderr on Windows before Rich touches them, since the legacy cp1252

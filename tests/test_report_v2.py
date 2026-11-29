@@ -1,7 +1,6 @@
 """Report v2: the new deterministic metrics, the guard changes they rely on, backward-compatible
-snapshot hashing, and the chaptered HTML/Markdown output. Known inputs, no network, no LLM."""
+snapshot hashing, and the question-per-page HTML/Markdown output. Known inputs, no network, no LLM."""
 from agent.analysis.metrics import (
-    build_metrics,
     capital_returns,
     fcf_conversion_pct,
     is_balance_sheet_lender,
@@ -16,7 +15,7 @@ from agent.contracts.manifest import ManifestV1
 from agent.data.schemas import YearFinancials
 from agent.llm import guard
 from agent.llm.narrate import parse_glossary
-from agent.report.builder import CHAPTERS, assemble_report
+from agent.report.builder import QUESTIONS, assemble_report
 from agent.report.render_html import render_html
 from agent.report.render_markdown import render_markdown
 from tests.fixtures import company, snapshot
@@ -107,6 +106,39 @@ def test_parse_glossary_reads_term_lines_only():
     ]
 
 
+def test_bullets_render_with_labels_and_tolerate_bold():
+    from agent.report.render_html import bullets, split_bullets
+
+    text = "- Pricing power: Margins rose.\n* **Moat verdict:** Strong.\n• no label here\n  continues the bullet"
+    lead, items = split_bullets(text)
+    assert lead == [] and items == [("Pricing power", "Margins rose."), ("Moat verdict", "Strong."),
+                                    (None, "no label here continues the bullet")]
+    html = str(bullets(text))
+    assert '<ul class="pts n' in html and "<li><b>Pricing power</b> Margins rose.</li>" in html
+    assert str(bullets("Plain paragraph.")) == "<p>Plain paragraph.</p>"
+
+
+def test_a_line_break_ends_a_clause_for_the_direction_rule():
+    # "rose" in one bullet must not govern the "from ... to ..." in the next one.
+    text = "- Growth: Revenue rose strongly.\n- Margin: From 9.5% to 8.7% over the period."
+    assert guard._direction_violations(text) == []
+    assert guard._direction_violations("- Margin: It rose from 9.5% to 8.7%.")
+
+
+def test_a_slowing_rate_is_a_downward_move():
+    # JPM run: the true sentence was held because "slowing" wasn't a direction word.
+    text = "Revenue grew at a 12.5% compound annual rate, with year-over-year expansion slowing from 21.3% to 7.3% recently."
+    assert guard._direction_violations(text) == []
+    assert guard._direction_violations("Growth accelerated from 7.3% to 21.3%.") == []
+    assert guard._direction_violations("Growth slowed from 7.3% to 21.3%.")
+
+
+def test_a_projection_word_only_counts_on_its_own_line():
+    text = "- DCF: The ten-year forecast fades growth.\n- Record: FY2025 revenue was actual."
+    assert guard._project_violations(text) == []
+    assert guard._project_violations("- Record: FY2025 revenue was forecast to grow.")
+
+
 def _report(narratives=None):
     record = build_record(snapshot())
     manifest = ManifestV1(run_id="TEST_run", ticker="TEST", status="ok", started_at="2026-11-20T14:00:00+00:00",
@@ -114,17 +146,24 @@ def _report(narratives=None):
     return assemble_report(record, narratives or {}, manifest)
 
 
-def test_html_has_every_chapter_print_css_and_learn_boxes():
+def test_html_has_every_question_print_css_and_learn_boxes():
     html = render_html(_report({"learn_business": "Revenue is money.\n\nGross margin is what's left.",
                                 "business": "It sells phones.", "glossary": "Revenue: Money customers pay."}))
-    for _, title in CHAPTERS:
-        assert title in html
+    for _, _, question, _ in QUESTIONS:
+        assert question.format(name="Test Corp") in html  # one page per question
     assert "@media print" in html and "@page" in html and "window.__chartsDone" in html
     assert "Learn the concept" in html and "<p>Gross margin is what&#39;s left.</p>" in html
     assert "<dt>Revenue</dt>" in html
+    assert "Price vs estimated value" in html and "Is the price below its value?" in html  # verdict and worth pages
+    assert 'id="ffSvg"' in html and 'id="irrSvg"' in html and "Risk monitor" in html
 
 
-def test_markdown_has_chapters_and_methodology():
-    md = render_markdown(_report({k: "x" for k in ("business", "moat", "financials", "strength", "flags", "valuation", "verdict")}))
-    assert "## 4. Financial record and earnings quality" in md and "## Methodology" in md
+def test_markdown_has_questions_and_methodology():
+    md = render_markdown(_report({k: "x" for k in ("business", "moat", "financials", "strength", "flags", "valuation", "verdict")}
+                                 | {"scenarios": "- Where the price sits: Above the bull case."}))
+    assert "## 3–4. Is it growing, and is the growth real? Do the profits arrive as real cash?" in md
+    assert "## 11. So, is it worth owning at this price?" in md and "### The verdict" in md and "## Methodology" in md
+    assert md.index("## 1. ") < md.index("## 10. ") < md.index("## 11. ")  # the verdict is the climax, last
     assert "| Free cash flow |" in md
+    assert "## 9. What is one share actually worth?" in md and "## 10. What would change the story?" in md
+    assert "- **Where the price sits:** Above the bull case." in md and "| Five-year path |" in md

@@ -50,6 +50,7 @@ class RunOptions:
     refresh: bool = False
     allow_model_fallback: bool = True  # False: never switch to settings.fallback_model
     allow_unpinned: bool = False
+    theme: Optional[str] = None  # report theme; None = settings.report_theme
     snapshot_sha256: Optional[str] = None  # regenerate from this exact snapshot instead of ingesting
     source: Optional[DataSource] = None  # injected in tests; defaults to yfinance
     reports_dir: Optional[Path] = None
@@ -135,7 +136,7 @@ def _finish(result: RunResult, runs_root: Path) -> RunResult:
     return result
 
 
-def _render_outputs(report: dict, base: Path) -> dict[str, Path]:
+def _render_outputs(report: dict, base: Path, theme: Optional[str] = None) -> dict[str, Path]:
     from agent.report.render_html import render_html
     from agent.report.render_markdown import render_markdown
 
@@ -145,7 +146,7 @@ def _render_outputs(report: dict, base: Path) -> dict[str, Path]:
         if path.exists():
             raise FileExistsError(f"{path} already exists; rendered reports are immutable")
     md_path.write_text(render_markdown(report), encoding="utf-8")
-    html_path.write_text(render_html(report), encoding="utf-8")
+    html_path.write_text(render_html(report, theme), encoding="utf-8")
     return {"md": md_path, "html": html_path}
 
 
@@ -158,6 +159,7 @@ def run(opts: RunOptions) -> RunResult:
         run_id=_run_id(ticker, started, None), ticker=ticker, status="failed",
         started_at=started.isoformat(timespec="seconds"), tool_version=__version__,
         renderer_version=RENDERER_VERSION, narration="llm" if opts.use_llm else "skipped",
+        report_theme=opts.theme or settings.report_theme,
     )
     result = RunResult(manifest=manifest)
     stages = _Stages(manifest)
@@ -275,7 +277,7 @@ def run(opts: RunOptions) -> RunResult:
                 result.held_dir = held_dir
                 outputs = {"draft_md": held_dir / "draft.md", "review": held_dir / "review.json"}
             else:
-                outputs = _render_outputs(report, reports_root / manifest.run_id)
+                outputs = _render_outputs(report, reports_root / manifest.run_id, manifest.report_theme)
     except Exception as e:
         manifest.status = "failed"
         manifest.status_reason = f"render failed: {type(e).__name__}: {e}"
@@ -285,14 +287,11 @@ def run(opts: RunOptions) -> RunResult:
     if not held and opts.pdf:
         try:
             with stages.stage("render_pdf"):
-                from agent.report.render_pdf import render_pdf
+                from agent.report.render_pdf import labels, render_pdf
 
                 pdf_path = outputs["html"].with_suffix(".pdf")
-                prof = report["profile"]
-                render_pdf(outputs["html"], pdf_path,
-                           header_title=f"{prof.name} ({prof.ticker}) · Fundamental analysis",
-                           header_right=f"Data as of {report.get('as_of') or 'unknown'}",
-                           footer_left=report.get("watermark") or "Not investment advice.")
+                render_pdf(outputs["html"], pdf_path, **labels(report),
+                           theme=manifest.report_theme)
                 outputs["pdf"] = pdf_path
         except Exception as e:
             note = f"PDF export failed: {type(e).__name__}: {e}"

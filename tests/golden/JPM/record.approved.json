@@ -235,6 +235,12 @@
    28680000000.0,
    34591000000.0
   ],
+  "returned_to_owners": [
+   24158000000.0,
+   23287000000.0,
+   43463000000.0,
+   51216000000.0
+  ],
   "share_count_change_pct": null,
   "owner_cash_bridge": null,
   "capital_returns": {
@@ -256,6 +262,8 @@
    "fcf_per_price_dollar": null,
    "price_to_fcf": null
   },
+  "sales_breakdown_per_100": null,
+  "balance_sheet": null,
   "quarterly_operating_margin": [
    {
     "label": "Q3 2025",
@@ -369,9 +377,139 @@
    "years": 10,
    "starting_fcf": null,
    "valued_against": "enterprise value (market cap + net debt)"
+  },
+  "fair_value": {
+   "method": "justified_pb",
+   "note": "A bank-style valuation needs shareholders' equity and return on equity, which this data snapshot doesn't include, so no fair value is computed."
+  },
+  "scenarios": {
+   "years": 5,
+   "price": 310.53,
+   "label": "TTM to Q3 2026",
+   "eps_start": 23.84,
+   "dividend_per_share_start": 6.26,
+   "exit_pe_basis": "own_history",
+   "hurdle_rate_pct": 9.0,
+   "cases": [
+    {
+     "name": "bear",
+     "eps_growth_pct": 7.5,
+     "exit_pe": 10.5,
+     "eps_end": 34.23,
+     "price_end": 359.37,
+     "dividends_total": 39.09,
+     "irr_pct": 5.3
+    },
+    {
+     "name": "base",
+     "eps_growth_pct": 12.5,
+     "exit_pe": 11.6,
+     "eps_end": 42.96,
+     "price_end": 498.34,
+     "dividends_total": 45.19,
+     "irr_pct": 12.3
+    },
+    {
+     "name": "bull",
+     "eps_growth_pct": 16.5,
+     "exit_pe": 16.1,
+     "eps_end": 51.16,
+     "price_end": 823.69,
+     "dividends_total": 50.65,
+     "irr_pct": 23.7
+    }
+   ]
   }
  },
  "segments": null,
+ "assessment": {
+  "scorecard": [
+   {
+    "name": "Growing",
+    "question": "Are sales growing?",
+    "measure": "Revenue CAGR FY2022–FY2025",
+    "value": 12.5,
+    "kind": "pct",
+    "pass_at": 5.0,
+    "fail_at": 0.0,
+    "higher_is_better": true,
+    "status": "pass",
+    "note": null
+   },
+   {
+    "name": "Profitable",
+    "question": "Is it profitable?",
+    "measure": "Return on equity, latest year",
+    "value": null,
+    "kind": "pct",
+    "pass_at": 12.0,
+    "fail_at": 8.0,
+    "higher_is_better": true,
+    "status": "n/a",
+    "note": null
+   },
+   {
+    "name": "Cash-backed",
+    "question": "Do profits arrive as cash?",
+    "measure": "FCF conversion",
+    "value": null,
+    "kind": "pct",
+    "pass_at": 80.0,
+    "fail_at": 50.0,
+    "higher_is_better": true,
+    "status": "n/a",
+    "note": "Not meaningful for a lender, whose cash flows include customers' deposits."
+   },
+   {
+    "name": "Safe balance sheet",
+    "question": "Could it survive a bad year?",
+    "measure": "Net debt ÷ EBIT",
+    "value": null,
+    "kind": "x",
+    "pass_at": 1.0,
+    "fail_at": 3.0,
+    "higher_is_better": false,
+    "status": "n/a",
+    "note": "Not meaningful for a lender; see the capital ratios in its filings."
+   },
+   {
+    "name": "Owner-friendly",
+    "question": "Is each share's slice growing?",
+    "measure": "Share count change FY2022–FY2025",
+    "value": null,
+    "kind": "pct",
+    "pass_at": 0.0,
+    "fail_at": 5.0,
+    "higher_is_better": false,
+    "status": "n/a",
+    "note": null
+   },
+   {
+    "name": "Sensibly priced",
+    "question": "Is the price below its value?",
+    "measure": "Price above (+) or below (−) base value",
+    "value": null,
+    "kind": "pct",
+    "pass_at": 0.0,
+    "fail_at": null,
+    "higher_is_better": false,
+    "status": "n/a",
+    "note": "No fair value could be computed."
+   }
+  ],
+  "risk_monitor": [
+   {
+    "name": "Demand fades",
+    "measure": "Revenue growth, latest year",
+    "value": 7.3,
+    "kind": "pct",
+    "direction": "below",
+    "trigger": 0.0,
+    "status": "ok",
+    "why": "Falling sales are usually the first sign that customers are going elsewhere."
+   }
+  ]
+ },
  "data_sources": "Yahoo Finance via yfinance",
  "figures": [
   {
@@ -903,6 +1041,58 @@
    "inputs": {
     "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
     "fields": [
+     "buybacks"
+    ]
+   }
+  },
+  {
+   "id": "metrics.returned_to_owners.FY2022",
+   "value": 24158000000.0,
+   "unit": "usd",
+   "formula_id": "returned_to_owners.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": [
+     "dividends",
+     "buybacks"
+    ]
+   }
+  },
+  {
+   "id": "metrics.returned_to_owners.FY2023",
+   "value": 23287000000.0,
+   "unit": "usd",
+   "formula_id": "returned_to_owners.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": [
+     "dividends",
+     "buybacks"
+    ]
+   }
+  },
+  {
+   "id": "metrics.returned_to_owners.FY2024",
+   "value": 43463000000.0,
+   "unit": "usd",
+   "formula_id": "returned_to_owners.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": [
+     "dividends",
+     "buybacks"
+    ]
+   }
+  },
+  {
+   "id": "metrics.returned_to_owners.FY2025",
+   "value": 51216000000.0,
+   "unit": "usd",
+   "formula_id": "returned_to_owners.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": [
+     "dividends",
      "buybacks"
     ]
    }
@@ -1469,7 +1659,389 @@
     "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
     "fields": []
    }
+  },
+  {
+   "id": "valuation.scenarios.years",
+   "value": 5.0,
+   "unit": "years",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": [
+     "eps_diluted",
+     "dividends",
+     "historical_prices",
+     "profile.current_price"
+    ]
+   }
+  },
+  {
+   "id": "valuation.scenarios.price",
+   "value": 310.53,
+   "unit": "usd_per_share",
+   "formula_id": "source.price.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": [
+     "profile.current_price"
+    ]
+   }
+  },
+  {
+   "id": "valuation.scenarios.eps_start",
+   "value": 23.84,
+   "unit": "usd_per_share",
+   "formula_id": "source.eps.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": [
+     "eps_diluted"
+    ]
+   }
+  },
+  {
+   "id": "valuation.scenarios.dividend_per_share_start",
+   "value": 6.26,
+   "unit": "usd_per_share",
+   "formula_id": "scenarios.dps.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": [
+     "dividends",
+     "profile.shares_outstanding"
+    ]
+   }
+  },
+  {
+   "id": "valuation.scenarios.hurdle_rate_pct",
+   "value": 9.0,
+   "unit": "pct",
+   "formula_id": "dcf.assumption.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bear.eps_growth_pct",
+   "value": 7.5,
+   "unit": "pct",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bear.exit_pe",
+   "value": 10.5,
+   "unit": "x",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bear.eps_end",
+   "value": 34.23,
+   "unit": "usd_per_share",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bear.price_end",
+   "value": 359.37,
+   "unit": "usd_per_share",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bear.dividends_total",
+   "value": 39.09,
+   "unit": "usd_per_share",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bear.irr_pct",
+   "value": 5.3,
+   "unit": "pct",
+   "formula_id": "scenarios.irr.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.base.eps_growth_pct",
+   "value": 12.5,
+   "unit": "pct",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.base.exit_pe",
+   "value": 11.6,
+   "unit": "x",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.base.eps_end",
+   "value": 42.96,
+   "unit": "usd_per_share",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.base.price_end",
+   "value": 498.34,
+   "unit": "usd_per_share",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.base.dividends_total",
+   "value": 45.19,
+   "unit": "usd_per_share",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.base.irr_pct",
+   "value": 12.3,
+   "unit": "pct",
+   "formula_id": "scenarios.irr.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bull.eps_growth_pct",
+   "value": 16.5,
+   "unit": "pct",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bull.exit_pe",
+   "value": 16.1,
+   "unit": "x",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bull.eps_end",
+   "value": 51.16,
+   "unit": "usd_per_share",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bull.price_end",
+   "value": 823.69,
+   "unit": "usd_per_share",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bull.dividends_total",
+   "value": 50.65,
+   "unit": "usd_per_share",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bull.irr_pct",
+   "value": 23.7,
+   "unit": "pct",
+   "formula_id": "scenarios.irr.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Growing.value",
+   "value": 12.5,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Growing.pass_at",
+   "value": 5.0,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Growing.fail_at",
+   "value": 0.0,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Profitable.pass_at",
+   "value": 12.0,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Profitable.fail_at",
+   "value": 8.0,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Cash-backed.pass_at",
+   "value": 80.0,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Cash-backed.fail_at",
+   "value": 50.0,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Safe balance sheet.pass_at",
+   "value": 1.0,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Safe balance sheet.fail_at",
+   "value": 3.0,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Owner-friendly.pass_at",
+   "value": 0.0,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Owner-friendly.fail_at",
+   "value": 5.0,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Sensibly priced.pass_at",
+   "value": 0.0,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.risk_monitor.Demand fades.value",
+   "value": 7.3,
+   "unit": "as_stated",
+   "formula_id": "risk_monitor.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.risk_monitor.Demand fades.trigger",
+   "value": 0.0,
+   "unit": "as_stated",
+   "formula_id": "risk_monitor.v1",
+   "inputs": {
+    "snapshot_sha256": "c52b4baaec33f35c380d133e24080046bcf9ded85e6e8a2937ca7b873a7844c8",
+    "fields": []
+   }
   }
  ],
- "sha256": "3f18dd6dad2c20c1fb228d0c1d7e4388134ca0e549697c9935ef9f3633867ce6"
+ "sha256": "e2ebb064e6feab2d3565ea32908471d9b44b05d72dcfa95d18546f2c2bfa20df"
 }

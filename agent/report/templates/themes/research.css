@@ -1,0 +1,55 @@
+/* Research Desk. Institutional sell-side equity research: white page, navy rules and
+   filled table headers, grey metric tiles, square edges, IBM Plex type. The navy band along
+   the top of every PDF page comes from the theme's pdf_band (agent/report/themes.py). */
+:root.t-research{
+  --bg:#ffffff; --surface:#ffffff; --surface2:#f1f4f8; --ink:#0d1b2a; --ink2:#2f3e4e; --muted:#5b6978;
+  --line:#d5dde6; --grid:#e6ebf1; --accent:#1a5aa6;
+  --s1:#1f5fae; --s2:#e2791f; --s3:#2a9d8f; --good:#0b7a3b; --bad:#c0392b; --mid:#9a5d00;
+  --learn-bg:#eef3fa; --learn-line:#1f5fae;
+  --navy:#0f2f57; --tint:#f3f6fa;
+  color-scheme:light;
+}
+body{font-family:'IBM Plex Sans','Inter',system-ui,sans-serif}
+h1,h2,h3{font-family:'IBM Plex Sans','Inter',system-ui,sans-serif;font-weight:700;letter-spacing:-.01em;color:var(--navy)}
+.mono,.num,svg text,.tile .v,.ans-v,.q-num,table.data td.num,table.data td.mono,dl.method dt,.tooltip{font-family:'IBM Plex Mono',monospace}
+
+/* cover */
+.cover{border-top:6px solid var(--navy);padding-top:18px}
+.cover .kicker{color:var(--accent);letter-spacing:.1em}
+.cover h1{color:var(--navy);font-weight:700}
+.tile{background:var(--tint);border:0;border-top:3px solid var(--navy);border-radius:0}
+.tile .k{color:var(--muted);font-weight:600}
+.tile .v{color:var(--navy);font-weight:600}
+.chip{border-radius:3px}
+.qlist{background:var(--tint);border-top:3px solid var(--navy);padding:12px 16px}
+.qlist li.qphase{color:var(--navy)}
+.qlist .qq,.ans-q,ol.recap-list .ra{color:var(--navy)}
+.answer{border-radius:0;border:1px solid var(--line);border-left:4px solid var(--accent)}
+.ans-word{border-radius:3px}
+.tracker i{border-radius:0}
+.verdict{border:0;border-left:5px solid var(--navy);border-radius:0;background:var(--tint)}
+.verdict .label{color:var(--navy)}
+.howto div{border-radius:0;background:var(--tint);border-top:2px solid var(--line)}
+.banner,.sidepanel{border-radius:0}
+
+/* chapters */
+.chapter,.q{border-top:3px solid var(--navy)}
+.q-num{color:var(--accent);font-weight:600}
+.q h2,.appendix-head h2{color:var(--navy)}
+.card{border-radius:2px;border:1px solid var(--line)}
+.card h3{color:var(--navy)}
+.learn{border-radius:0;background:var(--learn-bg);border-left:4px solid var(--learn-line)}
+.learn .label{color:var(--accent)}
+
+/* tables: filled navy header, zebra rows */
+table.data thead th{background:var(--navy);color:#ffffff;border-bottom:0;font-weight:600}
+table.data thead th.ttm{background:#1d4a80}
+table.data tbody tr:nth-child(even) td{background:#f6f8fb}
+table.data td.ttm{background:#eaf0f7}
+table.data tr.strong td{border-top:1.5px solid var(--navy)}
+.tag{border-radius:3px}
+ul.pts li::marker{color:var(--accent)}
+
+@media print{
+  .cover{padding-top:12px}
+}

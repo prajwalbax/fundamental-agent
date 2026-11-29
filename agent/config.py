@@ -31,6 +31,12 @@ class Settings(BaseSettings):
     narration_max_tokens: int = 2500
 
     reports_dir: str = "reports"
+    # Look of the HTML/PDF report: one of agent/report/themes.py THEMES. Override per run
+    # with --theme; `python -m agent themes` renders a run in every theme to compare.
+    report_theme: str = "research-dark"
+    # Where `python -m agent themes` writes its comparison PDFs (one per theme, named
+    # <TICKER>_<theme>.pdf). Separate from reports/, which holds released reports only.
+    theme_previews_dir: str = "theme-previews"
     runs_dir: str = "runs"
     snapshots_dir: str = "snapshots"
     snapshot_ttl_hours: float = 24.0

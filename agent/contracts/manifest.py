@@ -58,6 +58,7 @@ class ManifestV1(BaseModel):
     prompt_versions: dict[str, str] = Field(default_factory=dict)
     validator: Optional[ValidatorResult] = None
     renderer_version: Optional[str] = None
+    report_theme: Optional[str] = None  # visual theme of the HTML/PDF (agent/report/themes.py)
     outputs: dict[str, str] = Field(default_factory=dict)  # file path -> sha256
     stages: list[StageTiming] = Field(default_factory=list)
     retries: int = 0

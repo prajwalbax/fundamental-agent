@@ -30,12 +30,20 @@ FACT_DISCIPLINE = (
     "Every fiscal year and TTM figure given to you is an actual reported result, never a "
     "projection or forecast — do not call any of them 'projected', 'forecasted', or 'estimated'. "
     "Never describe a score as 'perfect' or 'flawless' unless it is explicitly the maximum of "
-    "every criterion that was evaluable. Do not issue a buy/sell/hold rating or a price target. "
+    "every criterion that was evaluable. Do not issue a buy, sell or hold recommendation, never "
+    "use the words 'price target', and do not invent a rating or price level of your own; when "
+    "the facts include this report's computed fair values, entry level or price-position label, "
+    "explain them as the model-based estimates they are. "
+    "Write large dollar amounts in billions or millions with one decimal (\"$478.8 billion\", not "
+    "\"$478,834,000,000\" or \"$86.39 billion\"), and percentages as given. "
     "If the given facts are insufficient to judge something specific, say so explicitly in a "
     "sentence of analysis rather than guessing — but still answer the rest of the question. "
-    "Write plain prose: no bullet points, no headers, no markdown, no bold. Separate paragraphs "
-    "with one blank line, and follow the length the task above asks for. Never write a metric's "
-    "internal key name (anything with underscores); say what it means in words instead."
+    "Format: bullet points only. Put each bullet on its own line, starting with \"- \", then a "
+    "short label of one to four words and a colon, then one or two plain sentences, for example "
+    "\"- Pricing power: ...\". One idea per bullet. Write exactly the number of bullets the task "
+    "above asks for and nothing before or after them: no introduction, no headers, no bold, no "
+    "other markdown. Never write a metric's internal key name (anything with underscores); say "
+    "what it means in words instead."
 )
 
 RETRY_PREFIX = (
@@ -104,14 +112,6 @@ def _field(m, name):
     return m.get(name) if isinstance(m, dict) else getattr(m, name, None)
 
 
-def is_available() -> bool:
-    try:
-        _client().list()
-        return True
-    except Exception:
-        return False
-
-
 def installed_models() -> dict[str, str]:
     """tag -> digest for every pulled model; {} when Ollama is unreachable."""
     try:
@@ -124,14 +124,6 @@ def installed_models() -> dict[str, str]:
         if name:
             out[name] = _field(m, "digest") or ""
     return out
-
-
-def pulled_models() -> set[str]:
-    return set(installed_models())
-
-
-def model_digest(tag: str) -> Optional[str]:
-    return installed_models().get(tag)
 
 
 def is_groq(tag: str) -> bool:

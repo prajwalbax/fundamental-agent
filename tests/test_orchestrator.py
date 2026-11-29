@@ -52,7 +52,7 @@ def test_grounded_run_is_ok_and_writes_md_html_and_manifest(dirs, models, monkey
     assert [s.name for s in m.stages] == ["ingest", "analyze", "resolve_models", "narrate", "render"]
     assert m.validator.sections[0].tokens_per_second == 50.0
     md = r.outputs["md"].read_text(encoding="utf-8")
-    assert "Not investment advice" in md and "## Methodology" in md and "Data as of 2026-" in md
+    assert "not investment advice" in md and "## Methodology" in md and "Data as of 2026-" in md
 
 
 def test_invented_number_holds_the_run_and_renders_nothing(dirs, models, monkeypatch):

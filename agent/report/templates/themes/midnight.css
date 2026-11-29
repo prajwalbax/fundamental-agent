@@ -1,0 +1,113 @@
+/* Midnight. The default theme: a dark research terminal built around eleven questions,
+   one per page. Deep navy page (set on @page so the margins are dark too), neon-teal accent,
+   panels that glow faintly, and a status tracker on every page that colours each answer so
+   far. Narrative text sits outside boxes in two short columns (~50 characters a line);
+   boxes are kept for charts, tables and answers. Sits on the base dark palette
+   (data-theme="dark") and overrides it; series and status colours are lifted for contrast
+   on #0f1628 surfaces. */
+:root.t-midnight{
+  --bg:#070b16; --surface:#0f1628; --surface2:#141d33; --ink:#eaf0fb; --ink2:#b8c2dd; --muted:#8792b3;
+  --line:#212c48; --grid:#1c2640; --accent:#2fe0c4;
+  --s1:#4d9bff; --s2:#ff8a4c; --s3:#2fe0a0; --good:#34d69f; --bad:#ff6b88; --mid:#f5bd3a;
+  --learn-bg:#0d1a30; --learn-line:#4d9bff;
+  --glow:rgba(47,224,196,.14); --panel:linear-gradient(180deg,#111a30 0%,#0d1425 100%);
+  --rim:linear-gradient(110deg,#2fe0c4,#4d9bff 55%,#a78bfa);
+  color-scheme:dark;
+}
+@page{background:#070b16}
+body{background:var(--bg)}
+h1,h2,h3,.qlist .qq{font-family:'Sora','Inter',system-ui,sans-serif;letter-spacing:-.02em;color:#f3f6ff}
+.bg-art{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(34% 16% at 36% 17%, rgba(77,155,255,.16), rgba(77,155,255,0) 100%),
+    radial-gradient(28% 15% at 70% 76%, rgba(47,224,196,.10), rgba(47,224,196,0) 100%)}
+
+/* panels */
+.card,.tile,.sidepanel,.banner,.howto div,.answer{background:var(--panel);border:1px solid var(--line);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+.card{border-radius:14px}
+.tile{border-radius:12px;position:relative;overflow:hidden}
+.tile::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--rim);opacity:.85}
+.tile .k{color:var(--accent);letter-spacing:.08em}
+.tile .v{color:#ffffff}
+.howto div{border-radius:12px}
+.howto b{color:#f3f6ff}
+.chip{border:1px solid currentColor}
+.tag{border:1px solid currentColor}
+
+/* cover: the hook */
+.cover .kicker::before{content:"\25CF  ";color:var(--accent)}
+.cover h1{font-weight:700;background:linear-gradient(95deg,#ffffff 0%,#cfe0ff 55%,#7ff3df 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.cover h1 .mono{-webkit-text-fill-color:var(--accent);color:var(--accent)!important}
+.qlist{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 18px}
+.qlist li{border-bottom-color:#1b2540}
+.qlist .qn{color:var(--accent)}
+.qlist li.climax .qq{color:#7ff3df}
+
+/* question pages */
+.q{border-top:1px solid #26324f}
+.q-num{color:var(--accent)}
+.q h2{font-weight:700}
+.q .lede{color:var(--ink2)}
+.tracker i{background:#1f2a45}
+.tracker i.now{background:var(--accent);box-shadow:0 0 8px rgba(47,224,196,.7)}
+.answer{border-radius:14px;position:relative;padding-left:18px;border-color:#25314f}
+.answer::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--rim)}
+.answer-label{color:var(--accent)}
+.ans-q,.ans-v{color:#f3f6ff}
+.ans.pass .ans-word{box-shadow:0 0 14px color-mix(in srgb, var(--good) 35%, transparent)}
+.ans.fail .ans-word{box-shadow:0 0 14px color-mix(in srgb, var(--bad) 35%, transparent)}
+.ans.mixed .ans-word{box-shadow:0 0 14px color-mix(in srgb, var(--mid) 30%, transparent)}
+
+/* narrative: on the page, two short columns, coloured lead-ins */
+.card.narr{background:transparent;border:0;box-shadow:none;border-radius:0;padding:2px 0 0}
+.card.narr h3{display:flex;align-items:center;gap:10px}
+.card.narr h3::before{content:"";flex:0 0 22px;height:3px;border-radius:2px;background:var(--rim)}
+ul.pts li{break-inside:avoid}
+ul.pts li b{color:#7ff3df}
+ul.pts li::marker{color:var(--accent)}
+.learn{background:linear-gradient(180deg,#0f1f39,#0c1830);border:1px solid #1d3355;border-left:3px solid var(--learn-line);border-radius:6px 14px 14px 6px}
+.learn ul.pts li b{color:#9cc6ff}
+
+/* the climax */
+.climax .verdict,.verdict{border:1px solid rgba(47,224,196,.45);border-radius:16px;
+  background:linear-gradient(180deg,#0f2230 0%,#0d1729 100%);
+  box-shadow:0 0 0 4px rgba(47,224,196,.05),0 0 32px rgba(47,224,196,.12)}
+.verdict .label{color:var(--accent)}
+.climax h2{background:linear-gradient(95deg,#ffffff 0%,#7ff3df 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.recap-card h3{color:#f3f6ff}
+ol.recap-list li{border-bottom-color:#1b2540}
+ol.recap-list .ra{color:#f3f6ff}
+
+/* appendix and tables */
+.chapter{border-top:1px solid #2a3758}
+.appendix-head .q-num{color:var(--accent)}
+table.data thead th{color:var(--accent);border-bottom:1px solid #2d3c62}
+table.data tbody tr:nth-child(even) td{background:rgba(255,255,255,.018)}
+table.data td.ttm,table.data th.ttm{background:rgba(77,155,255,.09)}
+
+@media print{
+  /* The PDF must be vector-only. Chromium cannot express a gradient inside a rounded or
+     clipped box, gradient-filled text, a blurred shadow or a translucent gradient layer as
+     PDF vectors, so it rasterises them into image tiling patterns and soft masks. PDF viewers
+     that draw a page in tiles (Edge, Chrome) then show hairline seams wherever a tile edge
+     crosses one. So in print the same look is drawn with flat fills: solid panels, solid
+     accent bars, solid headline text, no shadows and no glow layer.
+     `python -m agent themes` counts them per PDF (Raster column); it must stay 0.
+     Separately, Edge's built-in viewer (Adobe engine) draws faint tile-gap lines on any dark
+     page when zoomed above ~100%; that is the viewer, not the file (Chrome shows it clean). */
+  body{background:transparent}
+  .bg-art{display:none}
+  *,*::before,*::after{box-shadow:none!important;text-shadow:none!important}
+  .card,.tile,.sidepanel,.banner,.howto div,.answer,.qlist{background:#0f1628}
+  .card.narr{background:transparent}
+  .tile{overflow:visible;border-top:2px solid var(--accent)}
+  .tile::before{display:none}
+  .answer::before,.card.narr h3::before{background:var(--accent)}
+  .learn{background:#0d1a30}
+  .climax .verdict,.verdict{background:#0e1d2c;border-color:#1f6f68}
+  .cover h1,.climax h2{background:none;-webkit-background-clip:border-box;background-clip:border-box}
+  .cover h1{color:#f3f6ff;-webkit-text-fill-color:#f3f6ff}
+  .climax h2{color:#7ff3df;-webkit-text-fill-color:#7ff3df}
+}

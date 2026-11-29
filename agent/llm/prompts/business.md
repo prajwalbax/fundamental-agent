@@ -12,8 +12,9 @@ Official business summary:
 Revenue and gross-profit mix from the company's own latest 10-K:
 {segments_json}
 
-Explain who the customer is, what they're actually paying for, and how the revenue is structured (one-time sale vs. recurring, per-unit vs. subscription, etc.).
+Cover, one bullet each:
+1. **Who pays, and for what.** Who the customers are, what they pay for, and whether the money comes once or keeps recurring.
+2. **The biggest lines.** If a segment mix is given, which lines bring in most of the revenue. If a `gross_profit_split` is given, which line earns more than its share of the gross profit.
+3. **Remember this.** The one thing a beginner should remember about this business, including anything the sector label misses.
 
-If a segment revenue mix is given, use it to say which lines make up most of the revenue. If a `gross_profit_split` is given, point out where a line's share of gross profit differs a lot from its share of revenue (for example, a smaller line with a much higher gross margin that contributes a far larger share of gross profit than of revenue) — that difference is usually what explains the company's overall margin. If the sector/industry label only describes part of what the company sells, say so plainly rather than treating the label as the whole business.
-
-Length: 200-300 words in 2 or 3 paragraphs. Write for a reader new to investing, and explain any business term you use.
+Write exactly 3 bullets, each at most 24 words. Explain any business term you use.

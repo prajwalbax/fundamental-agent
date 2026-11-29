@@ -86,6 +86,7 @@ REGISTRY: dict[str, FormulaSpec] = {
     "fcf_per_share": _f("fcf_per_share.v1", "usd_per_share", "Free cash flow ÷ weighted-average diluted shares.", "operating_cash_flow", "capex", "diluted_average_shares"),
     "dividends_paid": _f("source.dividends_paid.v1", "usd", "Cash dividends paid in the year, shown as a positive amount.", "dividends"),
     "buybacks": _f("source.buybacks.v1", "usd", "Cash spent repurchasing shares in the year, shown as a positive amount.", "buybacks"),
+    "returned_to_owners": _f("returned_to_owners.v1", "usd", "Cash dividends plus share buybacks in the year.", "dividends", "buybacks"),
     "share_count_change_pct": _f("share_count_change.v1", "pct", "Change in diluted share count from the first to the latest fiscal year × 100. Negative means fewer shares (each owns more of the company).", "diluted_average_shares"),
     "fcf_yield_pct": _f("fcf_yield.v1", "pct", "Free cash flow ÷ market cap × 100: the cash return a buyer of the whole company at today's price would get.", "operating_cash_flow", "capex", "profile.market_cap"),
     "capital_returns.dividend_yield_pct": _f("dividend_yield.v1", "pct", "Latest fiscal year's cash dividends ÷ market cap × 100.", "dividends", "profile.market_cap"),
@@ -99,6 +100,13 @@ REGISTRY: dict[str, FormulaSpec] = {
     "teach.earnings_per_price_dollar": _f("teach.per_dollar.v1", "usd", "1 ÷ trailing P/E: earnings bought per $1 of share price.", "valuation.trailing_pe", in_methodology=False),
     "teach.fcf_per_price_dollar": _f("teach.per_dollar.v1", "usd", "Free cash flow ÷ market cap: cash flow bought per $1 of market value.", "operating_cash_flow", "capex", "profile.market_cap", in_methodology=False),
     "teach.price_to_fcf": _f("price_to_fcf.v1", "x", "Market cap ÷ latest fiscal year's free cash flow.", "profile.market_cap", "operating_cash_flow", "capex"),
+
+    "sales_breakdown_per_100.cost_of_sales": _f("per_100.cost_of_sales.v1", "usd", "Where each $100 of sales went: 100 − gross margin went on direct costs (cost of sales).", "gross_profit", "revenue"),
+    "sales_breakdown_per_100.operating_costs": _f("per_100.operating_costs.v1", "usd", "Gross margin − operating margin: the part of each $100 spent running the business (research, sales, administration).", "gross_profit", "operating_income", "revenue"),
+    "sales_breakdown_per_100.interest_tax_other": _f("per_100.other.v1", "usd", "Operating margin − net margin: the part of each $100 that went on interest, tax and other items.", "operating_income", "net_income", "revenue"),
+    "sales_breakdown_per_100.net_profit": _f("net_margin.v1", "usd", "Net margin: the part of each $100 of sales left as net profit.", "net_income", "revenue", in_methodology=False),
+    "balance_sheet.cash_and_investments": _f("cash_like.v1", "usd", "Cash, short-term investments and long-term marketable securities at year end.", "cash_and_investments", "long_term_marketable_securities"),
+    "balance_sheet.total_debt": _f("source.total_debt.v1", "usd", "Total debt at year end, as reported by the data source.", "total_debt"),
 
     "corporate_actions.splits": _f("source.splits.v1", "ratio", "Stock splits in the analysis window (ratio, e.g. 4 for 4-for-1).", "splits"),
     "corporate_actions.dividends_per_share": _f("source.dividends.v1", "usd_per_share", "Cash dividends per share, summed per calendar year.", "dividends"),
@@ -131,6 +139,56 @@ REGISTRY: dict[str, FormulaSpec] = {
     "dcf_assumptions.years": _f("dcf.assumption.v1", "years", "Length of the explicit DCF forecast.", in_methodology=False),
     "dcf_assumptions.starting_fcf": _f("fcf.v1", "usd", "Latest fiscal year's free cash flow, the DCF's starting point.", "operating_cash_flow", "capex", in_methodology=False),
 
+    # --- valuation: fair value, entry level and five-year scenarios (agent/analysis/fair_value.py)
+    "fair_value.starting_cash_flow": _f("fair_value.dcf.v1", "usd", "Fair value (operating companies): a 10-year DCF on owner cash (free cash flow minus stock-based pay, TTM when available). Growth fades in a straight line from the case's starting rate to its terminal rate; the base starting rate is the lower of the revenue CAGR and the CAGR excluding the latest year, clamped to 0–15%. Bear/base/bull: growth −5/0/+4 points, discount 10/9/8.5%, terminal 2.5/3/3.5%. Value per share = (present value + net cash) ÷ shares outstanding.", "operating_cash_flow", "capex", "stock_based_comp", "total_debt", "cash_and_investments", "profile.shares_outstanding"),
+    "fair_value.base_growth_pct": _f("fair_value.dcf.v1", "pct", "Base-case starting growth rate.", "revenue", in_methodology=False),
+    "fair_value.net_cash": _f("net_debt.v1", "usd", "Net cash (minus net debt) added to the DCF value.", "total_debt", "cash_and_investments", in_methodology=False),
+    "fair_value.shares": _f("source.shares_outstanding.v1", "count", "Shares the value is divided among.", "profile.shares_outstanding", in_methodology=False),
+    "fair_value.years": _f("dcf.assumption.v1", "years", "Length of the fair-value DCF forecast.", in_methodology=False),
+    "fair_value.book_value_per_share": _f("fair_value.justified_pb.v1", "usd_per_share", "Fair value (banks, insurers, brokers): justified price-to-book, (ROE − g) ÷ (cost of equity − g) × book value per share. Bear/base/bull: ROE −3/0/+2 points, cost of equity 11/10/9.5%, growth 2.5/3/3.5%.", "stockholders_equity", "net_income", "profile.shares_outstanding"),
+    "fair_value.roe_pct": _f("roe.v1", "pct", "Latest return on equity used by the justified price-to-book.", "net_income", "stockholders_equity", in_methodology=False),
+    "fair_value.cases.growth_pct": _f("fair_value.dcf.v1", "pct", "The case's starting growth rate.", in_methodology=False),
+    "fair_value.cases.roe_pct": _f("fair_value.justified_pb.v1", "pct", "The case's return on equity.", in_methodology=False),
+    "fair_value.cases.discount_rate_pct": _f("dcf.assumption.v1", "pct", "The case's discount rate (cost of equity for a lender).", in_methodology=False),
+    "fair_value.cases.terminal_growth_pct": _f("dcf.assumption.v1", "pct", "The case's long-run growth rate.", in_methodology=False),
+    "fair_value.cases.value_per_share": _f("fair_value.dcf.v1", "usd_per_share", "The case's value per share.", in_methodology=False),
+    "fair_value.cases.terminal_value_share_pct": _f("reverse_dcf.terminal_share.v1", "pct", "Share of the case's value that comes from the terminal value.", in_methodology=False),
+    "fair_value.bear_value": _f("fair_value.dcf.v1", "usd_per_share", "Bear-case value per share.", in_methodology=False),
+    "fair_value.base_value": _f("fair_value.dcf.v1", "usd_per_share", "Base-case value per share.", in_methodology=False),
+    "fair_value.bull_value": _f("fair_value.dcf.v1", "usd_per_share", "Bull-case value per share.", in_methodology=False),
+    "fair_value.price": _f("source.price.v1", "usd_per_share", "Share price the fair value is compared with.", "profile.current_price", in_methodology=False),
+    "fair_value.price_above_base_pct": _f("fair_value.gap.v1", "pct", "(Share price ÷ base-case value − 1) × 100. Positive means the price is above the base-case value.", "profile.current_price"),
+    "fair_value.margin_of_safety_pct": _f("fair_value.entry.v1", "pct", "Entry level = base-case value × (1 − margin of safety). The margin is 15% for the higher-quality tier (Piotroski 6 or more, operating margin no lower than at the start, no red flag with impact 70 or more) and 25% otherwise. The price-position label compares the price with the entry level and the base and bull values.", "profile.current_price"),
+    "fair_value.entry_price": _f("fair_value.entry.v1", "usd_per_share", "Entry level per share.", in_methodology=False),
+    "fair_value.sensitivity.discount_rates_pct": _f("dcf.assumption.v1", "pct", "Discount rates in the value sensitivity grid.", in_methodology=False),
+    "fair_value.sensitivity.terminal_growth_pct": _f("dcf.assumption.v1", "pct", "Terminal growth rates in the value sensitivity grid.", in_methodology=False),
+    "fair_value.sensitivity.value_per_share": _f("fair_value.sensitivity.v1", "usd_per_share", "Base-case value per share at each discount rate × terminal growth pair.", in_methodology=False),
+    "fair_value.earnings_check.eps": _f("fair_value.earnings_check.v1", "usd_per_share", "Earnings cross-check: latest diluted EPS × the company's own lowest, median and highest fiscal-year-end P/E.", "eps_diluted", "historical_prices"),
+    "fair_value.earnings_check.pe_low": _f("historical_pe.v1", "x", "Lowest historical P/E.", in_methodology=False),
+    "fair_value.earnings_check.pe_mid": _f("historical_pe.v1", "x", "Median historical P/E.", in_methodology=False),
+    "fair_value.earnings_check.pe_high": _f("historical_pe.v1", "x", "Highest historical P/E.", in_methodology=False),
+    "fair_value.earnings_check.value_low": _f("fair_value.earnings_check.v1", "usd_per_share", "EPS × lowest historical P/E.", in_methodology=False),
+    "fair_value.earnings_check.value_mid": _f("fair_value.earnings_check.v1", "usd_per_share", "EPS × median historical P/E.", in_methodology=False),
+    "fair_value.earnings_check.value_high": _f("fair_value.earnings_check.v1", "usd_per_share", "EPS × highest historical P/E.", in_methodology=False),
+    "scenarios.years": _f("scenarios.v1", "years", "Five-year scenarios: EPS grows at the case's starting growth rate (bear/base/bull as in the fair value), the stock ends at the company's lowest/median/highest historical P/E (clamped to 8–40×, with a note when the history runs higher; 12/16/20× without history), and dividends per share grow with earnings. The yearly return (IRR) is what a buyer at today's price would earn on that path.", "eps_diluted", "dividends", "historical_prices", "profile.current_price"),
+    "scenarios.price": _f("source.price.v1", "usd_per_share", "Purchase price the scenarios start from.", "profile.current_price", in_methodology=False),
+    "scenarios.eps_start": _f("source.eps.v1", "usd_per_share", "Starting diluted EPS.", "eps_diluted", in_methodology=False),
+    "scenarios.dividend_per_share_start": _f("scenarios.dps.v1", "usd_per_share", "Latest fiscal year's cash dividends ÷ shares outstanding.", "dividends", "profile.shares_outstanding", in_methodology=False),
+    "scenarios.hurdle_rate_pct": _f("dcf.assumption.v1", "pct", "The base-case discount rate, shown as the return the valuation demands.", in_methodology=False),
+    "scenarios.cases.eps_growth_pct": _f("scenarios.v1", "pct", "The case's yearly EPS growth.", in_methodology=False),
+    "scenarios.cases.exit_pe": _f("scenarios.v1", "x", "The case's P/E at the end of year five.", in_methodology=False),
+    "scenarios.cases.eps_end": _f("scenarios.v1", "usd_per_share", "EPS after five years of growth.", in_methodology=False),
+    "scenarios.cases.price_end": _f("scenarios.v1", "usd_per_share", "Year-five share price: year-five EPS × exit P/E.", in_methodology=False),
+    "scenarios.cases.dividends_total": _f("scenarios.v1", "usd_per_share", "Dividends per share received over the five years.", in_methodology=False),
+    "scenarios.cases.irr_pct": _f("scenarios.irr.v1", "pct", "Yearly return (internal rate of return) on the case's path, from today's price.", in_methodology=False),
+
+    # --- assessment: scorecard and risk monitor (agent/analysis/assessment.py)
+    "assessment.scorecard.value": _f("scorecard.v1", "as_stated", "Beginner scorecard: each check reads one figure computed elsewhere and passes, is mixed or fails against fixed thresholds (growth: pass ≥ 5%, fail < 0%; operating margin: ≥ 15% / < 5%, or return on equity ≥ 12% / < 8% for a lender; FCF conversion: ≥ 80% / < 50%; net debt ÷ EBIT: ≤ 1× / > 3×, net cash passes; share count change: ≤ 0% / > 5%; price: at or below the base-case value passes, above the bull case fails)."),
+    "assessment.scorecard.pass_at": _f("scorecard.v1", "as_stated", "Scorecard pass threshold.", in_methodology=False),
+    "assessment.scorecard.fail_at": _f("scorecard.v1", "as_stated", "Scorecard fail threshold.", in_methodology=False),
+    "assessment.risk_monitor.value": _f("risk_monitor.v1", "as_stated", "Risk monitor: the current value of a figure computed elsewhere, and the level that should trigger a reassessment (fixed levels, or the current value shifted by a fixed step: operating margin −3 points, a lender's return on equity −3 points, stock pay +5 points, segment share +5 points; price above the bull-case value)."),
+    "assessment.risk_monitor.trigger": _f("risk_monitor.v1", "as_stated", "Risk monitor reassessment level.", in_methodology=False),
+
     # --- segments (10-K)
     "segments.lines.revenue": _f("filing.segment_revenue.v1", "usd", "Segment revenue read from the 10-K's inline XBRL, for the filing's own fiscal year only, using the largest set of members that reconciles to reported revenue within 0.1%.", "filing.segments"),
     "segments.lines.cost_of_revenue": _f("filing.segment_cost.v1", "usd", "Segment cost of revenue read from the 10-K.", "filing.segments", in_methodology=False),
@@ -153,7 +211,9 @@ MAP_KEYS = {"by_year", "peer_pes", "revenue", "cost_of_revenue", "splits", "divi
 # Display-only internals that are never cited and so never indexed.
 SKIP_KEYS = {"gauge_zones", "gauge_max", "gauge_value", "labels", "criteria", "label", "name", "axis",
              "tag", "title", "source", "fiscal_year_label", "zone_label", "valued_against",
-             "is_heuristic_not_sector_adjusted", "reconciles", "growth_concentrated_in_latest_year"}
+             "is_heuristic_not_sector_adjusted", "reconciles", "growth_concentrated_in_latest_year",
+             "question", "measure", "why", "status", "direction", "kind", "method", "rating", "quality_tier",
+             "exit_pe_basis", "growth_basis", "starting_cash_basis", "higher_is_better"}
 
 
 def lookup(path_keys: list[str]) -> Optional[FormulaSpec]:

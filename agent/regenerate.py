@@ -98,6 +98,7 @@ def regenerate(run_id: str, renarrate: bool = False, pdf: bool = False,
                 model=base, interpretive_model=interp, pdf=pdf,
                 allow_model_fallback=False,  # re-narrate with exactly the recorded models
                 allow_unpinned=any(m.pinned_digest is None for m in manifest.models),
+                theme=manifest.report_theme,
                 runs_dir=runs_dir, snapshots_dir=snapshots_dir, reports_dir=reports_dir,
             ))
     return result

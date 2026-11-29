@@ -1,0 +1,65 @@
+/* Research Desk Dark. The institutional research layout of `research` (square edges, strong
+   rules above every question, filled table headers, IBM Plex type, a band along the top of
+   every PDF page) on a deep slate page, like a trading-desk terminal. The page colour is set
+   on @page so the margins are dark too. Flat fills only: no gradients or shadows, so the PDF
+   stays vector-only (see midnight.css). Sits on the base dark palette (data-theme="dark"). */
+:root.t-research-dark{
+  --bg:#0b1420; --surface:#101b2a; --surface2:#15233a; --ink:#e6edf5; --ink2:#b6c3d2; --muted:#8798ad;
+  --line:#22344a; --grid:#1c2c40; --accent:#5aa0f0;
+  --s1:#5aa0f0; --s2:#f0943f; --s3:#3fc1ad; --good:#3fcf8e; --bad:#ff6b6b; --mid:#f2b84b;
+  --learn-bg:#0f2238; --learn-line:#5aa0f0;
+  --rule:#3d7fd6; --head:#f2f6fb; --thead:#1b3a63; --tint:#13202f;
+  color-scheme:dark;
+}
+@page{background:#0b1420}
+body{background:var(--bg);font-family:'IBM Plex Sans','Inter',system-ui,sans-serif}
+h1,h2,h3{font-family:'IBM Plex Sans','Inter',system-ui,sans-serif;font-weight:700;letter-spacing:-.01em;color:var(--head)}
+.mono,.num,svg text,.tile .v,.ans-v,.q-num,table.data td.num,table.data td.mono,dl.method dt,.tooltip{font-family:'IBM Plex Mono',monospace}
+
+/* cover */
+.cover{border-top:6px solid var(--rule);padding-top:18px}
+.cover .kicker{color:var(--accent);letter-spacing:.1em}
+.cover h1{color:var(--head);font-weight:700}
+.cover h1 .mono{color:var(--accent)!important}
+.tile{background:var(--tint);border:0;border-top:3px solid var(--rule);border-radius:0}
+.tile .k{color:var(--muted);font-weight:600}
+.tile .v{color:var(--head);font-weight:600}
+.chip{border-radius:3px;border:1px solid currentColor}
+.qlist{background:var(--tint);border-top:3px solid var(--rule);padding:12px 16px}
+.qlist li{border-bottom-color:var(--line)}
+.qlist li.qphase{color:var(--accent)}
+.qlist .qn{color:var(--accent)}
+.qlist .qq,.ans-q,ol.recap-list .ra{color:var(--head)}
+.answer{border-radius:0;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent)}
+.ans-word{border-radius:3px}
+.tracker i{border-radius:0;background:#1d2d42}
+.verdict{border:0;border-left:5px solid var(--rule);border-radius:0;background:var(--tint)}
+.verdict .label{color:var(--accent)}
+.howto div{border-radius:0;background:var(--tint);border-top:2px solid var(--line)}
+.howto b{color:var(--head)}
+.banner,.sidepanel{border-radius:0;background:var(--tint)}
+
+/* question pages and appendix */
+.chapter,.q{border-top:3px solid var(--rule)}
+.q-num{color:var(--accent);font-weight:600}
+.q h2,.appendix-head h2{color:var(--head)}
+.card{border-radius:2px;background:var(--surface);border:1px solid var(--line)}
+.card.narr{background:transparent;border:0}
+.card h3{color:var(--head)}
+.learn{border-radius:0;background:var(--learn-bg);border-left:4px solid var(--learn-line)}
+.learn .label{color:var(--accent)}
+ul.pts li b{color:var(--head)}
+ul.pts li::marker{color:var(--accent)}
+
+/* tables: filled steel-navy header, zebra rows */
+table.data thead th{background:var(--thead);color:#ffffff;border-bottom:0;font-weight:600}
+table.data thead th.ttm{background:#24507f}
+table.data tbody tr:nth-child(even) td{background:#0f1a28}
+table.data td.ttm{background:#122238}
+table.data tr.strong td{border-top:1.5px solid var(--rule)}
+.tag{border-radius:3px;border:1px solid currentColor}
+
+@media print{
+  body{background:transparent}
+  .cover{padding-top:12px}
+}

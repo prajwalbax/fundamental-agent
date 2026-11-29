@@ -12,7 +12,6 @@ from agent.data.schemas import CompanyData
 from agent.analysis.metrics import (
     current_ratio,
     fmt_money,
-    net_debt_to_ebit,
     interest_coverage,
 )
 

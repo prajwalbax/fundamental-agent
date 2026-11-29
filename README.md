@@ -1,9 +1,11 @@
-# Fundamentals Agent
+# fundanalyst.in
 
-A local CLI that runs a real company through the same six-step fundamental-analysis
-method as [The Fundamentals Lab](../) teaching artifact — business model, moat,
-financial trends, red/green flags, valuation, verdict — using free `yfinance` data
-and a hosted model (Groq qwen/qwen3.8-27b) for the narrative, with a local Ollama model
+Fundamental analysis of a listed company, answered in eleven questions.
+
+
+A local CLI that answers eleven fundamental-analysis questions about a listed company,
+one page each, from what it sells to whether it is worth owning at today's price. It uses
+free `yfinance` data and the company's 10-K for the numbers, and a hosted model (Groq qwen/qwen3.8-27b) for the narrative, with a local Ollama model
 (gemma3:4b) as the fallback. Only the computed analysis record (public market data and
 the company business summary) is sent to Groq. Use --model gemma3:4b to keep
 everything on your machine.
@@ -15,7 +17,7 @@ already-computed facts and asked to interpret them.
 ## Setup
 
 1. Put a Groq API key in `.env` as `GROQ_API_KEY`. The default model is
-   `groq:qwen/qwen3.8-27b`; it writes all five sections.
+   `groq:qwen/qwen3.8-27b`; it writes every narrated section.
 
 2. Install [Ollama](https://ollama.com) for the fallback and pull its model:
    ```bash
@@ -58,6 +60,9 @@ python -m agent runs stats --since 1d    # failure rates, latency, alert thresho
 python -m agent prune [--dry-run]        # delete snapshots past 400 days
 python -m agent models                   # pulled models and the .env digest lines
 python -m agent schemas                  # re-export schemas/*.json
+python -m agent themes --list            # the report looks: research-dark (default), research, midnight, glass, classic, editorial
+python -m agent themes AAPL              # render AAPL's newest run in every theme, to compare
+python -m agent AAPL --theme glass       # one run in a chosen theme (default: REPORT_THEME in .env)
 ```
 
 Each run goes through ingest, analyze, narrate (with a grounding check) and render,

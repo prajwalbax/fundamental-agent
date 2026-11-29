@@ -375,6 +375,34 @@ def teaching_figures(latest: YearFinancials, market_cap: Optional[float], pe: Op
     }
 
 
+def sales_breakdown_per_100(y: YearFinancials) -> Optional[dict]:
+    """Where each $100 of sales went in year `y`: direct costs, the costs of running the
+    business, interest/tax/other, and what was left as net profit. Built from the rounded
+    margins so it adds up to the margins shown elsewhere. None if any piece is negative
+    (e.g. a big one-off gain), where a stacked "where it went" picture would mislead."""
+    gm, om, nm = pct(y.gross_profit, y.revenue), pct(y.operating_income, y.revenue), pct(y.net_income, y.revenue)
+    if gm is None or om is None or nm is None:
+        return None
+    parts = {
+        "cost_of_sales": round(100 - gm, 1),
+        "operating_costs": round(gm - om, 1),
+        "interest_tax_other": round(om - nm, 1),
+        "net_profit": nm,
+    }
+    if any(v < 0 for v in parts.values()):
+        return None
+    return {"label": y.label, **parts}
+
+
+def balance_sheet_snapshot(y: YearFinancials) -> Optional[dict]:
+    """Cash and investments (including long-term marketable securities) against total debt."""
+    cash_like = y.cash_and_investments if y.cash_and_investments is not None else y.cash
+    if y.total_debt is None or cash_like is None:
+        return None
+    return {"label": y.label, "cash_and_investments": round(cash_like + (y.long_term_marketable_securities or 0), 1),
+            "total_debt": y.total_debt}
+
+
 def _share_count_change(years: list[YearFinancials]) -> Optional[float]:
     """Change in diluted share count from the first to the latest year, × 100. Negative
     means the company shrank its share count (each share owns more of the business)."""
@@ -471,11 +499,17 @@ def build_metrics(data: CompanyData) -> dict:
         "fcf_per_share": [_div(f, y.diluted_average_shares) for f, y in zip(fcf_series(years), years)],
         "dividends_paid": [_abs(v) for v in series(years, "dividends")],
         "buybacks": [_abs(v) for v in series(years, "buybacks")],
+        "returned_to_owners": [
+            None if y.dividends is None and y.buybacks is None else round(abs(y.dividends or 0) + abs(y.buybacks or 0), 1)
+            for y in years
+        ],
         "share_count_change_pct": _share_count_change(years),
         "owner_cash_bridge": owner_cash_bridge(ttm if ttm is not None and ttm.operating_cash_flow is not None else latest),
         "capital_returns": capital_returns(latest, market_cap),
         "fcf_yield_pct": pct(fcf_series([latest])[0], market_cap) if fcf_series([latest])[0] is not None else None,
         "teach": teaching_figures(latest, market_cap, data.valuation.trailing_pe),
+        "sales_breakdown_per_100": sales_breakdown_per_100(latest),
+        "balance_sheet": None if lender else balance_sheet_snapshot(latest),
         "quarterly_operating_margin": quarterly_operating_margin,
         "data_quality_notes": data_quality_notes(years) + filing_warnings,
         "verified_against_filing": verified,

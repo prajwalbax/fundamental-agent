@@ -164,6 +164,19 @@
     }
   },
   "properties": {
+    "assessment": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Assessment"
+    },
     "data_sources": {
       "title": "Data Sources",
       "type": "string"

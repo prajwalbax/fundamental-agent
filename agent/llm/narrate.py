@@ -28,7 +28,10 @@ PROMPTS_DIR = Path(__file__).parent / "prompts"
 
 # Gauge drawing internals and the payback framing (superseded by the reverse DCF) are kept
 # out of what the model sees, so it doesn't narrate them.
-_VALUATION_KEYS_HIDDEN_FROM_LLM = ("gauge_zones", "gauge_max", "gauge_value", "payback_years_note")
+# The fair value and scenarios have their own section (scenarios_facts), so the reverse-DCF
+# narrative stays on what the price implies.
+_VALUATION_KEYS_HIDDEN_FROM_LLM = ("gauge_zones", "gauge_max", "gauge_value", "payback_years_note",
+                                   "fair_value", "scenarios")
 
 
 def _load(name: str) -> str:
@@ -198,6 +201,41 @@ def learn_valuation_facts(record: AnalysisRecordV1) -> dict:
     }
 
 
+_FAIR_VALUE_TEACH_KEYS = ("method", "base_growth_pct", "cases", "bear_value", "base_value", "bull_value", "price",
+                          "margin_of_safety_pct", "entry_price", "quality_tier")
+
+
+def learn_scenarios_facts(record: AnalysisRecordV1) -> dict:
+    fv = record.valuation.get("fair_value") or {}
+    sc = record.valuation.get("scenarios") or {}
+    return {
+        "fair_value": {k: fv.get(k) for k in _FAIR_VALUE_TEACH_KEYS if k in fv} or "not computed",
+        "scenarios": {k: sc.get(k) for k in ("years", "price", "eps_start", "hurdle_rate_pct", "cases") if k in sc} or "not computed",
+    }
+
+
+def scenarios_facts(record: AnalysisRecordV1) -> dict:
+    m = record.metrics
+    v = record.valuation
+    return {
+        "fair_value": v.get("fair_value") or "not computed",
+        "scenarios": v.get("scenarios") or "not computed",
+        "reverse_dcf": v.get("reverse_dcf"),
+        "trailing_pe": v.get("trailing_pe"),
+        "historical_pe_range": {k: x for k, x in (v.get("historical_pe_range") or {}).items() if k != "by_year"} or None,
+        "fcf_conversion_pct_by_year": _by_year(m, "fcf_conversion_pct"),
+        "capex_pct_of_revenue_by_year": _by_year(m, "capex_pct_of_revenue"),
+    }
+
+
+def risks_facts(record: AnalysisRecordV1) -> dict:
+    return {
+        "risk_monitor": (record.assessment or {}).get("risk_monitor") or [],
+        "red_flags": [{"title": f["title"], "basis": f["basis"]} for f in record.flags if f.get("tag") == "red"],
+        "data_quality_notes": record.metrics.get("data_quality_notes") or [],
+    }
+
+
 def _simple(record: AnalysisRecordV1, template: str, facts: dict, model: Optional[str]) -> CheckedResult:
     p = record.profile
     prompt = _fill(_load(template), name=p.name, ticker=p.ticker, sector=p.sector or "unknown",
@@ -220,7 +258,7 @@ def narrate_valuation(record: AnalysisRecordV1, model: Optional[str] = None) -> 
 
 
 # The analysis sections the verdict is handed, so it stays consistent with them.
-VERDICT_INPUTS = ("business", "moat", "financials", "strength", "flags", "valuation")
+VERDICT_INPUTS = ("business", "moat", "financials", "strength", "flags", "valuation", "scenarios", "risks")
 
 
 _VERDICT_METRICS = (
@@ -231,14 +269,27 @@ _VERDICT_METRICS = (
 )
 
 
+_VERDICT_VALUATION = ("trailing_pe", "forward_pe", "historical_pe_range", "reverse_dcf", "dcf_assumptions",
+                      "earnings_yield_pct", "shareholder_yield_pct", "peer_median_pe", "peer_note")
+_VERDICT_FAIR_VALUE = ("method", "bear_value", "base_value", "bull_value", "price", "price_above_base_pct",
+                       "entry_price", "margin_of_safety_pct", "rating", "earnings_check", "note")
+
+
 def verdict_facts(record: AnalysisRecordV1) -> dict:
+    v = record.valuation
+    fv = v.get("fair_value") or {}
+    sc = v.get("scenarios") or {}
     return {
-        # Headline metrics only: the verdict prompt also carries six earlier narratives and
+        # Headline figures only: the verdict prompt also carries eight earlier narratives and
         # must fit an 8k-token local context.
-        "metrics": {k: v for k, v in record.metrics.items() if k in _VERDICT_METRICS},
-        "piotroski": record.metrics.get("piotroski"),
-        "flags": record.flags,
-        "valuation": valuation_facts(record.valuation),
+        "metrics": {k: x for k, x in record.metrics.items() if k in _VERDICT_METRICS},
+        "piotroski": {k: x for k, x in (record.metrics.get("piotroski") or {}).items() if k != "criteria"} or None,
+        "flags": [{"tag": f["tag"], "title": f["title"], "impact": f["impact"]} for f in record.flags],
+        "valuation": {k: v.get(k) for k in _VERDICT_VALUATION if v.get(k) is not None},
+        "fair_value": {k: fv.get(k) for k in _VERDICT_FAIR_VALUE if fv.get(k) is not None} or "not computed",
+        "scenario_yearly_returns_pct": {c["name"]: c["irr_pct"] for c in sc.get("cases") or []} or None,
+        "scenario_hurdle_rate_pct": sc.get("hurdle_rate_pct"),
+        "scorecard": {row["name"]: row["status"] for row in (record.assessment or {}).get("scorecard") or []},
         **segment_facts(record),
     }
 
@@ -266,13 +317,12 @@ def narrate_verdict(record: AnalysisRecordV1, prior: dict[str, CheckedResult],
 GLOSSARY_TERMS = (
     "Revenue", "Gross margin", "Operating margin", "Net income", "Earnings per share (EPS)",
     "Operating cash flow", "Capital expenditure (capex)", "Free cash flow (FCF)",
-    "Stock-based compensation (SBC)", "Owner cash", "Fiscal year (FY)", "Trailing twelve months (TTM)",
-    "CAGR", "Segment", "Moat", "Net debt / net cash", "Current ratio", "Interest coverage",
-    "Return on equity (ROE)", "Shareholders' equity (book value)", "Dividend", "Share buyback",
-    "Dilution", "Market capitalization", "Enterprise value", "P/E ratio", "Forward P/E", "EV/EBITDA",
-    "PEG ratio", "Price-to-book", "Earnings yield", "Free-cash-flow yield", "Discounted cash flow (DCF)",
-    "Reverse DCF", "Discount rate", "Terminal value", "Sensitivity table", "Piotroski F-score",
-    "Altman Z-score", "Margin of safety",
+    "Stock-based compensation (SBC)", "Owner cash", "Trailing twelve months (TTM)", "CAGR", "Moat",
+    "Net debt / net cash", "Current ratio", "Interest coverage", "Return on equity (ROE)",
+    "Share buyback", "Dilution", "Market capitalization", "Enterprise value", "P/E ratio",
+    "EV/EBITDA", "Free-cash-flow yield", "Discounted cash flow (DCF)", "Reverse DCF",
+    "Discount rate", "Terminal value", "Fair value", "Bear, base and bull case", "Margin of safety",
+    "Entry level", "Internal rate of return (IRR)", "Piotroski F-score",
 )
 
 
@@ -318,17 +368,19 @@ def _plan(record: AnalysisRecordV1) -> list:
         ("financials", "interpretive", lambda mdl: _simple(record, "financials.md", fin, mdl)),
         ("learn_strength", "base", lambda mdl: _simple(record, "learn_strength.md", strength, mdl)),
         ("strength", "interpretive", lambda mdl: _simple(record, "strength.md", strength, mdl)),
-        ("learn_flags", "base", lambda mdl: _simple(record, "learn_flags.md", {"flags": record.flags}, mdl)),
         ("flags", "base", lambda mdl: narrate_flags(record, mdl)),
         ("learn_valuation", "base", lambda mdl: _simple(record, "learn_valuation.md", learn_valuation_facts(record), mdl)),
         ("valuation", "base", lambda mdl: narrate_valuation(record, mdl)),
+        ("learn_scenarios", "base", lambda mdl: _simple(record, "learn_scenarios.md", learn_scenarios_facts(record), mdl)),
+        ("scenarios", "interpretive", lambda mdl: _simple(record, "scenarios.md", scenarios_facts(record), mdl)),
+        ("risks", "base", lambda mdl: _simple(record, "risks.md", risks_facts(record), mdl)),
     ]
 
 
 SECTIONS = (
     "learn_business", "business", "learn_moat", "moat", "learn_financials", "financials",
-    "learn_strength", "strength", "learn_flags", "flags", "learn_valuation", "valuation",
-    "verdict", "glossary",
+    "learn_strength", "strength", "flags", "learn_valuation", "valuation",
+    "learn_scenarios", "scenarios", "risks", "verdict", "glossary",
 )
 
 

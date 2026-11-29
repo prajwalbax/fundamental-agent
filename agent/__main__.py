@@ -21,10 +21,11 @@ from rich.markdown import Markdown
 from rich.table import Table
 
 from agent.config import settings
+from agent.report.themes import THEMES as THEME_NAMES
 
 console = Console()
 
-COMMANDS = ("batch", "regenerate", "golden", "runs", "prune", "models", "schemas")
+COMMANDS = ("batch", "regenerate", "golden", "runs", "prune", "models", "schemas", "themes")
 
 
 def _add_run_flags(p: argparse.ArgumentParser) -> None:
@@ -36,6 +37,8 @@ def _add_run_flags(p: argparse.ArgumentParser) -> None:
     p.add_argument("--interpretive-model", default=None,
                    help="Separate model for the business, moat and verdict stages (default: same as --model).")
     p.add_argument("--refresh", action="store_true", help="Ignore a cached snapshot younger than SNAPSHOT_TTL_HOURS.")
+    p.add_argument("--theme", default=None, choices=sorted(THEME_NAMES),
+                   help="Look of the HTML/PDF report (default: REPORT_THEME). Compare them with `python -m agent themes`.")
     p.add_argument("--no-model-fallback", action="store_true",
                    help="Fail instead of switching to the local fallback model when the primary is unusable.")
     p.add_argument("--allow-unpinned", action="store_true",
@@ -48,7 +51,7 @@ def _options(args, ticker: str):
     return RunOptions(
         ticker=ticker, use_llm=not args.no_llm, model=args.model, interpretive_model=args.interpretive_model,
         pdf=not args.no_pdf, refresh=args.refresh, allow_model_fallback=not args.no_model_fallback,
-        allow_unpinned=args.allow_unpinned,
+        allow_unpinned=args.allow_unpinned, theme=args.theme,
     )
 
 
@@ -67,7 +70,7 @@ def _print_outcome(result) -> None:
 
 
 def cmd_run(argv: list[str]) -> int:
-    parser = argparse.ArgumentParser(prog="python -m agent", description="Local fundamental-analysis agent.",
+    parser = argparse.ArgumentParser(prog="python -m agent", description="fundanalyst.in: fundamental analysis of a listed company in eleven questions.",
                                      epilog="Other commands: " + ", ".join(COMMANDS) + " (run `python -m agent <command> -h`).")
     parser.add_argument("ticker", help="Stock ticker, e.g. AAPL")
     parser.add_argument("--no-browser", action="store_true", help="Don't auto-open the HTML report.")
@@ -256,6 +259,49 @@ def cmd_schemas(argv: list[str]) -> int:
     for p in export_schemas():
         console.print(f"wrote {p}")
     return 0
+
+
+def cmd_themes(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(
+        prog="python -m agent themes",
+        description="Render a finished run in every report theme (no new fetch or narration) to pick a look.")
+    parser.add_argument("run", nargs="?", default=None,
+                        help="Run ID, or a ticker for its newest finished run (default: the newest finished run).")
+    parser.add_argument("--only", nargs="+", choices=sorted(THEME_NAMES), help="Render just these themes.")
+    parser.add_argument("--no-pdf", action="store_true", help="HTML previews only.")
+    parser.add_argument("--list", action="store_true", help="List the themes and exit.")
+    args = parser.parse_args(argv)
+
+    from agent.report.preview import newest_run, render_previews
+
+    if args.list:
+        table = Table("Theme", "Name", "Look")
+        for t in THEME_NAMES.values():
+            table.add_row(t.name + (" (default)" if t.name == settings.report_theme else ""), t.label, t.description)
+        console.print(table)
+        return 0
+    runs_root = Path(settings.runs_dir)
+    try:
+        if args.run and (runs_root / args.run / "manifest.json").exists():
+            run_dir = runs_root / args.run
+        else:
+            run_dir = newest_run(runs_root, ticker=args.run)
+    except FileNotFoundError as e:
+        console.print(f"[red]{e}. Run a report first, e.g. `python -m agent AAPL`.[/red]")
+        return 1
+    console.print(f"[bold]Rendering {run_dir.name} in {len(args.only or THEME_NAMES)} themes...[/bold]")
+    previews = render_previews(run_dir, themes=args.only, pdf=not args.no_pdf)
+    table = Table("Theme", "Pages", "Raster", "File")
+    for pv in previews:
+        label = pv.theme + (" (default)" if pv.theme == settings.report_theme else "")
+        raster = "—" if pv.raster is None else ("0" if pv.raster == 0 else f"[red]{pv.raster}[/red]")
+        table.add_row(label, str(pv.pages or "—"), raster, str(pv.pdf or pv.html) + (f"  [red]{pv.error}[/red]" if pv.error else ""))
+    console.print(table)
+    folder = next((pv.pdf or pv.html for pv in previews), None)
+    if folder is not None:
+        console.print(f"Folder: {folder.parent.resolve()}")
+    console.print("Set the default with REPORT_THEME in .env, or pick per run with --theme.")
+    return 0 if not any(pv.error for pv in previews) else 1
 
 
 def main(argv: list[str] | None = None) -> int:

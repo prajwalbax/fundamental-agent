@@ -235,6 +235,12 @@
    null,
    null
   ],
+  "returned_to_owners": [
+   null,
+   null,
+   null,
+   null
+  ],
   "share_count_change_pct": null,
   "owner_cash_bridge": {
    "label": "TTM to Q3 2026",
@@ -262,6 +268,18 @@
    "earnings_per_price_dollar": 0.003,
    "fcf_per_price_dollar": 0.005,
    "price_to_fcf": 219.8
+  },
+  "sales_breakdown_per_100": {
+   "label": "FY2025",
+   "cost_of_sales": 82.0,
+   "operating_costs": 12.9,
+   "interest_tax_other": 1.1,
+   "net_profit": 4.0
+  },
+  "balance_sheet": {
+   "label": "FY2025",
+   "cash_and_investments": 44059000000.0,
+   "total_debt": 14719000000.0
   },
   "quarterly_operating_margin": [
    {
@@ -447,6 +465,49 @@
    "years": 10,
    "starting_fcf": 6220000000.0,
    "valued_against": "enterprise value (market cap + net debt)"
+  },
+  "fair_value": {
+   "method": "dcf",
+   "note": "A cash-flow valuation needs positive owner cash or free cash flow, which isn't available here, so no fair value is computed."
+  },
+  "scenarios": {
+   "years": 5,
+   "price": 345.82,
+   "label": "TTM to Q3 2026",
+   "eps_start": 0.91,
+   "dividend_per_share_start": 0.0,
+   "exit_pe_basis": "own_history",
+   "hurdle_rate_pct": 9.0,
+   "cases": [
+    {
+     "name": "bear",
+     "eps_growth_pct": 0.2,
+     "exit_pe": 34.0,
+     "eps_end": 0.92,
+     "price_end": 31.25,
+     "dividends_total": 0.0,
+     "irr_pct": -38.2
+    },
+    {
+     "name": "base",
+     "eps_growth_pct": 5.2,
+     "exit_pe": 40.0,
+     "eps_end": 1.17,
+     "price_end": 46.9,
+     "dividends_total": 0.0,
+     "irr_pct": -32.9
+    },
+    {
+     "name": "bull",
+     "eps_growth_pct": 9.2,
+     "exit_pe": 40.0,
+     "eps_end": 1.41,
+     "price_end": 56.52,
+     "dividends_total": 0.0,
+     "irr_pct": -30.4
+    }
+   ],
+   "note": "The company's own P/E history runs above the cap these scenarios use, so the paths show what happens if the stock comes to be valued like a mature company. The price today depends on investors continuing to pay far more than that for each dollar of profit."
   }
  },
  "segments": {
@@ -541,6 +602,144 @@
     "gross_margin_pct": 7.4,
     "pct_of_revenue": 13.2,
     "pct_of_gross_profit": 5.4
+   }
+  ]
+ },
+ "assessment": {
+  "scorecard": [
+   {
+    "name": "Growing",
+    "question": "Are sales growing?",
+    "measure": "Revenue CAGR FY2022–FY2025",
+    "value": 5.2,
+    "kind": "pct",
+    "pass_at": 5.0,
+    "fail_at": 0.0,
+    "higher_is_better": true,
+    "status": "pass",
+    "note": null
+   },
+   {
+    "name": "Profitable",
+    "question": "Is it profitable?",
+    "measure": "Operating margin, latest",
+    "value": 3.5,
+    "kind": "pct",
+    "pass_at": 15.0,
+    "fail_at": 5.0,
+    "higher_is_better": true,
+    "status": "fail",
+    "note": null
+   },
+   {
+    "name": "Cash-backed",
+    "question": "Do profits arrive as cash?",
+    "measure": "FCF conversion, latest year",
+    "value": 163.9,
+    "kind": "pct",
+    "pass_at": 80.0,
+    "fail_at": 50.0,
+    "higher_is_better": true,
+    "status": "pass",
+    "note": null
+   },
+   {
+    "name": "Safe balance sheet",
+    "question": "Could it survive a bad year?",
+    "measure": "Net debt ÷ EBIT",
+    "value": -5.22,
+    "kind": "x",
+    "pass_at": 1.0,
+    "fail_at": 3.0,
+    "higher_is_better": false,
+    "status": "pass",
+    "note": "Net cash: more cash and investments than debt."
+   },
+   {
+    "name": "Owner-friendly",
+    "question": "Is each share's slice growing?",
+    "measure": "Share count change FY2022–FY2025",
+    "value": null,
+    "kind": "pct",
+    "pass_at": 0.0,
+    "fail_at": 5.0,
+    "higher_is_better": false,
+    "status": "n/a",
+    "note": null
+   },
+   {
+    "name": "Sensibly priced",
+    "question": "Is the price below its value?",
+    "measure": "Price above (+) or below (−) base value",
+    "value": null,
+    "kind": "pct",
+    "pass_at": 0.0,
+    "fail_at": null,
+    "higher_is_better": false,
+    "status": "n/a",
+    "note": "No fair value could be computed."
+   }
+  ],
+  "risk_monitor": [
+   {
+    "name": "Demand fades",
+    "measure": "Revenue growth, latest year",
+    "value": -2.9,
+    "kind": "pct",
+    "direction": "below",
+    "trigger": 0.0,
+    "status": "watch",
+    "why": "Falling sales are usually the first sign that customers are going elsewhere."
+   },
+   {
+    "name": "Margins get competed away",
+    "measure": "Operating margin",
+    "value": 3.5,
+    "kind": "pct",
+    "direction": "below",
+    "trigger": 0.5,
+    "status": "ok",
+    "why": "A shrinking margin can mean rivals are forcing prices down or costs are rising."
+   },
+   {
+    "name": "Profits stop turning into cash",
+    "measure": "FCF conversion",
+    "value": 163.9,
+    "kind": "pct",
+    "direction": "below",
+    "trigger": 80.0,
+    "status": "ok",
+    "why": "Profit that doesn't arrive as cash can't pay dividends, buy back shares or repay debt."
+   },
+   {
+    "name": "Stock pay dilutes owners",
+    "measure": "Stock-based pay as % of operating income",
+    "value": 58.3,
+    "kind": "pct",
+    "direction": "above",
+    "trigger": 63.3,
+    "status": "ok",
+    "why": "Paying staff in new shares shrinks every existing owner's slice."
+   },
+   {
+    "name": "Net cash turns into debt",
+    "measure": "Net cash",
+    "value": 29340000000.0,
+    "kind": "money",
+    "direction": "below",
+    "trigger": 0.0,
+    "status": "ok",
+    "why": "A cash cushion lets a company keep investing through a bad year."
+   },
+   {
+    "name": "Too much rests on Automotive Sales",
+    "measure": "Automotive Sales share of revenue",
+    "value": 69.4,
+    "kind": "pct",
+    "direction": "above",
+    "trigger": 74.4,
+    "status": "ok",
+    "why": "The more one product carries the business, the harder one bad cycle hits."
    }
   ]
  },
@@ -1942,6 +2141,85 @@
    }
   },
   {
+   "id": "metrics.sales_breakdown_per_100.cost_of_sales",
+   "value": 82.0,
+   "unit": "usd",
+   "formula_id": "per_100.cost_of_sales.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": [
+     "gross_profit",
+     "revenue"
+    ]
+   }
+  },
+  {
+   "id": "metrics.sales_breakdown_per_100.operating_costs",
+   "value": 12.9,
+   "unit": "usd",
+   "formula_id": "per_100.operating_costs.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": [
+     "gross_profit",
+     "operating_income",
+     "revenue"
+    ]
+   }
+  },
+  {
+   "id": "metrics.sales_breakdown_per_100.interest_tax_other",
+   "value": 1.1,
+   "unit": "usd",
+   "formula_id": "per_100.other.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": [
+     "operating_income",
+     "net_income",
+     "revenue"
+    ]
+   }
+  },
+  {
+   "id": "metrics.sales_breakdown_per_100.net_profit",
+   "value": 4.0,
+   "unit": "usd",
+   "formula_id": "net_margin.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": [
+     "net_income",
+     "revenue"
+    ]
+   }
+  },
+  {
+   "id": "metrics.balance_sheet.cash_and_investments",
+   "value": 44059000000.0,
+   "unit": "usd",
+   "formula_id": "cash_like.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": [
+     "cash_and_investments",
+     "long_term_marketable_securities"
+    ]
+   }
+  },
+  {
+   "id": "metrics.balance_sheet.total_debt",
+   "value": 14719000000.0,
+   "unit": "usd",
+   "formula_id": "source.total_debt.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": [
+     "total_debt"
+    ]
+   }
+  },
+  {
    "id": "metrics.quarterly_operating_margin.Q3 2025.operating_margin_pct",
    "value": 6.6,
    "unit": "pct",
@@ -2912,6 +3190,248 @@
    }
   },
   {
+   "id": "valuation.scenarios.years",
+   "value": 5.0,
+   "unit": "years",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": [
+     "eps_diluted",
+     "dividends",
+     "historical_prices",
+     "profile.current_price"
+    ]
+   }
+  },
+  {
+   "id": "valuation.scenarios.price",
+   "value": 345.82,
+   "unit": "usd_per_share",
+   "formula_id": "source.price.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": [
+     "profile.current_price"
+    ]
+   }
+  },
+  {
+   "id": "valuation.scenarios.eps_start",
+   "value": 0.91,
+   "unit": "usd_per_share",
+   "formula_id": "source.eps.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": [
+     "eps_diluted"
+    ]
+   }
+  },
+  {
+   "id": "valuation.scenarios.dividend_per_share_start",
+   "value": 0.0,
+   "unit": "usd_per_share",
+   "formula_id": "scenarios.dps.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": [
+     "dividends",
+     "profile.shares_outstanding"
+    ]
+   }
+  },
+  {
+   "id": "valuation.scenarios.hurdle_rate_pct",
+   "value": 9.0,
+   "unit": "pct",
+   "formula_id": "dcf.assumption.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bear.eps_growth_pct",
+   "value": 0.2,
+   "unit": "pct",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bear.exit_pe",
+   "value": 34.0,
+   "unit": "x",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bear.eps_end",
+   "value": 0.92,
+   "unit": "usd_per_share",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bear.price_end",
+   "value": 31.25,
+   "unit": "usd_per_share",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bear.dividends_total",
+   "value": 0.0,
+   "unit": "usd_per_share",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bear.irr_pct",
+   "value": -38.2,
+   "unit": "pct",
+   "formula_id": "scenarios.irr.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.base.eps_growth_pct",
+   "value": 5.2,
+   "unit": "pct",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.base.exit_pe",
+   "value": 40.0,
+   "unit": "x",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.base.eps_end",
+   "value": 1.17,
+   "unit": "usd_per_share",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.base.price_end",
+   "value": 46.9,
+   "unit": "usd_per_share",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.base.dividends_total",
+   "value": 0.0,
+   "unit": "usd_per_share",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.base.irr_pct",
+   "value": -32.9,
+   "unit": "pct",
+   "formula_id": "scenarios.irr.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bull.eps_growth_pct",
+   "value": 9.2,
+   "unit": "pct",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bull.exit_pe",
+   "value": 40.0,
+   "unit": "x",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bull.eps_end",
+   "value": 1.41,
+   "unit": "usd_per_share",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bull.price_end",
+   "value": 56.52,
+   "unit": "usd_per_share",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bull.dividends_total",
+   "value": 0.0,
+   "unit": "usd_per_share",
+   "formula_id": "scenarios.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "valuation.scenarios.cases.bull.irr_pct",
+   "value": -30.4,
+   "unit": "pct",
+   "formula_id": "scenarios.irr.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
    "id": "segments.lines.Automotive Sales.revenue.FY2025",
    "value": 65821000000.0,
    "unit": "usd",
@@ -3294,7 +3814,277 @@
      "filing.segments"
     ]
    }
+  },
+  {
+   "id": "assessment.scorecard.Growing.value",
+   "value": 5.2,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Growing.pass_at",
+   "value": 5.0,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Growing.fail_at",
+   "value": 0.0,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Profitable.value",
+   "value": 3.5,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Profitable.pass_at",
+   "value": 15.0,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Profitable.fail_at",
+   "value": 5.0,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Cash-backed.value",
+   "value": 163.9,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Cash-backed.pass_at",
+   "value": 80.0,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Cash-backed.fail_at",
+   "value": 50.0,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Safe balance sheet.value",
+   "value": -5.22,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Safe balance sheet.pass_at",
+   "value": 1.0,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Safe balance sheet.fail_at",
+   "value": 3.0,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Owner-friendly.pass_at",
+   "value": 0.0,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Owner-friendly.fail_at",
+   "value": 5.0,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.scorecard.Sensibly priced.pass_at",
+   "value": 0.0,
+   "unit": "as_stated",
+   "formula_id": "scorecard.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.risk_monitor.Demand fades.value",
+   "value": -2.9,
+   "unit": "as_stated",
+   "formula_id": "risk_monitor.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.risk_monitor.Demand fades.trigger",
+   "value": 0.0,
+   "unit": "as_stated",
+   "formula_id": "risk_monitor.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.risk_monitor.Margins get competed away.value",
+   "value": 3.5,
+   "unit": "as_stated",
+   "formula_id": "risk_monitor.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.risk_monitor.Margins get competed away.trigger",
+   "value": 0.5,
+   "unit": "as_stated",
+   "formula_id": "risk_monitor.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.risk_monitor.Profits stop turning into cash.value",
+   "value": 163.9,
+   "unit": "as_stated",
+   "formula_id": "risk_monitor.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.risk_monitor.Profits stop turning into cash.trigger",
+   "value": 80.0,
+   "unit": "as_stated",
+   "formula_id": "risk_monitor.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.risk_monitor.Stock pay dilutes owners.value",
+   "value": 58.3,
+   "unit": "as_stated",
+   "formula_id": "risk_monitor.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.risk_monitor.Stock pay dilutes owners.trigger",
+   "value": 63.3,
+   "unit": "as_stated",
+   "formula_id": "risk_monitor.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.risk_monitor.Net cash turns into debt.value",
+   "value": 29340000000.0,
+   "unit": "as_stated",
+   "formula_id": "risk_monitor.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.risk_monitor.Net cash turns into debt.trigger",
+   "value": 0.0,
+   "unit": "as_stated",
+   "formula_id": "risk_monitor.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.risk_monitor.Too much rests on Automotive Sales.value",
+   "value": 69.4,
+   "unit": "as_stated",
+   "formula_id": "risk_monitor.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
+  },
+  {
+   "id": "assessment.risk_monitor.Too much rests on Automotive Sales.trigger",
+   "value": 74.4,
+   "unit": "as_stated",
+   "formula_id": "risk_monitor.v1",
+   "inputs": {
+    "snapshot_sha256": "5d85053065024729b5c094e995de7e3fadf9ee27651a868b86d2427579ac941b",
+    "fields": []
+   }
   }
  ],
- "sha256": "ec5e14db29b38f2f6833907adafde0f059c9053c2aabc8dbf6da17a73a26e7e6"
+ "sha256": "2a8c6f7a301d0817f6e822033c2c54a81986ee7dbd2acc97eec50ab6eec48082"
 }

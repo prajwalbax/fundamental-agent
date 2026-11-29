@@ -57,6 +57,9 @@ class AnalysisRecordV1(BaseModel):
     flags: list[dict[str, Any]]
     valuation: dict[str, Any]
     segments: Optional[dict[str, Any]] = None
+    # The beginner scorecard and the risk monitor (agent/analysis/assessment.py). Optional so
+    # records written before it existed still load.
+    assessment: Optional[dict[str, Any]] = None
     data_sources: str
     figures: list[Figure]
     sha256: str = ""  # canonical hash of everything above; set by agent.analysis.record
