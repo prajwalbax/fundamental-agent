@@ -55,7 +55,10 @@ def _project_violations(text: str) -> list[str]:
         idx = lower.find(word)
         if idx == -1:
             continue
-        window = text[max(0, idx - 60): idx + 60]
+        # Same line only: a bullet about the DCF forecast isn't about the FY figures in the next one.
+        line_start = text.rfind("\n", 0, idx) + 1
+        line_end = text.find("\n", idx)
+        window = text[max(line_start, idx - 60): min(len(text) if line_end == -1 else line_end, idx + 60)]
         if _ACTUAL_PERIOD_RE.search(window):
             violations.append(
                 f"Narration calls a reported period '{word}' near: \"...{window.strip()}...\" "
@@ -64,12 +67,19 @@ def _project_violations(text: str) -> list[str]:
     return violations
 
 
+_NEGATION_BEFORE_RE = re.compile(r"\b(?:not|never|isn't|is not|wasn't|no|far from)\b(?:\s+(?:a|an|the|quite|really|truly))?\s*$")
+
+
 def _perfection_violations(text: str, facts: dict) -> list[str]:
     violations = []
     lower = text.lower()
     piotroski = facts.get("piotroski") if isinstance(facts, dict) else None
     for word in _PERFECTION_WORDS:
-        if word in lower:
+        hits = [m.start() for m in re.finditer(re.escape(word), lower)]
+        # "it is not a perfect score" says the right thing; only an affirmative use overstates.
+        if hits and all(_NEGATION_BEFORE_RE.search(lower[max(0, i - 25):i]) for i in hits):
+            continue
+        if hits:
             if piotroski and piotroski.get("score") == piotroski.get("evaluable") and piotroski.get("not_evaluable", 0) == 0:
                 continue  # genuinely perfect on every evaluable criterion with nothing left unevaluated
             violations.append(f"Narration uses '{word}', which overstates a score that is not actually perfect/complete.")
@@ -83,14 +93,17 @@ def _advice_violations(text: str) -> list[str]:
 
 # Direction words. The noun "growth" is deliberately not one: "growth, which fell from
 # $74.1B to $67.0B" says the value fell. "grow/grows/grown/growing/grew" are verbs and count.
-_UP_WORDS = r"(?:ris(?:e|es|en|ing)|rose|increas\w*|grow(?:s|n|ing)?|grew|expand\w*|climb\w*|improv\w*)"
-_DOWN_WORDS = r"(?:fall\w*|fell|declin\w*|decreas\w*|contract\w*|shrink\w*|shrank|drop\w*)"
+# "Revenue grew ..., with growth slowing from 21.3% to 7.3%": the slowing governs, so rate
+# words (slow/decelerate, accelerate) count as directions too.
+_UP_WORDS = r"(?:ris(?:e|es|en|ing)|rose|increas\w*|grow(?:s|n|ing)?|grew|expand\w*|climb\w*|improv\w*|accelerat\w*|widen\w*)"
+_DOWN_WORDS = r"(?:fall\w*|fell|declin\w*|decreas\w*|contract\w*|shrink\w*|shrank|drop\w*|slow\w*|decelerat\w*|narrow\w*)"
 _DIRECTION_RE = re.compile(rf"\b(?:(?P<up>{_UP_WORDS})|(?P<down>{_DOWN_WORDS}))\b", re.IGNORECASE)
-_FROM_TO_RE = re.compile(r"\bfrom\s+\$?(-?\d[\d,]*\.?\d*)%?[^.]{0,40}?\bto\s+\$?(-?\d[\d,]*\.?\d*)%?",
+_FROM_TO_RE = re.compile(r"\bfrom\s+\$?(-?\d[\d,]*\.?\d*)%?[^.\n]{0,40}?\bto\s+\$?(-?\d[\d,]*\.?\d*)%?",
                          re.IGNORECASE)
-_SENTENCE_BREAK_RE = re.compile(r"[.!?](?:\s|$)|;")
+# A line break ends a clause too: bullets often end without a full stop.
+_SENTENCE_BREAK_RE = re.compile(r"[.!?](?:\s|$)|;|\n")
 _DIRECTION_LOOKBACK = 80
-_CAGR_RE = re.compile(r"\bCAGR\b[^.\d]{0,20}(-?\d+(?:\.\d+)?)\s?%", re.IGNORECASE)
+_CAGR_RE = re.compile(r"\bCAGR\b[^.\d\n]{0,20}(-?\d+(?:\.\d+)?)\s?%", re.IGNORECASE)
 
 
 def _governing_direction(text: str, start: int) -> tuple[str, str] | None:
@@ -160,7 +173,7 @@ def _collect_values_for_keys(obj: Any, needle: str, out: set) -> None:
 
 _FIELD_NAME_RE = re.compile(r"\b[a-z]+(?:_[a-z0-9]+){2,}\b")
 _SEGMENTS_MISSING_RE = re.compile(
-    r"segment[^.]{0,60}\b(?:not available|unavailable|isn't available|is not provided|not provided|can't see|cannot see)",
+    r"segment[^.\n]{0,60}\b(?:not available|unavailable|isn't available|is not provided|not provided|can't see|cannot see)",
     re.IGNORECASE,
 )
 
@@ -299,6 +312,16 @@ def _mask_labels(text: str, labels) -> str:
     return text
 
 
+# "$100" and "$1,000" as a base amount in a beginner example ("for every $100 of sales...").
+# Only with a dollar sign and no scale word after it: "$100 billion" is still a claim to check.
+_TEACHING_ANCHOR_RE = re.compile(r"\$(?:100|1,?000)(?![\d.,]*\d)(?!\s*(?:k\b|m\b|b\b|bn\b|t\b|thousand|million|billion|trillion))",
+                                 re.IGNORECASE)
+
+
+def _is_teaching_anchor(text: str, start: int) -> bool:
+    return start > 0 and bool(_TEACHING_ANCHOR_RE.match(text, start - 1))
+
+
 def ground(text: str, figures: list, labels=None) -> GroundingResult:
     """Trace every number in `text` to at least one analysis-record figure.
 
@@ -317,7 +340,7 @@ def ground(text: str, figures: list, labels=None) -> GroundingResult:
             n = float(raw)
         except ValueError:
             continue
-        if _ordinal_or_year_like(n):
+        if _ordinal_or_year_like(n) or _is_teaching_anchor(text, m.start()):
             continue
         result.checked += 1
         tol_abs = 0.5 * 10 ** -_decimals(raw)

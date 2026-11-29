@@ -27,10 +27,12 @@ _FLOW_FIELDS = (
     "revenue", "gross_profit", "operating_income", "net_income", "ebit",
     "interest_expense", "stock_based_comp", "operating_cash_flow", "capex",
     "buybacks", "dividends", "eps_diluted",
+    "net_common_stock_issuance", "ebitda", "pretax_income", "tax_provision",
 )
 _BALANCE_FIELDS = (
     "total_debt", "cash", "cash_and_investments", "long_term_marketable_securities", "current_assets",
     "current_liabilities", "total_assets", "total_liabilities", "retained_earnings",
+    "stockholders_equity", "diluted_average_shares",
 )
 
 
@@ -94,6 +96,14 @@ def _extract_rows(income, balance, cashflow) -> dict:
         "total_assets": _row(balance, "Total Assets", "TotalAssets"),
         "total_liabilities": _row(balance, "Total Liabilities Net Minority Interest", "TotalLiabilitiesNetMinorityInterest", "Total Liab"),
         "retained_earnings": _row(balance, "Retained Earnings", "RetainedEarnings"),
+        "stockholders_equity": _row(balance, "Stockholders Equity", "StockholdersEquity", "Common Stock Equity", "CommonStockEquity"),
+        # Weighted diluted share count for the period (an income-statement line, but a level,
+        # not a flow: the TTM takes the latest quarter's figure rather than summing four).
+        "diluted_average_shares": _row(income, "Diluted Average Shares", "DilutedAverageShares"),
+        "net_common_stock_issuance": _row(cashflow, "Net Common Stock Issuance", "NetCommonStockIssuance"),
+        "ebitda": _row(income, "EBITDA", "Normalized EBITDA"),
+        "pretax_income": _row(income, "Pretax Income", "PretaxIncome"),
+        "tax_provision": _row(income, "Tax Provision", "TaxProvision"),
     }
 
 

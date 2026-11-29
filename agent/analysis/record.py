@@ -10,6 +10,8 @@ import re
 from typing import Any
 
 from agent.analysis import formulas
+from agent.analysis.assessment import build_assessment
+from agent.analysis.fair_value import build_fair_value, build_scenarios
 from agent.analysis.flags import build_flags
 from agent.analysis.metrics import build_metrics
 from agent.analysis.valuation import build_valuation
@@ -102,10 +104,13 @@ def build_record(snapshot: SnapshotV1, strict: bool = True) -> AnalysisRecordV1:
     metrics["corporate_actions"] = {"splits": dict(data.splits), "dividends_per_share": dict(data.dividends_per_share)}
     flags = build_flags(data, metrics)
     valuation = build_valuation(data)
+    valuation["fair_value"] = build_fair_value(data, metrics, flags, valuation)
+    valuation["scenarios"] = build_scenarios(data, metrics, valuation)
     segments = data.segments.model_dump(mode="json") if data.segments else None
     if segments:  # older snapshots store names from before a display fix
         for item in segments.get("lines", []) + segments.get("gross_split", []):
             item["name"] = normalize_label(item["name"])
+    assessment = build_assessment(metrics, valuation, segments)
     p = data.profile
     profile = ProfileFacts(
         ticker=p.ticker, name=p.name, sector=p.sector, industry=p.industry,
@@ -133,6 +138,7 @@ def build_record(snapshot: SnapshotV1, strict: bool = True) -> AnalysisRecordV1:
     idx.walk(valuation, ["valuation"], ["valuation"])
     if segments:
         idx.walk(segments, ["segments"], ["segments"])
+    idx.walk(assessment, ["assessment"], ["assessment"])
 
     if strict and idx.unregistered:
         raise UnregisteredFigureError(
@@ -147,6 +153,7 @@ def build_record(snapshot: SnapshotV1, strict: bool = True) -> AnalysisRecordV1:
         flags=flags,
         valuation=valuation,
         segments=segments,
+        assessment=assessment,
         data_sources=data_sources_label(data),
         figures=idx.figures,
     )

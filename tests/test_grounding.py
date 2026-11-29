@@ -56,42 +56,37 @@ DIGEST_B = "sha256:" + "b" * 64
 
 @pytest.fixture
 def pinned(monkeypatch):
-    monkeypatch.setattr(settings, "ollama_model", "small:1")
-    monkeypatch.setattr(settings, "ollama_interpretive_model", "big:1")
-    monkeypatch.setattr(settings, "ollama_model_digest", DIGEST_A[:19])
-    monkeypatch.setattr(settings, "ollama_interpretive_model_digest", DIGEST_B)
+    monkeypatch.setattr(settings, "fallback_model", "small:1")
+    monkeypatch.setattr(settings, "fallback_model_digest", DIGEST_A[:19])
 
 
-def test_resolve_accepts_matching_pins(pinned):
-    r = resolve(installed={"small:1": DIGEST_A, "big:1": DIGEST_B})
-    assert (r.base, r.interpretive, r.fallback_used) == ("small:1", "big:1", False)
+def test_resolve_accepts_matching_pin(pinned):
+    r = resolve(model="small:1", installed={"small:1": DIGEST_A})
+    assert (r.base, r.interpretive, r.fallback_used) == ("small:1", "small:1", False)
     assert all(p.pinned_digest for p in r.pins)
 
 
 def test_resolve_rejects_changed_digest(pinned):
     with pytest.raises(ModelError, match="does not match"):
-        resolve(installed={"small:1": DIGEST_A, "big:1": DIGEST_A})
+        resolve(model="small:1", installed={"small:1": DIGEST_B})
 
 
-def test_resolve_refuses_silent_fallback(pinned):
+def test_explicit_model_that_is_not_pulled_never_falls_back(pinned):
     with pytest.raises(ModelError, match="not pulled"):
-        resolve(installed={"small:1": DIGEST_A})
-    r = resolve(installed={"small:1": DIGEST_A}, allow_fallback=True)
-    assert r.interpretive == "small:1" and r.fallback_used
+        resolve(model="big:1", installed={"small:1": DIGEST_A}, allow_fallback=True)
 
 
 def test_resolve_refuses_unpinned_unless_allowed(monkeypatch):
-    monkeypatch.setattr(settings, "ollama_model_digest", "")
-    monkeypatch.setattr(settings, "ollama_interpretive_model_digest", "")
-    installed = {settings.ollama_model: DIGEST_A, settings.ollama_interpretive_model: DIGEST_B}
+    monkeypatch.setattr(settings, "fallback_model_digest", "")
+    installed = {"small:1": DIGEST_A}
     with pytest.raises(ModelError, match="no pinned digest"):
-        resolve(installed=installed)
-    assert resolve(installed=installed, allow_unpinned=True).pins[0].pinned_digest is None
+        resolve(model="small:1", installed=installed)
+    assert resolve(model="small:1", installed=installed, allow_unpinned=True).pins[0].pinned_digest is None
 
 
 def test_resolve_fails_when_ollama_is_down():
     with pytest.raises(ModelError, match="unreachable"):
-        resolve(installed={})
+        resolve(model="small:1", installed={})
 
 
 def test_number_inside_a_known_name_is_not_a_figure(record):

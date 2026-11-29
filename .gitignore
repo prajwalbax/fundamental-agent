@@ -12,3 +12,5 @@ snapshots/
 runs/
 reports/held/
 ntc.txt
+# Theme comparison PDFs from `python -m agent themes` (regenerable)
+theme-previews/

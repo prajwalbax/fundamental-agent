@@ -78,6 +78,6 @@ def company() -> CompanyData:
     )
 
 
-def snapshot():
-    data = company()
+def snapshot(data=None):
+    data = data or company()
     return make_snapshot("TEST", FETCHED_AT, [SourceInfo(name="fixture")], data)

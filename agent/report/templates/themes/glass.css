@@ -1,0 +1,101 @@
+/* Frosted Glass. Translucent white cards over soft colour orbs, with room to breathe.
+   Readability rules: narrative text sits on the page (not in a box) in two short columns
+   (~50 characters a line instead of ~105); boxes are kept for charts, tables, short answers
+   and answers; every page opens with its question and a short answer.
+   Print notes (Chromium): a gradient on @page is ignored, so the orbs come from the fixed
+   .bg-art layer, which repeats on every page but is clipped to the content area. The orbs
+   sit inside the page and fade to nothing before its edge, over a flat @page colour, so no
+   seam shows at the margin. backdrop-filter is screen-only: behind a card there is only a
+   smooth gradient, so the blur adds nothing in print except file size. */
+:root.t-glass{
+  --bg:#eef1fa; --surface:rgba(255,255,255,.68); --surface2:rgba(255,255,255,.5);
+  --ink:#141737; --ink2:#363b60; --muted:#5d628a;
+  --line:rgba(88,90,190,.17); --grid:rgba(88,90,190,.13); --accent:#5443e6;
+  --s1:#4f6ef7; --s2:#f2765a; --s3:#12a58c; --good:#0d8452; --bad:#cf3a5a; --mid:#9e6200;
+  --learn-bg:rgba(236,239,255,.72); --learn-line:#6a5cf0;
+  --edge:rgba(255,255,255,.92); --shadow:0 10px 28px -16px rgba(46,52,140,.34);
+  --rim:linear-gradient(120deg,#818cf8,#2dd4bf 52%,#f0abfc);
+  --label:#3b2fc9;
+  color-scheme:light;
+}
+@page{background:#eef1fa}
+body{background:var(--bg)}
+h1,h2,h3,.qlist .qq{font-family:'Plus Jakarta Sans','Inter',system-ui,sans-serif;letter-spacing:-.015em}
+.bg-art{display:block;position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(27% 20% at 29% 22%, rgba(129,140,248,.66), rgba(129,140,248,0) 100%),
+    radial-gradient(24% 19% at 75% 42%, rgba(45,212,233,.5), rgba(45,212,233,0) 100%),
+    radial-gradient(28% 19% at 35% 77%, rgba(236,132,250,.44), rgba(236,132,250,0) 100%),
+    radial-gradient(19% 15% at 79% 84%, rgba(251,168,118,.38), rgba(251,168,118,0) 100%)}
+
+/* glass surfaces: charts, tables, tiles, answers */
+.card,.tile,.sidepanel,.banner,.howto div,.answer,.qlist{
+  background:var(--surface);border:1px solid var(--edge);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),var(--shadow)}
+.card{border-radius:18px}
+.tile{border-radius:14px}
+.tile .k{color:var(--accent);font-weight:600}
+.tile .v{color:#1b1846}
+.howto div{border-radius:12px}
+.sidepanel,.banner{border-radius:14px}
+.chip{border:1px solid rgba(255,255,255,.9);box-shadow:0 4px 12px -8px rgba(46,52,140,.4)}
+.tag{border:1px solid rgba(255,255,255,.8)}
+
+/* narrative: on the page, two short columns, labels as coloured lead-ins */
+.card.narr{background:transparent;border:0;box-shadow:none;border-radius:0;padding:2px 0 0}
+.card.narr h3{display:flex;align-items:center;gap:10px}
+.card.narr h3::before{content:"";flex:0 0 22px;height:3px;border-radius:2px;background:var(--rim)}
+ul.pts li{break-inside:avoid}
+ul.pts li b{color:var(--label)}
+ul.pts li::marker{color:#8b80f5}
+
+/* cover */
+.cover .kicker{display:inline-block;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.66);border:1px solid var(--edge);box-shadow:var(--shadow)}
+.cover h1{font-weight:800;background:linear-gradient(92deg,#1b1747 0%,#4338ca 58%,#0e7490 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.verdict{border:1.5px solid transparent;border-radius:20px;
+  background:linear-gradient(rgba(255,255,255,.82),rgba(255,255,255,.82)) padding-box,var(--rim) border-box;
+  box-shadow:var(--shadow)}
+.verdict .label{color:var(--accent)}
+.qlist{border-radius:18px;padding:14px 18px}
+.qlist .qn{color:var(--accent)}
+
+/* question pages */
+.q{border-top:0;background:linear-gradient(90deg,#6a5cf0,#2dd4bf 46%,rgba(240,171,252,0)) top left/100% 2px no-repeat}
+.climax h2{background:linear-gradient(92deg,#1b1747 0%,#4338ca 70%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chapter{border-top:0;background:linear-gradient(90deg,#6a5cf0,#2dd4bf 46%,rgba(240,171,252,0)) top left/100% 2px no-repeat}
+.q-num{display:inline-block;padding:2px 10px;border-radius:999px;background:rgba(106,92,240,.12);color:#4a3bd6;font-weight:700}
+.q h2{font-weight:800}
+.tracker i.now{background:var(--rim)}
+.answer{border-radius:16px;position:relative;padding-left:18px}
+.answer::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:0 3px 3px 0;background:var(--rim)}
+.answer-label{color:var(--accent)}
+.learn{background:var(--learn-bg);border:1px solid var(--edge);border-left:4px solid var(--learn-line);
+  border-radius:6px 18px 18px 6px;box-shadow:var(--shadow)}
+
+/* tables */
+table.data thead th{border-bottom:1.5px solid rgba(84,67,230,.35);color:#4c5180}
+table.data td.ttm,table.data th.ttm{background:rgba(106,92,240,.08)}
+
+@media screen{
+  .card:not(.narr),.tile,.verdict,.learn,.howto div,.sidepanel,.answer,.qlist{backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%)}
+}
+@media print{
+  /* Vector-only PDF (see midnight.css): Chromium rasterises translucent gradients, gradient
+     text, gradient borders and blurred shadows into image patterns and soft masks, which some
+     viewers draw with hairlines. In print the orbs become opaque circular gradients that fade
+     into the page colour, each in its own box so none needs transparency; rims, headline
+     gradients and shadows become solid colours. */
+  body{background:transparent}
+  .cover{padding-top:2px}
+  .q{background:none}
+  *,*::before,*::after{box-shadow:none!important;text-shadow:none!important}
+  .bg-art{background:radial-gradient(circle 200px at 27% 20%, #d0d5fb 0%, #eef1fa 100%)}
+  .bg-art::before,.bg-art::after{content:"";position:absolute;width:440px;height:440px}
+  .bg-art::before{left:52%;top:30%;background:radial-gradient(circle 210px at 50% 50%, #ccf0f6 0%, #eef1fa 100%)}
+  .bg-art::after{left:8%;top:60%;background:radial-gradient(circle 210px at 50% 50%, #f4d8f8 0%, #eef1fa 100%)}
+  .cover h1,.climax h2{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#2a2275;-webkit-text-fill-color:#2a2275}
+  .verdict{background:rgba(255,255,255,.82);border:1.5px solid #9a91f5}
+  .card.narr h3::before,.answer::before,.tracker i.now{background:var(--accent)}
+  .chapter{background:none;border-top:2px solid #a49df5}
+}

@@ -59,6 +59,8 @@ def version_problems(manifest: ManifestV1) -> list[str]:
             problems.append(f"prompt '{name}' changed ({h} -> {current_prompts.get(name)})")
     installed = client.installed_models()
     for pin in manifest.models:
+        if client.is_groq(pin.tag):
+            continue  # a hosted model has no local digest to compare
         now = installed.get(pin.tag)
         if now is None:
             problems.append(f"model '{pin.tag}' is no longer pulled")
@@ -94,8 +96,9 @@ def regenerate(run_id: str, renarrate: bool = False, pdf: bool = False,
             result.new_run = run(RunOptions(
                 ticker=manifest.ticker, snapshot_sha256=manifest.snapshot_sha256,
                 model=base, interpretive_model=interp, pdf=pdf,
-                allow_model_fallback=manifest.model_fallback_used,
+                allow_model_fallback=False,  # re-narrate with exactly the recorded models
                 allow_unpinned=any(m.pinned_digest is None for m in manifest.models),
+                theme=manifest.report_theme,
                 runs_dir=runs_dir, snapshots_dir=snapshots_dir, reports_dir=reports_dir,
             ))
     return result

@@ -1,0 +1,59 @@
+/* Editorial. Annual-report / magazine style: ivory paper, Fraunces serif headlines, Source
+   Serif narrative text, hairline and double rules instead of boxes, oxblood accent. Charts
+   keep the house language (ink-blue = kept, burnt orange = taken out) in muted print tones. */
+:root.t-editorial{
+  --bg:#f7f3ea; --surface:#fffdf7; --surface2:#efe9dc; --ink:#1d1a16; --ink2:#40392f; --muted:#74695b;
+  --line:#dbd2c1; --grid:#e6dece; --accent:#9b2d20;
+  --s1:#2b5c8a; --s2:#cf6a2b; --s3:#3c7a59; --good:#2e7a3d; --bad:#a83228; --mid:#875d00;
+  --learn-bg:#f0e9da; --learn-line:#9b2d20;
+  color-scheme:light;
+}
+@page{background:#f7f3ea}
+body{background:var(--bg)}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;font-weight:600;letter-spacing:-.01em}
+.narr li,.learn li,.verdict li,.q .lede,.cover .sub,dl.gloss dd{font-family:'Source Serif 4',Georgia,serif}
+.mono,.num,svg text,table.data td.num,table.data td.mono,dl.method dt,.tooltip{font-family:'IBM Plex Mono',monospace}
+
+/* cover */
+.cover{border-top:3px double var(--ink);padding-top:16px}
+.cover .kicker{letter-spacing:.22em;color:var(--accent)}
+.cover h1{font-weight:600}
+.cover h1 .mono{font-family:'Fraunces',Georgia,serif!important;font-style:italic;color:var(--accent)!important}
+.tile{background:transparent;border:0;border-top:1px solid var(--ink);border-radius:0;padding-left:0}
+.tile .k{color:var(--accent);letter-spacing:.12em}
+.tile .v{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:22px;font-variant-numeric:lining-nums tabular-nums}
+.chip{border-radius:2px;background:transparent!important;border:1px solid currentColor;letter-spacing:.06em;text-transform:uppercase;font-size:10.5px}
+.qlist{border-top:3px double var(--ink);border-bottom:1px solid var(--ink);padding:10px 0}
+.qlist .qq{font-family:'Fraunces',Georgia,serif;font-weight:600}
+.qlist li.qphase{font-family:'Fraunces',Georgia,serif;font-style:italic;letter-spacing:.14em}
+.answer{background:var(--surface);border:0;border-left:2px solid var(--accent);border-radius:0}
+.ans-word{border-radius:2px;text-transform:uppercase;letter-spacing:.06em;font-size:11.5px}
+.ans-v{font-family:'Fraunces',Georgia,serif;font-variant-numeric:lining-nums}
+.verdict{background:var(--surface);border:0;border-top:3px double var(--ink);border-bottom:3px double var(--ink);border-radius:0;padding-left:6px;padding-right:6px}
+.verdict .label{color:var(--accent);letter-spacing:.2em}
+.howto div{background:transparent;border-top:1px solid var(--line);border-radius:0;padding-left:0}
+.banner,.sidepanel{border-radius:0;background:var(--surface2)}
+
+/* chapters */
+.chapter,.q{border-top:1px solid var(--ink)}
+.q-num{font-family:'Fraunces',Georgia,serif;font-style:italic;letter-spacing:.16em;color:var(--accent)}
+.q h2{font-weight:600}
+.q .lede{font-style:italic;color:var(--ink2)}
+.card{background:transparent;border:0;border-top:1px solid var(--ink);border-radius:0;padding-left:0;padding-right:0}
+.grid2>.card{padding-left:0;padding-right:0}
+.learn{background:var(--learn-bg);border-left:0;border-top:2px solid var(--accent);border-radius:0}
+.learn .label{color:var(--accent);letter-spacing:.18em}
+
+/* tables */
+table.data{border-top:2px solid var(--ink)}
+table.data thead th{border-bottom:1px solid var(--ink);color:var(--ink2)}
+table.data td.ttm,table.data th.ttm{background:rgba(155,45,32,.05)}
+.tag{border-radius:2px;background:transparent!important;border:1px solid currentColor}
+ul.pts li::marker{color:var(--accent)}
+
+@media print{
+  body{background:transparent}
+  .cover{padding-top:10px}
+  .cover h1{font-size:38px}
+  .tile .v{font-size:19px}
+}

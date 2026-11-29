@@ -272,6 +272,146 @@ def data_quality_notes(years: list[YearFinancials]) -> list[str]:
     return notes
 
 
+_BALANCE_SHEET_LENDER_INDUSTRIES = ("banks", "insurance", "capital markets", "mortgage finance", "asset management")
+
+
+def is_balance_sheet_lender(sector: Optional[str], industry: Optional[str]) -> bool:
+    """Banks, insurers, brokers: their "debt" is customer deposits and funding, the raw
+    material of the business, so net debt and "net cash" don't mean what they mean for an
+    operating company. Payment networks (Visa, "Credit Services") are deliberately not
+    included: they are financial-sector but have an ordinary operating balance sheet."""
+    ind = (industry or "").lower()
+    return bool(sector and "financ" in sector.lower()) and any(ind.startswith(p) for p in _BALANCE_SHEET_LENDER_INDUSTRIES)
+
+
+def _abs(v: Optional[float]) -> Optional[float]:
+    return None if v is None else abs(v)
+
+
+def _div(a: Optional[float], b: Optional[float], digits: int = 2) -> Optional[float]:
+    if a is None or b is None or b == 0:
+        return None
+    return round(a / b, digits)
+
+
+def owner_cash(y: YearFinancials) -> Optional[float]:
+    """Free cash flow minus stock-based compensation: the cash left for owners if paying
+    staff in shares is treated as the real cost it is (it dilutes owners instead of using cash)."""
+    fcf = fcf_series([y])[0]
+    if fcf is None or y.stock_based_comp is None:
+        return None
+    return round(fcf - y.stock_based_comp, 1)
+
+
+def fcf_conversion_pct(y: YearFinancials) -> Optional[float]:
+    """Free cash flow ÷ net income × 100. Only meaningful when net income is positive."""
+    fcf = fcf_series([y])[0]
+    if fcf is None or y.net_income is None or y.net_income <= 0:
+        return None
+    return pct(fcf, y.net_income)
+
+
+def roe_series(years: list[YearFinancials]) -> list[Optional[float]]:
+    """Net income ÷ average shareholders' equity (opening and closing), × 100. The first
+    year has no opening balance, so it uses closing equity. None when closing or average
+    equity is not positive (a negative-equity company's ROE is not a return, it's an artifact)."""
+    out: list[Optional[float]] = []
+    for i, y in enumerate(years):
+        eq = y.stockholders_equity
+        prev = years[i - 1].stockholders_equity if i > 0 else None
+        avg = (eq + prev) / 2 if eq is not None and prev is not None else eq
+        if y.net_income is None or avg is None or avg <= 0 or eq is None or eq <= 0:
+            out.append(None)
+        else:
+            out.append(pct(y.net_income, avg))
+    return out
+
+
+def owner_cash_bridge(y: Optional[YearFinancials]) -> Optional[dict]:
+    """Operating cash flow → minus capex → free cash flow → minus SBC → owner cash."""
+    if y is None or y.operating_cash_flow is None or y.capex is None:
+        return None
+    fcf = fcf_series([y])[0]
+    return {
+        "label": y.label,
+        "operating_cash_flow": y.operating_cash_flow,
+        "capex": abs(y.capex),
+        "free_cash_flow": fcf,
+        "stock_based_comp": y.stock_based_comp,
+        "owner_cash": owner_cash(y),
+    }
+
+
+def capital_returns(latest: YearFinancials, market_cap: Optional[float]) -> dict:
+    dividends = _abs(latest.dividends)
+    buybacks = _abs(latest.buybacks)
+    return {
+        "label": latest.label,
+        "dividends_paid": dividends,
+        "buybacks": buybacks,
+        "dividend_yield_pct": pct(dividends, market_cap) if dividends else None,
+        "buyback_yield_pct": pct(buybacks, market_cap) if buybacks else None,
+        "payout_ratio_pct": pct(dividends, latest.net_income) if dividends and latest.net_income and latest.net_income > 0 else None,
+        "fcf_payout_pct": (
+            pct((dividends or 0) + (buybacks or 0), fcf_series([latest])[0])
+            if (dividends or buybacks) and (fcf_series([latest])[0] or 0) > 0 else None
+        ),
+    }
+
+
+def teaching_figures(latest: YearFinancials, market_cap: Optional[float], pe: Optional[float]) -> dict:
+    """Per-dollar versions of figures computed elsewhere, so a beginner explanation can say
+    "each $1 of revenue left $0.33 of operating profit" and every number still traces to the
+    record. Computed here rather than by the model, like every other number."""
+    fcf = fcf_series([latest])[0]
+    return {
+        "gross_profit_per_revenue_dollar": _div(latest.gross_profit, latest.revenue),
+        "operating_profit_per_revenue_dollar": _div(latest.operating_income, latest.revenue),
+        "net_income_per_revenue_dollar": _div(latest.net_income, latest.revenue),
+        "fcf_per_revenue_dollar": _div(fcf, latest.revenue),
+        "earnings_per_price_dollar": round(1 / pe, 3) if pe and pe > 0 else None,
+        "fcf_per_price_dollar": _div(fcf, market_cap, 3) if fcf and market_cap else None,
+        "price_to_fcf": _div(market_cap, fcf, 1) if fcf and fcf > 0 and market_cap else None,
+    }
+
+
+def sales_breakdown_per_100(y: YearFinancials) -> Optional[dict]:
+    """Where each $100 of sales went in year `y`: direct costs, the costs of running the
+    business, interest/tax/other, and what was left as net profit. Built from the rounded
+    margins so it adds up to the margins shown elsewhere. None if any piece is negative
+    (e.g. a big one-off gain), where a stacked "where it went" picture would mislead."""
+    gm, om, nm = pct(y.gross_profit, y.revenue), pct(y.operating_income, y.revenue), pct(y.net_income, y.revenue)
+    if gm is None or om is None or nm is None:
+        return None
+    parts = {
+        "cost_of_sales": round(100 - gm, 1),
+        "operating_costs": round(gm - om, 1),
+        "interest_tax_other": round(om - nm, 1),
+        "net_profit": nm,
+    }
+    if any(v < 0 for v in parts.values()):
+        return None
+    return {"label": y.label, **parts}
+
+
+def balance_sheet_snapshot(y: YearFinancials) -> Optional[dict]:
+    """Cash and investments (including long-term marketable securities) against total debt."""
+    cash_like = y.cash_and_investments if y.cash_and_investments is not None else y.cash
+    if y.total_debt is None or cash_like is None:
+        return None
+    return {"label": y.label, "cash_and_investments": round(cash_like + (y.long_term_marketable_securities or 0), 1),
+            "total_debt": y.total_debt}
+
+
+def _share_count_change(years: list[YearFinancials]) -> Optional[float]:
+    """Change in diluted share count from the first to the latest year, × 100. Negative
+    means the company shrank its share count (each share owns more of the business)."""
+    shares = [y.diluted_average_shares for y in years if y.diluted_average_shares]
+    if len(shares) < 2:
+        return None
+    return pct(shares[-1] - shares[0], shares[0])
+
+
 def build_metrics(data: CompanyData) -> dict:
     """Assemble every computed number the report/LLM layers need, in one dict."""
     years = data.years
@@ -282,17 +422,28 @@ def build_metrics(data: CompanyData) -> dict:
     revenue_vals = series(years, "revenue")
     n_periods = len(years) - 1
 
+    profile = data.profile
+    lender = is_balance_sheet_lender(profile.sector, profile.industry)
+    market_cap = profile.market_cap
+
     ttm = data.ttm
     ttm_block = None
     if ttm is not None:
+        ttm_fcf = fcf_series([ttm])[0]
         ttm_block = {
             "label": ttm.label,
             "revenue": ttm.revenue,
             "gross_margin_pct": pct(ttm.gross_profit, ttm.revenue),
             "operating_margin_pct": pct(ttm.operating_income, ttm.revenue),
-            "free_cash_flow": fcf_series([ttm])[0],
+            "free_cash_flow": ttm_fcf,
             "sbc_pct_of_operating_income": sbc_pct_of_operating_income(ttm),
-            "net_debt": net_debt(ttm),
+            "net_debt": None if lender else net_debt(ttm),
+            "net_income": ttm.net_income,
+            "eps_diluted": round(ttm.eps_diluted, 2) if ttm.eps_diluted is not None else None,
+            "operating_cash_flow": ttm.operating_cash_flow,
+            "capex": _abs(ttm.capex),
+            "owner_cash": owner_cash(ttm),
+            "fcf_yield_pct": pct(ttm_fcf, market_cap) if ttm_fcf is not None else None,
         }
 
     quarterly_operating_margin = [
@@ -321,13 +472,44 @@ def build_metrics(data: CompanyData) -> dict:
         "sbc_pct_of_operating_income": sbc_pct_of_operating_income(latest),
         "sbc_pct_of_operating_income_series": sbc_pct_of_operating_income_series(years),
         "current_ratio": current_ratio(latest),
-        "net_debt": net_debt(latest),
-        "net_debt_to_ebit": net_debt_to_ebit(latest),
+        "net_debt": None if lender else net_debt(latest),
+        "net_debt_to_ebit": None if lender else net_debt_to_ebit(latest),
+        "net_debt_note": (
+            "Not computed for a bank, insurer or broker: its borrowings and deposits are the raw "
+            "material of the business, so 'net debt' and 'net cash' don't measure financial risk."
+        ) if lender else None,
+        "balance_sheet_lender": lender,
         "interest_coverage": interest_coverage(latest),
         "altman_z": altman_z(latest, data.profile.market_cap, data.profile.sector),
         "altman_z_note": altman_z_note(data.profile.market_cap, data.profile.sector),
         "piotroski": piotroski_f_score(prior, latest) if prior else None,
         "ttm": ttm_block,
+        # --- report v2: earnings quality, returns, per-share, capital allocation
+        "eps_diluted": [round(v, 2) if v is not None else None for v in series(years, "eps_diluted")],
+        "net_margin_pct": margin_series(years, "net_income"),
+        "operating_cash_flow": series(years, "operating_cash_flow"),
+        "capex": [_abs(v) for v in series(years, "capex")],
+        "stock_based_comp": series(years, "stock_based_comp"),
+        "owner_cash": [owner_cash(y) for y in years],
+        "fcf_conversion_pct": [fcf_conversion_pct(y) for y in years],
+        "capex_pct_of_revenue": [pct(_abs(y.capex), y.revenue) for y in years],
+        "roe_pct": roe_series(years),
+        "stockholders_equity": series(years, "stockholders_equity"),
+        "diluted_shares": series(years, "diluted_average_shares"),
+        "fcf_per_share": [_div(f, y.diluted_average_shares) for f, y in zip(fcf_series(years), years)],
+        "dividends_paid": [_abs(v) for v in series(years, "dividends")],
+        "buybacks": [_abs(v) for v in series(years, "buybacks")],
+        "returned_to_owners": [
+            None if y.dividends is None and y.buybacks is None else round(abs(y.dividends or 0) + abs(y.buybacks or 0), 1)
+            for y in years
+        ],
+        "share_count_change_pct": _share_count_change(years),
+        "owner_cash_bridge": owner_cash_bridge(ttm if ttm is not None and ttm.operating_cash_flow is not None else latest),
+        "capital_returns": capital_returns(latest, market_cap),
+        "fcf_yield_pct": pct(fcf_series([latest])[0], market_cap) if fcf_series([latest])[0] is not None else None,
+        "teach": teaching_figures(latest, market_cap, data.valuation.trailing_pe),
+        "sales_breakdown_per_100": sales_breakdown_per_100(latest),
+        "balance_sheet": None if lender else balance_sheet_snapshot(latest),
         "quarterly_operating_margin": quarterly_operating_margin,
         "data_quality_notes": data_quality_notes(years) + filing_warnings,
         "verified_against_filing": verified,

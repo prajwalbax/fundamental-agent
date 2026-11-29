@@ -54,9 +54,11 @@ class ManifestV1(BaseModel):
     narration: Literal["llm", "skipped"] = "llm"
     models: list[ModelPin] = Field(default_factory=list)
     model_fallback_used: bool = False
+    model_fallback_reason: Optional[str] = None  # why the primary model wasn't used
     prompt_versions: dict[str, str] = Field(default_factory=dict)
     validator: Optional[ValidatorResult] = None
     renderer_version: Optional[str] = None
+    report_theme: Optional[str] = None  # visual theme of the HTML/PDF (agent/report/themes.py)
     outputs: dict[str, str] = Field(default_factory=dict)  # file path -> sha256
     stages: list[StageTiming] = Field(default_factory=list)
     retries: int = 0
