@@ -61,14 +61,26 @@ every request (`agent/data/segments.py`).
 
 Models are `groq:<id>` tags or plain Ollama tags. `PRIMARY_MODEL` (default
 `groq:qwen/qwen3.8-27b`) writes every narrated section. The one allowed model swap is the
-configured fallback, `FALLBACK_MODEL` (default `gemma3:4b`, an Ollama tag): it replaces the
-primary for the whole report when the primary can't be used at resolve time (no key, Groq
-unreachable, model missing) or when it returns no output at all mid-run. A grounding
-failure never triggers it. It is recorded in the manifest (`model_fallback_used`,
-`model_fallback_reason`, each section's model) and printed. A model chosen with
-`--model` / `--interpretive-model` never falls back, and `--no-model-fallback` turns it
-off. A local model with an empty or changed digest stops the run unless
-`--allow-unpinned`; a hosted model can't be pinned. Never add any other silent fallback.
+configured fallback chain (`models.fallback_chain()`): `FALLBACK_MODELS` (hosted, in order;
+default `groq:openai/gpt-oss-120b,groq:openai/gpt-oss-20b`) and then `FALLBACK_MODEL`
+(default `gemma3:4b`, a local Ollama tag). The chain exists so a live server never stops
+because one model's daily quota ran out: each Groq model has its own daily quota (the free
+tier gives Qwen 200,000 tokens/day, about seven reports), so the next model still has its
+full allowance, and the hosted links keep a server without Ollama working. The run moves to
+the first usable model in the chain for the whole report when the current one can't be used
+at resolve time (no key, Groq unreachable, model missing, quota known to be used up) or
+returns no output at all mid-run, and keeps going down the chain if that one stops too; a
+report never mixes models. A grounding failure never triggers it. A daily-quota 429 (the text
+says "per day", or the wait is over `GROQ_MAX_RATE_WAIT_S`) is remembered for the process
+until Groq's stated reset (`client.mark_quota_exhausted`), so `groq_problem()` reports it
+without a network call, the next report skips that model at resolve time, and parallel calls
+stop hitting it at once. Every switch is recorded (`models_tried`, `model_fallback_used`,
+`model_fallback_reason`, each section's model), printed, and shown on the web page; never
+make a switch silent. `python -m agent models` lists the chain with each model's live
+status. A model chosen with `--model` / `--interpretive-model` never falls back, and
+`--no-model-fallback` turns the chain off. A local model with an empty or changed digest
+can't be used unless `--allow-unpinned` (in the chain it is skipped with its reason); a
+hosted model can't be pinned. Never add any other fallback.
 Ollama is contacted only when a local model is in play.
 
 ## Architecture
@@ -391,12 +403,20 @@ Steps 1-5 below are the stages it calls:
      silent). A typed ticker (`TSLA`, `$ko`) skips the model. Tickers become file paths, so
      anything run must match `resolver.TICKER_RE`.
    - `jobs.py` runs `orchestrator.run()` unchanged on one worker thread (requests queue)
-     and tracks the stage through `RunOptions.on_stage`. Jobs are in memory only.
+     and tracks the stage through `RunOptions.on_stage` and narration progress (sections done of
+     16) through `RunOptions.on_section`, which `narrate_all(on_section=)` calls as each
+     section finishes; a fallback rewrite restarts the count. Jobs are in memory only.
    - `server.py` routes: `/api/resolve`, `/api/reports` (start + poll), `/api/tape` (live
      index/stock prices for the ticker strip, cached 5 min, hidden on failure, never
      faked), `/reports/<file>` (confined to `REPORTS_DIR`).
    - `static/`: `scene.js` is the Three.js background (candle lanes, price line, bloom);
      its candles are a random walk and show no numbers. `app.js` drives the page.
+     `sides.js` puts two cards beside a running report (stacked under it below 1240px):
+     one investor alert at a time (a teaching red/green flag or "watch out", colour-coded,
+     swapping every 12 s; never real tickers or prices) and a flash card that flips on its own
+     from a term to a one-line meaning and an illustrative example ($100 − $60 = 40%), then
+     moves on; tap flips early. Keep both to one focal point each: simple, not busy. The cards appear only when `styles.css` is in force (`--side-ready`), and static
+     files are served `no-cache` with a `?v=` tag in index.html: bump it when they change.
      Three.js loads from jsDelivr, so the 3D background needs internet; the page works
      without it.
 

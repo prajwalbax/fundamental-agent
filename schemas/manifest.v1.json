@@ -293,6 +293,13 @@
       "title": "Models",
       "type": "array"
     },
+    "models_tried": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Models Tried",
+      "type": "array"
+    },
     "narration": {
       "default": "llm",
       "enum": [

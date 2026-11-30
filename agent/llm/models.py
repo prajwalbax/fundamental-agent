@@ -4,10 +4,14 @@ Narration models are Groq models ("groq:<id>", the default) or local Ollama tags
 rules: a local model never runs from an unpinned tag (cloud models can't be pinned), and a
 model is never replaced by a different one without the manifest saying so.
 
-The one allowed replacement is the configured fallback: when the *default* primary model
-can't be used, the run uses `settings.fallback_model` (a local Ollama tag) for every
-section and records why in the manifest. A model chosen with --model or
---interpretive-model never falls back, and --no-model-fallback turns the fallback off.
+The one allowed replacement is the configured fallback chain (`fallback_chain()`):
+FALLBACK_MODELS (hosted Groq models, in order of preference) and then FALLBACK_MODEL (a
+local Ollama tag). When the *default* primary model can't be used, at resolve time or
+because it stops answering mid-run (for example its daily token quota runs out), the run
+moves to the first usable model in the chain for every section and records each model
+tried and why in the manifest. Each Groq model has its own daily quota, so the next one
+still has its full allowance. A model chosen with --model or --interpretive-model never
+falls back, and --no-model-fallback turns the chain off.
 """
 from __future__ import annotations
 
@@ -20,7 +24,9 @@ from agent.llm import client
 
 
 class ModelError(Exception):
-    pass
+    def __init__(self, message: str, tried: Optional[list[str]] = None):
+        super().__init__(message)
+        self.tried = list(tried or [])  # models tried before giving up, for the manifest
 
 
 @dataclass
@@ -30,9 +36,17 @@ class ResolvedModels:
     pins: list[ModelPin] = field(default_factory=list)
     fallback_used: bool = False
     fallback_reason: Optional[str] = None
-    # True when these are the configured primary models and a fallback is permitted, so the
-    # orchestrator may switch to the fallback if the primary stops answering mid-run.
+    # True when a fallback is permitted and the chain has a model left after these, so the
+    # orchestrator may switch if these stop answering mid-run.
     can_fallback: bool = False
+    # Every model this run has used or rejected so far, in order (the manifest's models_tried).
+    tried: list[str] = field(default_factory=list)
+
+
+def fallback_chain() -> list[str]:
+    """FALLBACK_MODELS, then FALLBACK_MODEL, without repeats or blanks."""
+    hosted = [t.strip() for t in settings.fallback_models.split(",") if t.strip()]
+    return list(dict.fromkeys(hosted + [settings.fallback_model.strip()]))
 
 
 def _digest_matches(actual: Optional[str], pinned: str) -> bool:
@@ -101,20 +115,30 @@ def _pin(base: str, interp: str, installed: dict[str, str], allow_unpinned: bool
 
 
 def fallback(reason: str, allow_unpinned: bool = False,
-             installed: Optional[dict[str, str]] = None) -> ResolvedModels:
-    """The configured local fallback model for every section, with the reason recorded."""
-    tag = settings.fallback_model
-    problems, installed = _unavailable([tag], installed)
-    if problems:
-        raise ModelError(f"The primary model could not be used ({reason}) and the fallback "
-                         f"model '{tag}' could not be used either. " + " ".join(problems))
-    try:
-        pins = _pin(tag, tag, installed, allow_unpinned)
-    except ModelError as e:
-        raise ModelError(f"The primary model could not be used ({reason}) and the fallback "
-                         f"model '{tag}' failed its check. {e}") from e
-    return ResolvedModels(base=tag, interpretive=tag, pins=pins, fallback_used=True,
-                          fallback_reason=reason, can_fallback=False)
+             installed: Optional[dict[str, str]] = None,
+             tried: Optional[list[str]] = None) -> ResolvedModels:
+    """The first usable model in the fallback chain that hasn't been tried, for every
+    section. Each candidate that can't be used adds its reason, so the manifest shows the
+    whole path. Raises ModelError when none is left."""
+    tried = list(tried or [])
+    reasons = [reason]
+    chain = [t for t in fallback_chain() if t not in tried]
+    for i, tag in enumerate(chain):
+        problems, installed = _unavailable([tag], installed)
+        if not problems:
+            try:
+                pins = _pin(tag, tag, installed, allow_unpinned)
+            except ModelError as e:
+                problems = [str(e)]
+        tried.append(tag)
+        if problems:
+            reasons.append(f"fallback '{tag}' unusable: " + " ".join(problems))
+            continue
+        return ResolvedModels(base=tag, interpretive=tag, pins=pins, fallback_used=True,
+                              fallback_reason="; ".join(reasons), can_fallback=i < len(chain) - 1,
+                              tried=tried)
+    raise ModelError("No narration model could be used. " + "; ".join(reasons)
+                     + (f". Tried: {', '.join(tried)}." if tried else ""), tried=tried)
 
 
 def resolve(model: Optional[str] = None, interpretive_model: Optional[str] = None,
@@ -123,12 +147,13 @@ def resolve(model: Optional[str] = None, interpretive_model: Optional[str] = Non
     explicit = model is not None or interpretive_model is not None
     base = model or settings.primary_model
     interp = interpretive_model or settings.primary_interpretive_model or base
-    can_fallback = allow_fallback and not explicit and settings.fallback_model not in (base, interp)
+    primary = list(dict.fromkeys([base, interp]))
+    can_fallback = allow_fallback and not explicit and any(t not in primary for t in fallback_chain())
 
-    problems, installed = _unavailable(list(dict.fromkeys([base, interp])), installed)
+    problems, installed = _unavailable(primary, installed)
     if problems:
         if not can_fallback:
             raise ModelError(" ".join(problems))
-        return fallback(" ".join(problems), allow_unpinned, installed or None)
+        return fallback(" ".join(problems), allow_unpinned, installed or None, tried=primary)
     return ResolvedModels(base=base, interpretive=interp, pins=_pin(base, interp, installed, allow_unpinned),
-                          can_fallback=can_fallback)
+                          can_fallback=can_fallback, tried=primary)

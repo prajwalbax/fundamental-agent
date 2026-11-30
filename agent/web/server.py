@@ -102,8 +102,11 @@ def create_app(jobs: Optional[JobManager] = None, reports_dir: Optional[Path] = 
             raise HTTPException(status_code=422, detail=f"'{body.ticker}' is not a valid ticker")
         if body.theme is not None and body.theme not in THEMES:
             raise HTTPException(status_code=422, detail=f"unknown theme '{body.theme}'")
+        before = jobs.get_id_for(ticker, theme=body.theme, refresh=body.refresh)
         job = jobs.submit(ticker, body.name, theme=body.theme, refresh=body.refresh)
-        return jobs.get(job.id)
+        out = jobs.get(job.id)
+        out["joined"] = before == job.id  # this request joined a report already in progress
+        return out
 
     @app.get("/api/reports/{job_id}")
     def report_status(job_id: str):
@@ -130,6 +133,15 @@ def create_app(jobs: Optional[JobManager] = None, reports_dir: Optional[Path] = 
         if path.parent != reports_root or path.suffix not in (".html", ".pdf", ".md") or not path.is_file():
             raise HTTPException(status_code=404, detail="report not found")
         return FileResponse(path, filename=name if download else None)
+
+    @app.middleware("http")
+    async def revalidate_static(request, call_next):
+        # The page's files change between releases; make the browser re-check them on every
+        # load (a cheap 304 when unchanged) so a stale stylesheet never meets a new script.
+        response = await call_next(request)
+        if request.url.path.startswith("/static/"):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
 
     app.mount("/static", StaticFiles(directory=STATIC), name="static")
     return app

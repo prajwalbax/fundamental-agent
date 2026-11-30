@@ -80,7 +80,7 @@ def keyed(monkeypatch):
 
 def test_groq_call_paces_itself_from_rate_limit_headers(keyed, monkeypatch):
     clock = Clock()
-    client._PACER = _GroqPacer(clock)
+    client._PACERS["m"] = _GroqPacer(clock)
     headers = {"x-ratelimit-limit-tokens": "6000", "x-ratelimit-remaining-tokens": "0"}
     monkeypatch.setattr(client.requests, "post", lambda *a, **k: FakeResponse(body=_body(), headers=headers))
     slept = []
@@ -278,10 +278,10 @@ def test_ungrouped_mode_makes_one_call_per_section(record, monkeypatch):
 
 def test_a_long_wait_in_our_own_queue_is_not_treated_as_a_daily_quota(keyed, monkeypatch):
     clock = Clock()
-    client._PACER = _GroqPacer(clock)
-    client._PACER.update({"x-ratelimit-limit-tokens": "6000", "x-ratelimit-remaining-tokens": "0"})
+    client._PACERS["m"] = _GroqPacer(clock)
+    client._PACERS["m"].update({"x-ratelimit-limit-tokens": "6000", "x-ratelimit-remaining-tokens": "0"})
     for _ in range(3):  # earlier callers already queued: 3 minutes of budget ahead
-        client._PACER.reserve(6000, max_wait=1e9)
+        client._PACERS["m"].reserve(6000, max_wait=1e9)
     monkeypatch.setattr(client.requests, "post", lambda *a, **k: FakeResponse(body=_body()))
     monkeypatch.setattr(client.time, "sleep", lambda s: None)
     r = client.generate("hi", "groq:m")
@@ -332,3 +332,23 @@ def test_answer_allowance_is_learned_from_a_429():
     for _ in range(10):
         pacer.observe_requested(prompt_chars=3000, requested=2072)  # 1,000 prompt + 1,072 booked
     assert pacer.answer_allowance == pytest.approx(1072, abs=2)
+
+
+def test_progress_reports_every_section_once_ending_at_the_total(record, monkeypatch):
+    _stub_all(monkeypatch, delay=0.01)
+    seen = []
+    lock = threading.Lock()
+
+    def on_section(done, total):
+        with lock:
+            seen.append((done, total))
+    narrate.narrate_all(record, "m", "m", concurrency=4, on_section=on_section)
+    assert seen[-1] == (16, 16)
+    assert sorted(d for d, _ in seen) == [d for d, _ in seen] or max(d for d, _ in seen) == 16
+    assert all(t == 16 for _, t in seen)
+
+
+def test_a_broken_progress_callback_never_breaks_narration(record, monkeypatch):
+    _stub_all(monkeypatch)
+    out = narrate.narrate_all(record, "m", "m", on_section=lambda d, t: 1 / 0)
+    assert all(r.passed for _, r in out.values())

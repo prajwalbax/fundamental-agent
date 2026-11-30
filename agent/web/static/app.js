@@ -65,6 +65,7 @@
   async function resolve(query) {
     if (busy) return;
     stopPolling();
+    if (window.Sides) window.Sides.hide();
     setBusy(true);
     show(`<div class="thinking"><span class="orb"></span>
       <span class="shimmer">Reading your request and finding the company&hellip;</span></div>`);
@@ -124,6 +125,7 @@
     sceneMode('busy');
     try {
       const job = await api('/api/reports', { ticker: r.ticker, name: r.name });
+      if (window.Sides) window.Sides.start(r);
       renderJob(job, r);
       poll(job.id, r);
     } catch (e) {
@@ -159,6 +161,7 @@
   const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
   function renderJob(job, r) {
+    if (window.Sides) window.Sides.stage(job);
     const done = new Set(job.stages_done || []);
     const total = meta.stages.length;
     // narration is most of the wall time, so it gets most of the bar
@@ -184,7 +187,7 @@
       return;
     }
     show(`
-      <div class="kicker">${esc(job.ticker)} · report in progress</div>
+      <div class="kicker">${esc(job.ticker)} · ${job.joined ? 'joined a report already in progress' : 'report in progress'}</div>
       <div class="run-head"><div class="run-title" id="run-title">${title}</div><div class="timer" id="timer">0:00</div></div>
       <div class="bar"><i id="bar"></i></div>
       <ul class="steps" id="steps">${steps}</ul>
@@ -193,6 +196,7 @@
   }
 
   function finish(job, r) {
+    if (window.Sides) requestAnimationFrame(() => window.Sides.finish(job));
     sceneMode('idle');
     setBusy(false);
     const name = esc(r.name || job.ticker);
@@ -231,7 +235,7 @@
         <div class="actions">${again}</div>`, 'failed');
     }
     const a = $('#another');
-    if (a) a.addEventListener('click', () => { panel.hidden = true; hero.classList.remove('compact'); input.value = ''; input.focus(); });
+    if (a) a.addEventListener('click', () => { panel.hidden = true; hero.classList.remove('compact'); if (window.Sides) window.Sides.hide(); input.value = ''; input.focus(); });
   }
 
   function showError(title, detail) {

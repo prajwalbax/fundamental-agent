@@ -42,9 +42,15 @@ class Job:
     reason: str = ""
     run_id: str = ""
     outputs: dict[str, str] = field(default_factory=dict)  # kind -> file name in reports/
+    key: tuple = field(default=(), repr=False)  # (ticker, options): what makes two requests the same
+    sections_done: int = 0  # narration progress, within the "narrate" stage
+    sections_total: int = 0
+    model: str = ""  # the narration model that wrote the report
+    model_fallback: bool = False  # True when it isn't the primary (e.g. the primary's quota ran out)
 
     def to_dict(self) -> dict:
         d = asdict(self)
+        d.pop("key", None)
         now = self.finished or time.time()
         d["elapsed_s"] = round(now - self.started, 1) if self.started else 0.0
         return d
@@ -58,12 +64,26 @@ class JobManager:
         self._runner = runner  # injected in tests; defaults to orchestrator.run
 
     def submit(self, ticker: str, name: str = "", **options) -> Job:
-        job = Job(id=uuid.uuid4().hex[:12], ticker=ticker, name=name)
+        """Queue a report, or hand back the one already queued or running for the same
+        ticker and options, so a second request for the same
+        company (another tab, a refreshed page) never waits for a duplicate run."""
+        key = (ticker, tuple(sorted(options.items())))
         with self._lock:
+            for existing in self._jobs.values():
+                if existing.status in ("queued", "running") and existing.key == key:
+                    return existing
+            job = Job(id=uuid.uuid4().hex[:12], ticker=ticker, name=name, key=key)
             self._jobs[job.id] = job
             self._trim()
         self._pool.submit(self._execute, job, options)
         return job
+
+    def get_id_for(self, ticker: str, **options) -> Optional[str]:
+        """ID of the queued or running job a request with these options would join, if any."""
+        key = (ticker, tuple(sorted(options.items())))
+        with self._lock:
+            return next((j.id for j in self._jobs.values()
+                         if j.status in ("queued", "running") and j.key == key), None)
 
     def get(self, job_id: str) -> Optional[dict]:
         with self._lock:
@@ -87,6 +107,11 @@ class JobManager:
                 job.stages_done.append(job.stage)
             job.stage = name
 
+    def _on_section(self, job: Job, done: int, total: int) -> None:
+        with self._lock:
+            # A switch to a fallback model rewrites the report, so the count starts again.
+            job.sections_done, job.sections_total = done, total
+
     def _execute(self, job: Job, options: dict) -> None:
         from agent.orchestrator import RunOptions
 
@@ -96,12 +121,16 @@ class JobManager:
             runner = self._runner
             if runner is None:
                 from agent.orchestrator import run as runner
-            result = runner(RunOptions(ticker=job.ticker, on_stage=lambda s: self._on_stage(job, s), **options))
+            result = runner(RunOptions(ticker=job.ticker, on_stage=lambda s: self._on_stage(job, s),
+                                       on_section=lambda d, t: self._on_section(job, d, t), **options))
             m = result.manifest
             with self._lock:
                 if job.stage and job.stage not in job.stages_done and m.status != "failed":
                     job.stages_done.append(job.stage)
                 job.status, job.reason, job.run_id = m.status, m.status_reason or "", m.run_id
+                pins = getattr(m, "models", None) or []
+                job.model = pins[0].tag if pins else ""
+                job.model_fallback = bool(getattr(m, "model_fallback_used", False))
                 if m.status == "ok":
                     job.outputs = {k: p.name for k, p in result.outputs.items() if k in ("html", "pdf", "md")}
         except Exception as e:  # run() records its own failures; this is a crash outside it

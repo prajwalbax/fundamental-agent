@@ -63,6 +63,9 @@ class ManifestV1(BaseModel):
     models: list[ModelPin] = Field(default_factory=list)
     model_fallback_used: bool = False
     model_fallback_reason: Optional[str] = None  # why the primary model wasn't used
+    # Every narration model this run used or rejected, in order (primary first, then the
+    # fallback chain as far as it went).
+    models_tried: list[str] = Field(default_factory=list)
     prompt_versions: dict[str, str] = Field(default_factory=dict)
     validator: Optional[ValidatorResult] = None
     renderer_version: Optional[str] = None

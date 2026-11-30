@@ -184,11 +184,54 @@ class _GroqPacer:
             self.tokens, self.at = 0.0, now
 
 
-_PACER = _GroqPacer()
+# One pacer per Groq model: each model has its own tokens-per-minute limit.
+_PACERS: dict[str, _GroqPacer] = {}
+_PACERS_LOCK = threading.Lock()
 
 
-def estimate_tokens(prompt: str) -> int:
-    return _PACER.estimate(prompt)
+def _pacer(model_id: str) -> _GroqPacer:
+    with _PACERS_LOCK:
+        return _PACERS.setdefault(model_id, _GroqPacer())
+
+
+def estimate_tokens(prompt: str, model_id: str = "") -> int:
+    return _pacer(model_id).estimate(prompt)
+
+
+# Groq models whose daily token quota is used up, as model id -> monotonic time it resets.
+# Remembered for the whole process (the web server), so the next report skips the model at
+# resolve time instead of spending a call to rediscover it, and parallel calls to it stop at
+# once. Cleared when the reset time passes.
+_EXHAUSTED: dict[str, float] = {}
+_EXHAUSTED_LOCK = threading.Lock()
+# Used when a quota 429 names no reset time.
+_DEFAULT_QUOTA_HOLD_S = 3600.0
+
+
+def mark_quota_exhausted(tag_or_id: str, seconds: Optional[float]) -> None:
+    model_id = _groq_id(tag_or_id) if is_groq(tag_or_id) else tag_or_id
+    with _EXHAUSTED_LOCK:
+        _EXHAUSTED[model_id] = time.monotonic() + (seconds if seconds and seconds > 0 else _DEFAULT_QUOTA_HOLD_S)
+
+
+def quota_exhausted_for(tag_or_id: str) -> Optional[float]:
+    """Seconds until this Groq model's daily quota resets, or None when it isn't known to be
+    used up."""
+    model_id = _groq_id(tag_or_id) if is_groq(tag_or_id) else tag_or_id
+    with _EXHAUSTED_LOCK:
+        until = _EXHAUSTED.get(model_id)
+        if until is None:
+            return None
+        left = until - time.monotonic()
+        if left <= 0:
+            del _EXHAUSTED[model_id]
+            return None
+        return left
+
+
+def _fmt_wait(seconds: float) -> str:
+    minutes = int(seconds // 60)
+    return f"{minutes // 60}h{minutes % 60:02d}m" if minutes >= 60 else f"{max(1, minutes)} min"
 
 
 @dataclass
@@ -268,9 +311,13 @@ def _groq_headers() -> dict:
 
 
 def groq_problem(tag: str) -> Optional[str]:
-    """Why this Groq model can't be used right now, or None when it can. One cheap GET."""
+    """Why this Groq model can't be used right now, or None when it can. One cheap GET, or
+    none when its daily quota is already known to be used up."""
     if not settings.groq_api_key:
         return "GROQ_API_KEY is not set"
+    left = quota_exhausted_for(tag)
+    if left is not None:
+        return f"its daily token quota is used up (resets in about {_fmt_wait(left)})"
     try:
         resp = requests.get(f"{settings.groq_base_url}/models", headers=_groq_headers(), timeout=10)
     except Exception as e:
@@ -302,10 +349,27 @@ def _groq_retry_after(resp: requests.Response) -> float:
             return float(header)
         except ValueError:
             pass
-    m = re.search(r"try again in ([\d.]+)(ms|s)", resp.text)
-    if m:
-        return float(m.group(1)) / (1000 if m.group(2) == "ms" else 1)
-    return 10.0
+    wait = parse_wait(resp.text or "")
+    return wait if wait is not None else 10.0
+
+
+_WAIT_RE = re.compile(r"try again in ((?:[\d.]+(?:ms|h|m|s))+)")
+_WAIT_PART_RE = re.compile(r"([\d.]+)(ms|h|m|s)")
+
+
+def parse_wait(text: str) -> Optional[float]:
+    """Seconds from Groq's "Please try again in 23m33.936s" (also "1h2m3s", "250ms")."""
+    m = _WAIT_RE.search(text)
+    if not m:
+        return None
+    scale = {"ms": 0.001, "s": 1.0, "m": 60.0, "h": 3600.0}
+    return sum(float(n) * scale[u] for n, u in _WAIT_PART_RE.findall(m.group(1)))
+
+
+def _is_daily_quota(resp: requests.Response, wait: float) -> bool:
+    """A 429 that won't clear within a short wait: the per-day token or request cap."""
+    text = (resp.text or "").lower()
+    return "per day" in text or wait > settings.groq_max_rate_wait_s
 
 
 def _groq_post(model_id: str, prompt: str) -> tuple[Optional[requests.Response], float]:
@@ -315,16 +379,19 @@ def _groq_post(model_id: str, prompt: str) -> tuple[Optional[requests.Response],
     opts = _groq_opts(model_id)
     resp = None
     waited = 0.0
-    estimate = estimate_tokens(prompt)
+    pacer = _pacer(model_id)
+    estimate = pacer.estimate(prompt)
     for _ in range(8):
+        if quota_exhausted_for(model_id) is not None:
+            return None, waited  # another call already found this model's daily quota used up
         # A wait in our own queue is not a quota signal, so it has its own, longer cap.
-        delay = _PACER.reserve(estimate, settings.groq_max_queue_wait_s)
+        delay = pacer.reserve(estimate, settings.groq_max_queue_wait_s)
         if delay is None:
             return None, waited
         if delay > 0:
             time.sleep(delay)
             waited += delay
-        _PACER.sent(estimate)
+        pacer.sent(estimate)
         payload = {"model": model_id, "messages": [{"role": "user", "content": prompt}],
                    "temperature": 0.2, "seed": settings.ollama_seed,
                    "max_tokens": settings.narration_max_tokens, **opts}
@@ -336,15 +403,16 @@ def _groq_post(model_id: str, prompt: str) -> tuple[Optional[requests.Response],
                 usage = resp.json().get("usage") or {}
             except Exception:
                 pass
-        _PACER.update(resp.headers, len(prompt), int(usage.get("prompt_tokens") or 0))
+        pacer.update(resp.headers, len(prompt), int(usage.get("prompt_tokens") or 0))
         if resp.status_code == 429:
             m = _REQUESTED_RE.search(resp.text or "")
             if m:
-                _PACER.observe_requested(len(prompt), int(m.group(1)))
+                pacer.observe_requested(len(prompt), int(m.group(1)))
             wait = _groq_retry_after(resp)
-            if wait > settings.groq_max_rate_wait_s:
+            if _is_daily_quota(resp, wait):
+                mark_quota_exhausted(model_id, wait)
                 return None, waited
-            _PACER.back_off(wait + 0.5)  # holds every other caller too
+            pacer.back_off(wait + 0.5)  # holds every other caller of this model too
             continue  # the next reserve() makes this call wait out retry-after
         if resp.status_code == 400 and opts and any(k in resp.text for k in opts):
             opts = {}  # this model rejects a reasoning option; retry without it

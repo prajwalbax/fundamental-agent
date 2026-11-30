@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/styles.css?v=11">
   <script type="importmap">
   { "imports": {
       "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
@@ -77,6 +77,8 @@
       </div>
 
       <section class="panel" id="panel" aria-live="polite" hidden></section>
+      <aside class="side side-left" id="side-left" aria-label="Investor alerts" hidden></aside>
+      <aside class="side side-right" id="side-right" aria-label="Flash cards" hidden></aside>
     </section>
   </main>
 
@@ -86,7 +88,8 @@
 
   <footer class="foot" id="foot"></footer>
 
-  <script type="module" src="/static/scene.js"></script>
-  <script src="/static/app.js"></script>
+  <script type="module" src="/static/scene.js?v=11"></script>
+  <script src="/static/sides.js?v=11"></script>
+  <script src="/static/app.js?v=11"></script>
 </body>
 </html>

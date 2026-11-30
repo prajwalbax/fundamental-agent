@@ -239,11 +239,18 @@ def cmd_models(argv: list[str]) -> int:
                             description="Show the narration models and the .env line that pins the local fallback.").parse_args(argv)
     from agent.llm.client import groq_problem, installed_models, is_groq
 
-    console.print(f"Primary:  {settings.primary_model}")
-    if is_groq(settings.primary_model):
-        problem = groq_problem(settings.primary_model)
-        console.print("  [green]available[/green]" if problem is None else f"  [red]{problem}[/red]")
-    console.print(f"Fallback: {settings.fallback_model} (local Ollama)\n")
+    from agent.llm.models import fallback_chain
+
+    console.print("Narration models, in the order a run tries them:")
+    for i, tag in enumerate([settings.primary_model] + fallback_chain()):
+        role = "primary   " if i == 0 else f"fallback {i}"
+        if is_groq(tag):
+            problem = groq_problem(tag)
+            state = "[green]available[/green]" if problem is None else f"[red]{problem}[/red]"
+        else:
+            state = "local Ollama (digest below)"
+        console.print(f"  {role}  {tag}  {state}")
+    console.print()
 
     models = installed_models()
     if not models:

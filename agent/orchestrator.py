@@ -58,6 +58,8 @@ class RunOptions:
     snapshots_dir: Optional[Path] = None
     # Called with each stage name as it starts (the web UI shows progress). Must not raise.
     on_stage: Optional[Callable[[str], None]] = None
+    # Called as narration sections finish, with (sections done, total). Must not raise.
+    on_section: Optional[Callable[[int, int], None]] = None
 
 
 @dataclass
@@ -147,6 +149,14 @@ def _finish(result: RunResult, runs_root: Path) -> RunResult:
     return result
 
 
+def _stopped_reason(models) -> str:
+    """Why the current narration models were abandoned mid-run, for the manifest."""
+    for tag in dict.fromkeys([models.base, models.interpretive]):
+        if client.is_groq(tag) and client.quota_exhausted_for(tag) is not None:
+            return f"'{tag}' ran out of its daily token quota during the run"
+    return f"'{models.base}' stopped answering during the run"
+
+
 def _render_outputs(report: dict, base: Path, theme: Optional[str] = None) -> dict[str, Path]:
     from agent.report.render_html import render_html
     from agent.report.render_markdown import render_markdown
@@ -219,22 +229,29 @@ def run(opts: RunOptions) -> RunResult:
                                  allow_fallback=opts.allow_model_fallback, allow_unpinned=opts.allow_unpinned)
         except ModelError as e:
             manifest.status_reason = f"model unavailable: {e}"
+            manifest.models_tried = e.tried
             return _finish(result, runs_root)
 
         with stages.stage("narrate"):
-            sections = narrate.narrate_all(record, models.base, models.interpretive)
-            # The primary model answered nothing at all (outage or exhausted quota). Redo the
-            # whole report with the fallback so it isn't a mix of two models.
-            if models.can_fallback and any(client.transport_failed(r) for _, r in sections.values()):
+            sections = narrate.narrate_all(record, models.base, models.interpretive, on_section=opts.on_section)
+            # A model answered nothing for some section (outage, or its daily token quota ran
+            # out mid-run). Redo the whole report with the next model in the fallback chain,
+            # so a report never mixes two models, and keep going down the chain if that one
+            # stops too.
+            while models.can_fallback and any(client.transport_failed(r) for _, r in sections.values()):
+                why = _stopped_reason(models)
+                if models.fallback_reason:
+                    why = f"{models.fallback_reason}; {why}"
                 try:
-                    models = fallback("the primary model stopped answering during the run",
-                                      allow_unpinned=opts.allow_unpinned)
+                    models = fallback(why, allow_unpinned=opts.allow_unpinned, tried=models.tried)
                 except ModelError as e:
                     manifest.status_reason = f"model unavailable: {e}"
                     manifest.models = models.pins
+                    manifest.models_tried = e.tried or models.tried
                     return _finish(result, runs_root)
-                sections = narrate.narrate_all(record, models.base, models.interpretive)
+                sections = narrate.narrate_all(record, models.base, models.interpretive, on_section=opts.on_section)
         manifest.models = models.pins
+        manifest.models_tried = models.tried
         manifest.model_fallback_used = models.fallback_used
         manifest.model_fallback_reason = models.fallback_reason
         if models.fallback_used:

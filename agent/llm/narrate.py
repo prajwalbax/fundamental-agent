@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import re
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -525,7 +526,8 @@ NON_BLOCKING = ("glossary",)
 
 def narrate_all(record: AnalysisRecordV1, base_model: str, interpretive_model: str,
                 concurrency: Optional[int] = None,
-                group_concepts: Optional[bool] = None) -> dict[str, tuple[str, CheckedResult]]:
+                group_concepts: Optional[bool] = None,
+                on_section: Optional[Callable[[int, int], None]] = None) -> dict[str, tuple[str, CheckedResult]]:
     """Every section, as section -> (model used, result) in SECTIONS order.
 
     Only the verdict depends on other sections (it is handed the eight analysis narratives
@@ -546,12 +548,30 @@ def narrate_all(record: AnalysisRecordV1, base_model: str, interpretive_model: s
     jobs.append((("glossary",), base_model, lambda: {"glossary": narrate_glossary(record, base_model)}))
 
     results: dict[str, tuple[str, CheckedResult]] = {}
+    finished = [0]
+    count_lock = threading.Lock()
+
+    def progress(n: int) -> None:
+        """Tell the caller (the web page's progress) that `n` more sections are written."""
+        if on_section is None:
+            return
+        with count_lock:
+            finished[0] += n
+            done = finished[0]
+        try:
+            on_section(done, len(SECTIONS))
+        except Exception:
+            pass  # a progress display must never break narration
+
     with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="narrate") as pool:
         futures = [(model, pool.submit(job)) for _, model, job in jobs]
+        for (sections, _, _), (_, fut) in zip(jobs, futures):
+            fut.add_done_callback(lambda f, n=len(sections): progress(n) if not f.exception() else None)
         for model, fut in futures:
             for name, r in fut.result().items():
                 results[name] = (model, r)
 
     prior = {name: results[name][1] for name in VERDICT_INPUTS}
     results["verdict"] = (interpretive_model, narrate_verdict(record, prior, interpretive_model))
+    progress(1)
     return {name: results[name] for name in SECTIONS}

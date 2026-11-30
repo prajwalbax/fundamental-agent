@@ -10,7 +10,12 @@ class Settings(BaseSettings):
     # A model passed with --model / --interpretive-model never falls back.
     primary_model: str = "groq:qwen/qwen3.8-27b"
     primary_interpretive_model: str = ""  # empty: the primary model writes every section
-    fallback_model: str = "gemma3:4b"  # an Ollama tag, pulled locally
+    # Hosted models tried in order when the primary can't be used (no key, Groq down, its
+    # daily token quota used up), before the local FALLBACK_MODEL. Each Groq model has its own
+    # daily quota, so the next one still has its full allowance. Comma-separated; empty means
+    # only the local fallback.
+    fallback_models: str = "groq:openai/gpt-oss-120b,groq:openai/gpt-oss-20b"
+    fallback_model: str = "gemma3:4b"  # an Ollama tag, pulled locally; last in the chain
     # Digest of the fallback model (from `python -m agent models`). A mismatch aborts before
     # narration; empty is refused unless --allow-unpinned. Cloud models can't be pinned.
     fallback_model_digest: str = ""

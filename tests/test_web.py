@@ -170,3 +170,79 @@ def test_report_files_are_confined_to_reports_dir(app_client):
 
 def test_tape_route(app_client):
     assert app_client.get("/api/tape").json()["items"][0]["symbol"] == "KO"
+
+
+def test_job_reports_the_model_and_a_fallback():
+    def run(opts):
+        manifest = SimpleNamespace(status="ok", status_reason="fallback model groq:b used: quota", run_id="T_X",
+                                   models=[SimpleNamespace(tag="groq:b")], model_fallback_used=True)
+        return SimpleNamespace(manifest=manifest, outputs={})
+    jobs = JobManager(runner=run)
+    j = _wait(jobs, jobs.submit("TSLA").id)
+    assert (j["model"], j["model_fallback"]) == ("groq:b", True)
+
+
+def test_job_tracks_narration_section_progress():
+    def run(opts):
+        opts.on_stage("narrate")
+        opts.on_section(7, 16)
+        manifest = SimpleNamespace(status="ok", status_reason="", run_id="T_X")
+        return SimpleNamespace(manifest=manifest, outputs={})
+    jobs = JobManager(runner=run)
+    j = _wait(jobs, jobs.submit("TSLA").id)
+    assert (j["sections_done"], j["sections_total"]) == (7, 16)
+
+
+def test_static_files_are_revalidated_on_every_load(app_client):
+    r = app_client.get("/static/styles.css")
+    assert r.status_code == 200 and r.headers["cache-control"] == "no-cache"
+
+
+def _slow_run(release):
+    def run(opts):
+        opts.on_stage("ingest")
+        release.wait(5)
+        return SimpleNamespace(manifest=SimpleNamespace(status="ok", status_reason="", run_id="T_X"), outputs={})
+    return run
+
+
+def test_a_second_request_for_the_same_company_joins_the_running_report():
+    import threading
+    release = threading.Event()
+    calls = []
+
+    def run(opts):
+        calls.append(opts.ticker)
+        return _slow_run(release)(opts)
+    jobs = JobManager(runner=run)
+    first = jobs.submit("MSFT", refresh=False)
+    second = jobs.submit("MSFT", refresh=False)
+    other = jobs.submit("AAPL", refresh=False)
+    assert second.id == first.id and other.id != first.id
+    release.set()
+    _wait(jobs, other.id)
+    assert calls == ["MSFT", "AAPL"]  # Microsoft ran once
+
+
+def test_different_options_or_a_finished_report_start_a_new_run():
+    import threading
+    release = threading.Event()
+    jobs = JobManager(runner=_slow_run(release))
+    a = jobs.submit("MSFT", refresh=False)
+    b = jobs.submit("MSFT", refresh=True)
+    assert a.id != b.id
+    release.set()
+    _wait(jobs, b.id)
+    assert jobs.submit("MSFT", refresh=False).id != a.id  # finished: a new request runs again
+
+
+def test_report_route_says_when_it_joined(tmp_path):
+    import threading
+    release = threading.Event()
+    app = create_app(jobs=JobManager(runner=_slow_run(release)), reports_dir=tmp_path, tape_fetcher=lambda: [])
+    client = TestClient(app)
+    one = client.post("/api/reports", json={"ticker": "MSFT"}).json()
+    two = client.post("/api/reports", json={"ticker": "msft"}).json()
+    release.set()
+    assert (one["joined"], two["joined"], two["id"]) == (False, True, one["id"])
+    assert "key" not in two
